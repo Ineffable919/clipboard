@@ -25,7 +25,6 @@ final class ClipMainViewController: NSViewController {
 
     var monitorToken: Any?
     var flagsMonitorToken: Any?
-    var dragSourceApp: NSRunningApplication?
     var draggedIDs: [Int64] = []
     var draggedItems: [PasteboardModel] = []
     var dragFilterRevision = 0
@@ -159,12 +158,10 @@ final class ClipMainViewController: NSViewController {
             guard let self, let window = view.window else { return }
             let visibleRect = effectView.convert(effectView.bounds, to: nil)
             let screenRect = window.convertToScreen(visibleRect)
-            // 拖离面板后窗口已收起，此时不能再让它抢回键盘焦点
             guard ClipMainWindowController.shared.isVisible,
                 screenRect.contains(screenPoint)
             else { return }
 
-            // 未激活应用时拖拽后 WindowServer 焦点与 AppKit 失步，才需重新取得 key
             guard !ClipMainWindowController.activatesOnShow else {
                 window.makeFirstResponder(collectionView)
                 return

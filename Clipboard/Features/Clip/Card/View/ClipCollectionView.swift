@@ -18,7 +18,8 @@ final class ClipCollectionView: NSCollectionView {
         target: self,
         action: #selector(handleClick(_:))
     )
-    private let dropLine = CALayer()
+    /// 拖拽插入线，由 +Drag 扩展使用
+    let dropLine = CALayer()
 
     override init(frame frameRect: NSRect) {
         super.init(frame: frameRect)
@@ -29,44 +30,6 @@ final class ClipCollectionView: NSCollectionView {
     @available(*, unavailable)
     required init?(coder _: NSCoder) {
         fatalError()
-    }
-
-    func showDropLine(before indexPath: IndexPath) {
-        guard
-            let frame = collectionViewLayout?.layoutAttributesForInterItemGap(
-                before: indexPath
-            )?.frame,
-            !frame.isEmpty, let layer
-        else {
-            hideDropLine()
-            return
-        }
-        guard dropLine.superlayer == nil || dropLine.frame != frame else {
-            return
-        }
-        CATransaction.begin()
-        CATransaction.setDisableActions(true)
-        if dropLine.superlayer == nil {
-            layer.addSublayer(dropLine)
-        }
-        dropLine.frame = frame
-        dropLine.cornerRadius = frame.width / 2
-        dropLine.zPosition = 10
-        effectiveAppearance.performAsCurrentDrawingAppearance {
-            dropLine.backgroundColor =
-                NSColor.controlAccentColor.withAlphaComponent(0.65).cgColor
-        }
-        dropLine.isHidden = false
-        CATransaction.commit()
-    }
-
-    func hideDropLine() {
-        dropLine.removeFromSuperlayer()
-    }
-
-    override func draggingExited(_ sender: (any NSDraggingInfo)?) {
-        super.draggingExited(sender)
-        hideDropLine()
     }
 
     var handlesShiftSelection: Bool {
@@ -104,67 +67,5 @@ final class ClipCollectionView: NSCollectionView {
 
     override var acceptsFirstResponder: Bool {
         true
-    }
-
-    override func beginDraggingSession(
-        with items: [NSDraggingItem],
-        event: NSEvent,
-        source: any NSDraggingSource
-    ) -> NSDraggingSession {
-        // AppKit 会隐藏源卡片，拖拽期间保持可见
-        keepsItemsVisible = true
-        for item in visibleItems() where item.view.isHidden {
-            item.view.isHidden = false
-        }
-        return super.beginDraggingSession(with: items, event: event, source: source)
-    }
-
-    override func mouseDown(with event: NSEvent) {
-        keepsItemsVisible = true
-        super.mouseDown(with: event)
-        if NSEvent.pressedMouseButtons & 1 == 0 {
-            keepsItemsVisible = false
-        }
-    }
-
-    override func mouseUp(with event: NSEvent) {
-        super.mouseUp(with: event)
-        keepsItemsVisible = false
-    }
-
-    private(set) var keepsItemsVisible = false
-
-    override func draggingSession(
-        _ session: NSDraggingSession,
-        willBeginAt screenPoint: NSPoint
-    ) {
-        super.draggingSession(session, willBeginAt: screenPoint)
-        onInteractionFocus?()
-    }
-
-    override func draggingSession(
-        _ session: NSDraggingSession,
-        movedTo screenPoint: NSPoint
-    ) {
-        super.draggingSession(session, movedTo: screenPoint)
-        onDragMoved?(screenPoint)
-    }
-
-    override func draggingSession(
-        _ session: NSDraggingSession,
-        endedAt screenPoint: NSPoint,
-        operation: NSDragOperation
-    ) {
-        hideDropLine()
-        super.draggingSession(
-            session,
-            endedAt: screenPoint,
-            operation: operation
-        )
-        keepsItemsVisible = false
-
-        if #unavailable(macOS 26.0) {
-            onDragEnded?(screenPoint)
-        }
     }
 }

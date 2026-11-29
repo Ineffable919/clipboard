@@ -364,23 +364,19 @@ extension CollectionViewItem: UserInterfaceItemIdentifier {}
 
 /// 拖拽期间忽略隐藏，使源卡片留在原位
 final class CardItemView: NSView {
+    /// 拖拽会话进行中（willBegin 到 endedAt），松手归位动画期间事件已不是 drag
+    static var isDragSession = false
+
     override var isHidden: Bool {
         get { super.isHidden }
         set {
-            if newValue, collectionView?.keepsItemsVisible == true {
-                return
-            }
+            if newValue, Self.isDragSession || isDragEvent { return }
             super.isHidden = newValue
         }
     }
 
-    private var collectionView: ClipCollectionView? {
-        var view = superview
-        while let current = view {
-            if let collection = current as? ClipCollectionView { return collection }
-            view = current.superview
-        }
-        return nil
+    private var isDragEvent: Bool {
+        NSEvent.pressedMouseButtons & 1 != 0 && NSApp.currentEvent?.type == .leftMouseDragged
     }
 }
 
