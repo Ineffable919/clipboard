@@ -240,6 +240,10 @@ extension PasteDataStore {
         await sqlManager.updateItemGroup(id: id, groupId: groupId)
     }
 
+    func promoteItemsInDB(_ ids: [Int64]) async {
+        await sqlManager.promoteItems(ids)
+    }
+
     func updateItemHidden(itemId: Int64, hidden: Bool) {
         if let model = dataList.value.first(where: { $0.id == itemId }),
             hidden != model.hidden

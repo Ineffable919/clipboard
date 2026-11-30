@@ -30,7 +30,7 @@ final class ChipButton: NSView, NSTextFieldDelegate {
         var onEditingSubmit: (() -> Void)?
         var onEditingCancel: (() -> Void)?
         var onEditingFocusChange: ((Bool) -> Void)?
-        var onDrop: ((PasteboardModel) -> Bool)?
+        var onDrop: (([PasteboardModel]) -> Bool)?
     }
 
     let backgroundLayer = CALayer()
@@ -196,7 +196,7 @@ final class ChipButton: NSView, NSTextFieldDelegate {
             sender.draggingPasteboard.availableType(from: [.pasteboardModel]) != nil
         {
             let allowedOperations = sender.draggingSourceOperationMask
-            operation = allowedOperations.contains(.move) ? .move : allowedOperations.intersection(.copy)
+            operation = allowedOperations.contains(.copy) ? .copy : allowedOperations.intersection(.move)
         }
 
         let acceptsDrop = !operation.isEmpty
@@ -233,11 +233,7 @@ final class ChipButton: NSView, NSTextFieldDelegate {
             return false
         }
 
-        var accepted = false
-        for model in models where onDrop(model) {
-            accepted = true
-        }
-        return accepted
+        return onDrop(models)
     }
 
 }

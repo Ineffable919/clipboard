@@ -149,31 +149,91 @@ extension TopBarViewModel {
 
 extension TopBarViewModel {
     func assignModelToChip(model: PasteboardModel, chipId: Int) -> Bool {
-        if model.group == chipId {
-            return true
+        assignModelsToChip([model], chipId: chipId)
+    }
+
+    func assignModelsToChip(
+        _ models: [PasteboardModel],
+        chipId: Int,
+        promoteToFirst: Bool = false
+    ) -> Bool {
+        let liveById = Dictionary(
+            store.dataList.value.compactMap { item in item.id.map { ($0, item) } },
+            uniquingKeysWith: { first, _ in first }
+        )
+
+        var seenIDs = Set<Int64>()
+        var orderedIDs: [Int64] = []
+        var liveModels: [PasteboardModel] = []
+        var groupChangedIDs: [Int64] = []
+
+        for model in models {
+            guard let modelId = model.id, seenIDs.insert(modelId).inserted else {
+                continue
+            }
+            let liveModel = liveById[modelId] ?? model
+            orderedIDs.append(modelId)
+            liveModels.append(liveModel)
+            if liveModel.group != chipId {
+                liveModel.updateGroup(val: chipId)
+                groupChangedIDs.append(modelId)
+            }
         }
 
-        guard let modelId = model.id else {
+        guard !orderedIDs.isEmpty else {
             return false
         }
 
-        Task {
-            await store.updateItemGroupInDB(id: modelId, groupId: chipId)
-        }
+        persistChipAssignment(
+            groupChangedIDs: groupChangedIDs,
+            chipId: chipId,
+            promoteIDs: promoteToFirst ? orderedIDs : []
+        )
+        applyChipAssignmentToList(
+            liveModels: liveModels,
+            droppedIDs: seenIDs,
+            chipId: chipId,
+            promoteToFirst: promoteToFirst,
+            hasGroupChanges: !groupChangedIDs.isEmpty
+        )
+        return true
+    }
 
+    private func persistChipAssignment(
+        groupChangedIDs: [Int64],
+        chipId: Int,
+        promoteIDs: [Int64]
+    ) {
+        guard !groupChangedIDs.isEmpty || !promoteIDs.isEmpty else { return }
+        Task {
+            for modelId in groupChangedIDs {
+                await store.updateItemGroupInDB(id: modelId, groupId: chipId)
+            }
+            if !promoteIDs.isEmpty {
+                await store.promoteItemsInDB(promoteIDs)
+            }
+        }
+    }
+
+    private func applyChipAssignmentToList(
+        liveModels: [PasteboardModel],
+        droppedIDs: Set<Int64>,
+        chipId: Int,
+        promoteToFirst: Bool,
+        hasGroupChanges: Bool
+    ) {
         if !selectedGroupIds.isEmpty, !selectedGroupIds.contains(chipId) {
             var list = store.dataList.value
-            list.removeAll(where: { $0.id == modelId })
+            list.removeAll { item in item.id.map(droppedIDs.contains) ?? false }
             store.updateData(with: list, changeType: .delete)
-        } else {
-            if let model = store.dataList.value.first(where: { $0.id == modelId }),
-                chipId != model.group
-            {
-                model.updateGroup(val: chipId)
+        } else if promoteToFirst {
+            var list = store.dataList.value.filter { item in
+                !(item.id.map(droppedIDs.contains) ?? false)
             }
+            list.insert(contentsOf: liveModels, at: 0)
+            store.updateData(with: list, changeType: .promoteToFirst)
+        } else if hasGroupChanges {
             store.updateData(with: store.dataList.value, changeType: .update)
         }
-
-        return true
     }
 }
