@@ -11,6 +11,7 @@ final class ClipCollectionView: NSCollectionView {
     var onBecomeFirstResponder: (() -> Void)?
     var onDragMoved: ((_ screenPoint: NSPoint) -> Void)?
     var onDragEnded: ((_ screenPoint: NSPoint) -> Void)?
+    var onDropEnded: (() -> Void)?
     var onShiftClick: ((_ indexPath: IndexPath) -> Void)?
     var onClick: ((_ indexPath: IndexPath) -> Void)?
     var onInteractionFocus: (() -> Void)?

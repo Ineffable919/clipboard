@@ -162,7 +162,7 @@ final class ClipMainViewController: NSViewController {
                 screenRect.contains(screenPoint)
             else { return }
 
-            guard !ClipMainWindowController.activatesOnShow else {
+            guard !NSApp.isActive else {
                 window.makeFirstResponder(collectionView)
                 return
             }
@@ -171,6 +171,9 @@ final class ClipMainViewController: NSViewController {
             window.makeKey()
             window.makeFirstResponder(collectionView)
             AppEnvironment.shared.suppressResignKey = false
+        }
+        collectionView.onDropEnded = { [weak self] in
+            self?.dropOverlayView.resetDragState()
         }
         return collectionView
     }()
@@ -191,16 +194,7 @@ final class ClipMainViewController: NSViewController {
         return view
     }()
 
-    lazy var dropOverlayView: ClipDropOverlayView = {
-        let view = ClipDropOverlayView()
-        view.canAcceptDrag = { [weak self] draggingInfo in
-            self?.canAcceptExternalDrop(draggingInfo) == true
-        }
-        view.acceptDrag = { [weak self] draggingInfo in
-            self?.acceptExternalDrop(draggingInfo) == true
-        }
-        return view
-    }()
+    lazy var dropOverlayView = ClipDropOverlayView()
 }
 
 // MARK: - 生命周期
