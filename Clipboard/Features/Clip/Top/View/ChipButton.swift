@@ -183,33 +183,29 @@ final class ChipButton: NSView, NSTextFieldDelegate {
     // MARK: - Drag & Drop
 
     override func draggingEntered(_ sender: NSDraggingInfo) -> NSDragOperation {
-        guard !config.isEditing else {
-            return []
-        }
-
-        let pasteboard = sender.draggingPasteboard
-
-        guard pasteboard.availableType(from: [.pasteboardModel]) != nil else {
-            return []
-        }
-
-        isDraggingOver = true
-        updateAppearance(animated: true)
-
-        return [.copy, .move]
+        updateDropOperation(sender)
     }
 
     override func draggingUpdated(_ sender: NSDraggingInfo) -> NSDragOperation {
-        guard !config.isEditing else {
-            return []
+        updateDropOperation(sender)
+    }
+
+    private func updateDropOperation(_ sender: NSDraggingInfo) -> NSDragOperation {
+        var operation: NSDragOperation = []
+        if !config.isEditing,
+            sender.draggingPasteboard.availableType(from: [.pasteboardModel]) != nil
+        {
+            let allowedOperations = sender.draggingSourceOperationMask
+            operation = allowedOperations.contains(.move) ? .move : allowedOperations.intersection(.copy)
         }
 
-        let pasteboard = sender.draggingPasteboard
-        guard pasteboard.availableType(from: [.pasteboardModel]) != nil else {
-            return []
+        let acceptsDrop = !operation.isEmpty
+        if isDraggingOver != acceptsDrop {
+            isDraggingOver = acceptsDrop
+            updateAppearance(animated: true)
         }
 
-        return [.copy, .move]
+        return operation
     }
 
     override func draggingExited(_: NSDraggingInfo?) {
