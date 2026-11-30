@@ -19,10 +19,6 @@ final class ClipMainWindowController: NSWindowController {
         targetVisible
     }
 
-    static var activatesOnShow: Bool {
-        if #available(macOS 15.0, *) { false } else { true }
-    }
-
     private let dataStore = PasteDataStore.main
 
     init() {
@@ -90,12 +86,22 @@ extension ClipMainWindowController {
         targetVisible = false
         animateContent(visible: false) { [weak self] in
             self?.window?.setIsVisible(false)
-            if #unavailable(macOS 15.0) {
-                AppEnvironment.shared.previousApp?.activate(options: [])
-            }
+            self?.restorePreviousAppIfNeeded()
             self?.window?.orderOut(nil)
             completionHandler?()
         }
+    }
+
+    private func restorePreviousAppIfNeeded() {
+        let hasOtherKeyOwnWindow = NSApp.windows.contains {
+            $0 !== window && $0.isVisible && $0.isKeyWindow
+        }
+        guard NSApp.isActive, !hasOtherKeyOwnWindow,
+            let app = AppEnvironment.shared.previousApp,
+            app.bundleIdentifier != Bundle.main.bundleIdentifier
+        else { return }
+        NSApp.yieldActivation(to: app)
+        app.activate(options: [])
     }
 
     func show(in frame: NSRect?) {
@@ -118,14 +124,11 @@ extension ClipMainWindowController {
             window.contentViewController?.view.layoutSubtreeIfNeeded()
         }
 
-        // 显示窗口前安装动画，避免首帧闪现
         animateContent(visible: true, initiallyHidden: initiallyHidden) { [weak self] in
             self?.suppressSearchFocusRing(false)
-        }
-        window.makeKeyAndOrderFront(nil)
-        if Self.activatesOnShow {
             NSApp.activate(ignoringOtherApps: true)
         }
+        window.makeKeyAndOrderFront(nil)
     }
 
     private func animateContent(

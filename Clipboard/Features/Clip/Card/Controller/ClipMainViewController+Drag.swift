@@ -39,7 +39,6 @@ extension ClipMainViewController {
         }
         dragFilterRevision = dataStore.filterRevision
         CardItemView.isDragSession = true
-        dropOverlayView.unregisterDraggedTypes()
         dropOverlayView.resetDragState()
     }
 
@@ -54,7 +53,6 @@ extension ClipMainViewController {
         draggedIDs = []
         draggedItems = []
         collectionView.hideDropLine()
-        dropOverlayView.registerForDraggedTypes(PasteboardType.supportTypes)
         dropOverlayView.resetDragState()
         ClipActionService.shared.handleDragDelivered(items, operation: operation)
     }
@@ -129,9 +127,14 @@ extension ClipMainViewController {
     }
 
     func acceptExternalDrop(_ draggingInfo: any NSDraggingInfo) -> Bool {
+        let frontmost = NSWorkspace.shared.frontmostApplication
+        let sourceApp =
+            frontmost?.bundleIdentifier == Bundle.main.bundleIdentifier
+            ? env.previousApp
+            : frontmost
         let accepted = dataStore.addNewItem(
             draggingInfo.draggingPasteboard,
-            sourceApp: NSWorkspace.shared.frontmostApplication,
+            sourceApp: sourceApp,
             chipId: store.selectedChipId
         )
         dropOverlayView.resetDragState()

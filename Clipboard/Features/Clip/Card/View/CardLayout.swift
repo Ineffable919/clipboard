@@ -18,7 +18,11 @@ final class CardLayout: NSCollectionViewFlowLayout {
         else { return attributes }
 
         // FlowLayout 的命中结果不会调用下面的间隙布局方法，需要显式使用同一份尺寸
-        return layoutAttributesForInterItemGap(before: indexPath)
+        if let gap = layoutAttributesForInterItemGap(before: indexPath) {
+            return gap
+        }
+        attributes.alpha = 0
+        return attributes
     }
 
     override func layoutAttributesForInterItemGap(before indexPath: IndexPath) -> NSCollectionViewLayoutAttributes? {

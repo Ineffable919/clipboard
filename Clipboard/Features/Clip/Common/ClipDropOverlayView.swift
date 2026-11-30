@@ -9,9 +9,6 @@ import AppKit
 import SnapKit
 
 final class ClipDropOverlayView: NSView {
-    var canAcceptDrag: ((any NSDraggingInfo) -> Bool)?
-    var acceptDrag: ((any NSDraggingInfo) -> Bool)?
-
     private let dimmingView = NSView()
     private let dropZoneView = DropZoneView()
     private let contentStack = NSStackView()
@@ -25,7 +22,6 @@ final class ClipDropOverlayView: NSView {
         super.init(frame: frameRect)
         setupView()
         setupConstraints()
-        registerForDraggedTypes(PasteboardType.supportTypes)
     }
 
     @available(*, unavailable)
@@ -55,45 +51,6 @@ final class ClipDropOverlayView: NSView {
 
     func resetDragState() {
         setOverlayVisible(false)
-    }
-
-    override func draggingEntered(_ sender: any NSDraggingInfo) -> NSDragOperation {
-        validate(sender)
-    }
-
-    override func draggingUpdated(_ sender: any NSDraggingInfo) -> NSDragOperation {
-        validate(sender)
-    }
-
-    override func draggingExited(_: (any NSDraggingInfo)?) {
-        resetDragState()
-    }
-
-    override func draggingEnded(_: any NSDraggingInfo) {
-        resetDragState()
-    }
-
-    override func prepareForDragOperation(_ sender: any NSDraggingInfo) -> Bool {
-        canAcceptDrag?(sender) == true
-    }
-
-    override func performDragOperation(_ sender: any NSDraggingInfo) -> Bool {
-        let accepted = acceptDrag?(sender) == true
-        resetDragState()
-        return accepted
-    }
-
-    func concludeDragOperation(_: any NSDraggingInfo) {
-        resetDragState()
-    }
-
-    private func validate(_ sender: any NSDraggingInfo) -> NSDragOperation {
-        guard canAcceptDrag?(sender) == true else {
-            resetDragState()
-            return []
-        }
-        setOverlayVisible(true)
-        return .copy
     }
 
     private func setupView() {
