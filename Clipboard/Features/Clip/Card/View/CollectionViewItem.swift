@@ -362,9 +362,8 @@ extension CollectionViewItem: UserInterfaceItemIdentifier {}
 
 // MARK: - CardItemView
 
-/// 拖拽期间忽略隐藏，使源卡片留在原位
 final class CardItemView: NSView {
-    /// 拖拽会话进行中（willBegin 到 endedAt），松手归位动画期间事件已不是 drag
+
     static var isDragSession = false
 
     override var isHidden: Bool {

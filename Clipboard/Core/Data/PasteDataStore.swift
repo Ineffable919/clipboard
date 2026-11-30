@@ -37,6 +37,7 @@ final class PasteDataStore {
         case new
         case delete
         case moveToFirst
+        case promoteToFirst
         case update
         case reorder
     }

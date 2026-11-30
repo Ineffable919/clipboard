@@ -45,6 +45,7 @@ final class FloatingHistoryView: NSView {
     var isQuickPastePressed: Bool = false
     var isPlainTextModifierPressed: Bool = false
     var dragSourceApp: NSRunningApplication?
+    var draggedItems: [PasteboardModel] = []
 
     var onActivateSearch: ((String?) -> Void)?
     var onTogglePreview: ((Int) -> Void)?
@@ -145,7 +146,7 @@ final class FloatingHistoryView: NSView {
             dataSource.applyIncrementally(snapshot)
         }
         presenter.currentSnapshotItems = { [weak self] in self?.dataList ?? [] }
-        presenter.resetSelection = { [weak self] in self?.resetToFirst() }
+        presenter.resetSelection = { [weak self] animated in self?.resetToFirst(animated: animated) }
         presenter.restoreSelection = { [weak self] in self?.restoreSelection() }
         presenter.adjustAfterDelete = { [weak self] in self?.adjustSelectionAfterDelete() }
         presenter.updateEmptyState = { [weak self] isEmpty in

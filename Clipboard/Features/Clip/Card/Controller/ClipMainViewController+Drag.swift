@@ -47,14 +47,16 @@ extension ClipMainViewController {
         _: NSCollectionView,
         draggingSession _: NSDraggingSession,
         endedAt _: NSPoint,
-        dragOperation _: NSDragOperation
+        dragOperation operation: NSDragOperation
     ) {
+        let items = draggedItems
         CardItemView.isDragSession = false
         draggedIDs = []
         draggedItems = []
         collectionView.hideDropLine()
         dropOverlayView.registerForDraggedTypes(PasteboardType.supportTypes)
         dropOverlayView.resetDragState()
+        ClipActionService.shared.handleDragDelivered(items, operation: operation)
     }
 }
 
