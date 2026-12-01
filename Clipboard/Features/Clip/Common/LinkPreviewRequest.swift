@@ -25,8 +25,11 @@ final class LinkPreviewRequest: NSObject {
         NotificationCenter.default.removeObserver(self)
     }
 
-    func load(_ operation: @escaping @MainActor () async -> Void) {
+    private var urgent = false
+
+    func load(urgent: Bool = false, _ operation: @escaping @MainActor () async -> Void) {
         cancel()
+        self.urgent = urgent
         self.operation = operation
         updateVisibility()
     }
@@ -78,7 +81,7 @@ final class LinkPreviewRequest: NSObject {
             return
         }
         guard canStart, requestID == nil, let operation else { return }
-        requestID = LinkPreviewQueue.shared.enqueue { [weak self] in
+        requestID = LinkPreviewQueue.shared.enqueue(urgent: urgent) { [weak self] in
             guard !Task.isCancelled else { return }
             // 排队期间可能开始了键盘滚动，实际执行前再次检查
             guard self?.canStart == true else {
