@@ -16,7 +16,7 @@ extension ClipMainViewController: NSCollectionViewDelegate {
         shouldSelectItemsAt indexPaths: Set<IndexPath>
     ) -> Set<IndexPath> {
         if restoringSelection { return indexPaths }
-        if collectionView.handlesShiftSelection { return [] }
+        if collectionView.handlesClickSelection || !draggedItems.isEmpty { return [] }
         if let indexPath = indexPaths.min() {
             selectIndexPath = indexPath
         }
@@ -27,7 +27,8 @@ extension ClipMainViewController: NSCollectionViewDelegate {
         _: NSCollectionView,
         shouldDeselectItemsAt indexPaths: Set<IndexPath>
     ) -> Set<IndexPath> {
-        collectionView.handlesShiftSelection && !restoringSelection ? [] : indexPaths
+        if restoringSelection { return indexPaths }
+        return collectionView.handlesClickSelection || !draggedItems.isEmpty ? [] : indexPaths
     }
 
     func collectionView(
@@ -65,12 +66,19 @@ extension ClipMainViewController {
 
 extension ClipMainViewController {
     func setSelection(to indexPath: IndexPath) {
-        let target: Set<IndexPath> = [indexPath]
-        let toDeselect = collectionView.selectionIndexPaths.subtracting(target)
+        setSelection(to: [indexPath])
+    }
+
+    func setSelection(to target: Set<IndexPath>) {
+        let current = collectionView.selectionIndexPaths
+        let toSelect = target.subtracting(current)
+        let toDeselect = current.subtracting(target)
+        if !toSelect.isEmpty {
+            collectionView.selectItems(at: toSelect, scrollPosition: [])
+        }
         if !toDeselect.isEmpty {
             collectionView.deselectItems(at: toDeselect)
         }
-        collectionView.selectItems(at: target, scrollPosition: [])
     }
 
     func resetSelectIndex(

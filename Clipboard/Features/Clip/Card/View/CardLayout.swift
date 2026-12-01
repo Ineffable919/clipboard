@@ -8,36 +8,6 @@
 import AppKit
 
 final class CardLayout: NSCollectionViewFlowLayout {
-    override func layoutAttributesForDropTarget(
-        at point: NSPoint
-    ) -> NSCollectionViewLayoutAttributes? {
-        guard let attributes = super.layoutAttributesForDropTarget(at: point)
-        else { return nil }
-        guard attributes.representedElementCategory == .interItemGap else {
-            return attributes
-        }
-        // 保留原生落点索引与语义，将系统间隙提示器置零隐藏，避免 macOS 27 以下忽略 alpha 绘制默认位置线
-        if let indexPath = attributes.indexPath {
-            return layoutAttributesForInterItemGap(before: indexPath)
-        }
-        attributes.frame = .zero
-        attributes.alpha = 0
-        attributes.isHidden = true
-        return attributes
-    }
-
-    override func layoutAttributesForInterItemGap(
-        before indexPath: IndexPath
-    ) -> NSCollectionViewLayoutAttributes? {
-        let attributes = NSCollectionViewLayoutAttributes(
-            forInterItemGapBefore: indexPath
-        )
-        attributes.frame = .zero
-        attributes.alpha = 0
-        attributes.isHidden = true
-        return attributes
-    }
-
     /// 计算自定义拖拽插入线的位置，与系统间隙提示器解耦
     func dropLineFrame(before indexPath: IndexPath) -> NSRect? {
         guard let collectionView, indexPath.section == 0, collectionView.numberOfSections > 0 else {

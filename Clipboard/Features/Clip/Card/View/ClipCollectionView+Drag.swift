@@ -63,13 +63,11 @@ extension ClipCollectionView {
     override func draggingExited(_ sender: (any NSDraggingInfo)?) {
         super.draggingExited(sender)
         hideDropLine()
-        onDropEnded?()
     }
 
     override func draggingEnded(_ sender: any NSDraggingInfo) {
         super.draggingEnded(sender)
         hideDropLine()
-        onDropEnded?()
     }
 
     override func draggingSession(

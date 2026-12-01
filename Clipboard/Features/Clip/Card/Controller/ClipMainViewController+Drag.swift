@@ -10,108 +10,24 @@ import AppKit
 // MARK: - Drag Source
 
 extension ClipMainViewController {
-    func collectionView(
-        _: NSCollectionView,
-        canDragItemsAt _: Set<IndexPath>,
-        with _: NSEvent
-    ) -> Bool {
-        !dataStore.isReordering && draggedItems.isEmpty
-    }
-
-    func collectionView(
-        _: NSCollectionView,
-        pasteboardWriterForItemAt indexPath: IndexPath
-    ) -> (any NSPasteboardWriting)? {
-        displayedModel(at: indexPath)?.writeItem
-    }
-
-    func collectionView(
-        _: NSCollectionView,
-        draggingSession session: NSDraggingSession,
-        willBeginAt _: NSPoint,
-        forItemsAt indexPaths: Set<IndexPath>
-    ) {
-        draggedItems = indexPaths.sorted().compactMap { displayedModel(at: $0) }
-        draggedIDs = draggedItems.compactMap(\.id)
-        let extraURLs = draggedItems.flatMap(\.extraDragFileURLs)
-        if !extraURLs.isEmpty {
-            session.draggingPasteboard.writeObjects(extraURLs)
+    func beginCardDrag(_ cards: [(index: IndexPath, model: PasteboardModel)]) {
+        ClipMainWindowController.shared.cancelDragActivation()
+        let selection = Set(cards.map(\.index))
+        if !selection.contains(selectIndexPath), let first = cards.first {
+            selectIndexPath = first.index
         }
+        setSelection(to: selection)
+
+        draggedItems = cards.map(\.model)
+        draggedIDs = draggedItems.compactMap(\.id)
         dragFilterRevision = dataStore.filterRevision
-        CardItemView.isDragSession = true
         dropOverlayView.resetDragState()
     }
 
-    func collectionView(
-        _: NSCollectionView,
-        draggingSession _: NSDraggingSession,
-        endedAt _: NSPoint,
-        dragOperation operation: NSDragOperation
-    ) {
-        let items = draggedItems
-        CardItemView.isDragSession = false
+    func endCardDrag(at point: NSPoint) {
         draggedIDs = []
         draggedItems = []
-        collectionView.hideDropLine()
-        dropOverlayView.resetDragState()
-        ClipActionService.shared.handleDragDelivered(items, operation: operation)
-    }
-}
-
-// MARK: - Drop Destination
-
-extension ClipMainViewController {
-    func collectionView(
-        _: NSCollectionView,
-        validateDrop draggingInfo: any NSDraggingInfo,
-        proposedIndexPath: AutoreleasingUnsafeMutablePointer<NSIndexPath>,
-        dropOperation: UnsafeMutablePointer<NSCollectionView.DropOperation>
-    ) -> NSDragOperation {
-        if let source = draggingInfo.draggingSource as? NSCollectionView, source === collectionView {
-            dropOverlayView.resetDragState()
-            guard canReorder else {
-                collectionView.hideDropLine()
-                return []
-            }
-            // 落在卡片中央时，根据左右半区选择相邻间隙
-            let point = collectionView.convert(draggingInfo.draggingLocation, from: nil)
-            var index = min(max(0, proposedIndexPath.pointee.item), displayedItemCount)
-            if dropOperation.pointee == .on,
-                let frame = collectionView.layoutAttributesForItem(at: IndexPath(item: index, section: 0))?.frame,
-                point.x >= frame.midX
-            {
-                index += 1
-            }
-            let dropPath = IndexPath(item: min(index, displayedItemCount), section: 0)
-            proposedIndexPath.pointee = dropPath as NSIndexPath
-            dropOperation.pointee = .before
-            if isNoopReorder(at: dropPath) {
-                collectionView.hideDropLine()
-            } else {
-                collectionView.showDropLine(before: dropPath)
-            }
-            return .move
-        }
-        collectionView.hideDropLine()
-        guard canAcceptExternalDrop(draggingInfo) else {
-            dropOverlayView.resetDragState()
-            return []
-        }
-        dropOverlayView.setOverlayVisible(true)
-        return .copy
-    }
-
-    func collectionView(
-        _: NSCollectionView,
-        acceptDrop draggingInfo: any NSDraggingInfo,
-        indexPath: IndexPath,
-        dropOperation _: NSCollectionView.DropOperation
-    ) -> Bool {
-        collectionView.hideDropLine()
-        if let source = draggingInfo.draggingSource as? NSCollectionView, source === collectionView {
-            return acceptReorder(at: indexPath)
-        }
-        return acceptExternalDrop(draggingInfo)
+        ClipMainWindowController.shared.activateAfterDrag(at: point)
     }
 }
 
@@ -121,7 +37,9 @@ extension ClipMainViewController {
     private static let dropSupportedTypes = PasteboardType.supportTypes.map(\.rawValue)
 
     func canAcceptExternalDrop(_ draggingInfo: any NSDraggingInfo) -> Bool {
-        guard !(draggingInfo.draggingSource is NSCollectionView) else { return false }
+        guard !(draggingInfo.draggingSource is NSCollectionView),
+            !(draggingInfo.draggingSource is CardDragView)
+        else { return false }
         let pasteboard = draggingInfo.draggingPasteboard
         return pasteboard.canReadItem(withDataConformingToTypes: Self.dropSupportedTypes)
     }
@@ -153,10 +71,8 @@ extension ClipMainViewController {
         return draggedItems.allSatisfy { diffableDataSource.indexPath(for: $0) != nil }
     }
 
-    /// 落点对应的相邻 ID；`isNoop` 表示移动后顺序不变
-    private func reorderPlan(at indexPath: IndexPath)
-        -> (before: Int64?, after: Int64?, isNoop: Bool)?
-    {
+    /// 返回会改变顺序的落点及其相邻卡片 ID。
+    private func reorderPlan(at indexPath: IndexPath) -> (before: Int64?, after: Int64?)? {
         guard canReorder, indexPath.section == 0 else { return nil }
         let items = diffableDataSource.snapshot().itemIdentifiers
         let ids = items.compactMap(\.id)
@@ -164,20 +80,19 @@ extension ClipMainViewController {
         let moved = Set(draggedIDs)
         let before = ids.dropFirst(indexPath.item).first { !moved.contains($0) }
         let after = ids.prefix(indexPath.item).last { !moved.contains($0) }
-        guard before != nil || after != nil else { return (nil, nil, true) }
+        guard before != nil || after != nil else { return nil }
         var expected = ids.filter { !moved.contains($0) }
         let destination = before.flatMap { expected.firstIndex(of: $0) } ?? expected.count
         expected.insert(contentsOf: draggedIDs, at: destination)
-        return (before, after, expected == ids)
+        return expected == ids ? nil : (before, after)
     }
 
-    func isNoopReorder(at indexPath: IndexPath) -> Bool {
-        reorderPlan(at: indexPath)?.isNoop ?? false
+    func canAcceptReorder(at indexPath: IndexPath) -> Bool {
+        reorderPlan(at: indexPath) != nil
     }
 
     func acceptReorder(at indexPath: IndexPath) -> Bool {
         guard let plan = reorderPlan(at: indexPath) else { return false }
-        guard !plan.isNoop else { return true }
         let movedIDs = draggedIDs
         Task { [weak self] in
             guard let self else { return }

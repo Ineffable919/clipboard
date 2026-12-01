@@ -45,7 +45,6 @@ final class FloatingHistoryView: NSView {
     var isQuickPastePressed: Bool = false
     var isPlainTextModifierPressed: Bool = false
     var dragSourceApp: NSRunningApplication?
-    var draggedItems: [PasteboardModel] = []
 
     var onActivateSearch: ((String?) -> Void)?
     var onTogglePreview: ((Int) -> Void)?

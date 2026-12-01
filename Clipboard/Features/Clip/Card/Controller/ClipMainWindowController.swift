@@ -14,6 +14,7 @@ final class ClipMainWindowController: NSWindowController {
     private var targetVisible = false
 
     private var slideAnimationGeneration = 0
+    private var dragActivation: Task<Void, Never>?
 
     var isVisible: Bool {
         targetVisible
@@ -81,9 +82,25 @@ final class ClipMainWindowController: NSWindowController {
 }
 
 extension ClipMainWindowController {
+    func activateAfterDrag(at point: NSPoint) {
+        guard targetVisible, let window, window.isVisible, window.frame.contains(point) else { return }
+        dragActivation = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(1))
+            guard let self, !Task.isCancelled, targetVisible, self.window?.isVisible == true else { return }
+            dragActivation = nil
+            NSApp.activate()
+        }
+    }
+
+    func cancelDragActivation() {
+        dragActivation?.cancel()
+        dragActivation = nil
+    }
+
     func dismiss(_ completionHandler: (@MainActor () -> Void)? = nil) {
         guard targetVisible, let window, window.isVisible else { return }
         targetVisible = false
+        cancelDragActivation()
         animateContent(visible: false) { [weak self] in
             self?.window?.setIsVisible(false)
             self?.restorePreviousAppIfNeeded()
