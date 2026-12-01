@@ -14,6 +14,7 @@ nonisolated enum LinkPreviewLoader {
     enum ImagePolicy {
         case previewThenIcon
         case iconOrPreview
+        case none
     }
 
     /// `onTitle` 在拿到网页元数据后立即回调，图片加载完成前即可先展示标题
@@ -44,6 +45,8 @@ nonisolated enum LinkPreviewLoader {
                     maxPixels: maxPixels
                 )
                 return LinkPreviewMetadata(title: metadata.title, previewImage: nil, iconImage: icon)
+            case .none:
+                return LinkPreviewMetadata(title: metadata.title, previewImage: nil, iconImage: nil)
             }
         } catch {
             return LinkPreviewMetadata(title: nil, previewImage: nil, iconImage: nil)
