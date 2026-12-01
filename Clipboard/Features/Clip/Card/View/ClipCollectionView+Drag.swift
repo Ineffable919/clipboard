@@ -12,9 +12,8 @@ import AppKit
 extension ClipCollectionView {
     func showDropLine(before indexPath: IndexPath) {
         guard
-            let frame = collectionViewLayout?.layoutAttributesForInterItemGap(
-                before: indexPath
-            )?.frame,
+            let layout = collectionViewLayout as? CardLayout,
+            let frame = layout.dropLineFrame(before: indexPath),
             !frame.isEmpty, let layer
         else {
             hideDropLine()
