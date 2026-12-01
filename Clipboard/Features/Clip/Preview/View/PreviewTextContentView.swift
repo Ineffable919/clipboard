@@ -53,7 +53,15 @@ final class PreviewTextContentView: NSView {
     }
 
     override func layout() {
+        let oldSize = scrollView.frame.size
         super.layout()
+        // 尺寸变化时 NSTextView 重排会自行滚动以保持可见位置，预览内容应始终从顶部开始
+        defer {
+            if scrollView.frame.size != oldSize {
+                scrollView.contentView.scroll(to: .zero)
+                scrollView.reflectScrolledClipView(scrollView.contentView)
+            }
+        }
         let contentWidth = scrollView.contentSize.width
         guard contentWidth > 0 else { return }
         if textView.frame.width != contentWidth {

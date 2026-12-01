@@ -91,7 +91,9 @@ final class ClipPreviewController: NSViewController {
         )
         updateFooterHeight()
 
-        view.setFrameSize(size)
+        if view.window?.isVisible != true {
+            view.setFrameSize(size)
+        }
         view.layoutSubtreeIfNeeded()
 
         metadataTask = Task { @MainActor [weak self] in
