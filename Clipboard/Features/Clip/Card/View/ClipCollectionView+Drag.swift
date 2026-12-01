@@ -46,6 +46,20 @@ extension ClipCollectionView {
 // MARK: - Dragging
 
 extension ClipCollectionView {
+    override func draggingEntered(_ sender: any NSDraggingInfo) -> NSDragOperation {
+        let operation = super.draggingEntered(sender)
+        sender.draggingFormation = .pile
+        return operation
+    }
+
+    override func draggingUpdated(_ sender: any NSDraggingInfo) -> NSDragOperation {
+        let operation = super.draggingUpdated(sender)
+        if sender.draggingFormation != .pile {
+            sender.draggingFormation = .pile
+        }
+        return operation
+    }
+
     override func draggingExited(_ sender: (any NSDraggingInfo)?) {
         super.draggingExited(sender)
         hideDropLine()
@@ -63,6 +77,7 @@ extension ClipCollectionView {
         willBeginAt screenPoint: NSPoint
     ) {
         super.draggingSession(session, willBeginAt: screenPoint)
+        session.draggingFormation = .pile
         onInteractionFocus?()
     }
 
