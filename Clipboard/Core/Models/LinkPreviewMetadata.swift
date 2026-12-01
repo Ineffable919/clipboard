@@ -13,4 +13,16 @@ nonisolated struct LinkPreviewMetadata {
     let title: String?
     let previewImage: NSImage?
     let iconImage: NSImage?
+
+    /// 最近复制的链接优先加载
+    @MainActor
+    static func isUrgent(_ model: PasteboardModel) -> Bool {
+        Int64(Date.now.timeIntervalSince1970) - model.timestamp < 60
+    }
+
+    @MainActor
+    static var maxPixels: Int {
+        let scale = NSScreen.screens.map(\.backingScaleFactor).max() ?? 2
+        return Int((Const.cardSize * scale).rounded(.up))
+    }
 }

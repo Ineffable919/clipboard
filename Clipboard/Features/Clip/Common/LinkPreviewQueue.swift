@@ -11,13 +11,18 @@ import Foundation
 final class LinkPreviewQueue {
     static let shared = LinkPreviewQueue()
 
-    private let maxConcurrentLoads = 2
+    private let maxConcurrentLoads = 4
     private var pending: [(id: UUID, operation: @MainActor () async -> Void)] = []
     private var running: [UUID: Task<Void, Never>] = [:]
 
-    func enqueue(_ operation: @escaping @MainActor () async -> Void) -> UUID {
+    /// `urgent` 的请求插到队首，用于刚复制的链接
+    func enqueue(urgent: Bool = false, _ operation: @escaping @MainActor () async -> Void) -> UUID {
         let id = UUID()
-        pending.append((id, operation))
+        if urgent {
+            pending.insert((id, operation), at: 0)
+        } else {
+            pending.append((id, operation))
+        }
         startNext()
         return id
     }

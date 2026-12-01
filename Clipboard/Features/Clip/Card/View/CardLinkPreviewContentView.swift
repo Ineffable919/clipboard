@@ -126,11 +126,15 @@ final class CardLinkPreviewContentView: NSView, PassthroughMouseEvents {
         guard let url else { return }
         requestedModelID = model.uniqueId
 
-        previewRequest.load { [weak self] in
+        let maxPixels = LinkPreviewMetadata.maxPixels
+        previewRequest.load(urgent: LinkPreviewMetadata.isUrgent(model)) { [weak self] in
             let metadata = await LinkPreviewLoader.fetch(
                 for: url,
-                imagePolicy: .previewThenIcon
-            )
+                imagePolicy: .previewThenIcon,
+                maxPixels: maxPixels
+            ) { [weak self] title in
+                self?.applyTitle(title, url: url)
+            }
 
             guard !Task.isCancelled, let self else { return }
             applyMetadata(metadata, url: url)
@@ -219,10 +223,13 @@ final class CardLinkPreviewContentView: NSView, PassthroughMouseEvents {
         placeholderImageView.isHidden = false
     }
 
-    private func applyMetadata(_ metadata: LinkPreviewMetadata, url: URL) {
+    private func applyTitle(_ title: String?, url: URL) {
         titleLabel.stringValue =
-            Self.singleLineTitle(metadata.title) ?? url.host()
-            ?? url.absoluteString
+            Self.singleLineTitle(title) ?? url.host() ?? url.absoluteString
+    }
+
+    private func applyMetadata(_ metadata: LinkPreviewMetadata, url: URL) {
+        applyTitle(metadata.title, url: url)
         if let image = metadata.previewImage {
             previewImageView.image = image
             previewImageView.imageScaling = .scaleProportionallyUpOrDown

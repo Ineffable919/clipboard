@@ -87,14 +87,21 @@ final class FloatingLinkContentView: NSView {
             urlLabel.attributedStringValue = model.highlightedPlainText(keyword: keyword)
         }
 
-        loadMetadata(urlString: urlString)
+        loadMetadata(urlString: urlString, urgent: LinkPreviewMetadata.isUrgent(model))
     }
 
-    private func loadMetadata(urlString: String) {
+    private func loadMetadata(urlString: String, urgent: Bool) {
         applyMetadata(title: nil, icon: nil, urlString: urlString)
-        previewRequest.load { [weak self] in
-            guard let url = URL(string: urlString) else { return }
-            let metadata = await LinkPreviewLoader.fetch(for: url, imagePolicy: .iconOrPreview)
+        guard let url = URL(string: urlString) else { return }
+        let maxPixels = LinkPreviewMetadata.maxPixels
+        previewRequest.load(urgent: urgent) { [weak self] in
+            let metadata = await LinkPreviewLoader.fetch(
+                for: url,
+                imagePolicy: .iconOrPreview,
+                maxPixels: maxPixels
+            ) { [weak self] title in
+                self?.applyMetadata(title: title, icon: nil, urlString: urlString)
+            }
             guard !Task.isCancelled, let self else { return }
             applyMetadata(title: metadata.title, icon: metadata.iconImage, urlString: urlString)
         }
