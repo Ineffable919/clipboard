@@ -13,20 +13,36 @@ final class CardLayout: NSCollectionViewFlowLayout {
     ) -> NSCollectionViewLayoutAttributes? {
         guard let attributes = super.layoutAttributesForDropTarget(at: point)
         else { return nil }
-        guard attributes.representedElementCategory == .interItemGap,
-            let indexPath = attributes.indexPath
-        else { return attributes }
-
-        // FlowLayout 的命中结果不会调用下面的间隙布局方法，需要显式使用同一份尺寸
-        if let gap = layoutAttributesForInterItemGap(before: indexPath) {
-            return gap
+        guard attributes.representedElementCategory == .interItemGap else {
+            return attributes
         }
+        // 保留原生落点索引与语义，将系统间隙提示器置零隐藏，避免 macOS 27 以下忽略 alpha 绘制默认位置线
+        if let indexPath = attributes.indexPath {
+            return layoutAttributesForInterItemGap(before: indexPath)
+        }
+        attributes.frame = .zero
         attributes.alpha = 0
+        attributes.isHidden = true
         return attributes
     }
 
-    override func layoutAttributesForInterItemGap(before indexPath: IndexPath) -> NSCollectionViewLayoutAttributes? {
-        guard let collectionView, indexPath.section == 0, collectionView.numberOfSections > 0 else { return nil }
+    override func layoutAttributesForInterItemGap(
+        before indexPath: IndexPath
+    ) -> NSCollectionViewLayoutAttributes? {
+        let attributes = NSCollectionViewLayoutAttributes(
+            forInterItemGapBefore: indexPath
+        )
+        attributes.frame = .zero
+        attributes.alpha = 0
+        attributes.isHidden = true
+        return attributes
+    }
+
+    /// 计算自定义拖拽插入线的位置，与系统间隙提示器解耦
+    func dropLineFrame(before indexPath: IndexPath) -> NSRect? {
+        guard let collectionView, indexPath.section == 0, collectionView.numberOfSections > 0 else {
+            return nil
+        }
         let count = collectionView.numberOfItems(inSection: 0)
         guard count > 0, (0...count).contains(indexPath.item) else {
             return nil
@@ -55,18 +71,11 @@ final class CardLayout: NSCollectionViewFlowLayout {
             centerX = (previousFrame.maxX + frame.minX) / 2
         }
 
-        // 保留原生落点语义，但隐藏系统提示器，由列表绘制整条竖线
-        let attributes = NSCollectionViewLayoutAttributes(
-            forInterItemGapBefore: indexPath
-        )
-        attributes.frame = NSRect(
+        return NSRect(
             x: centerX - 2,
             y: frame.minY,
             width: 4,
             height: frame.height
         )
-        attributes.zIndex = 1
-        attributes.alpha = 0
-        return attributes
     }
 }
