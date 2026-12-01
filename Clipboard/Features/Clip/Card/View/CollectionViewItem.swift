@@ -200,13 +200,13 @@ final class CollectionViewItem: NSCollectionViewItem {
             guard let model = item else { return }
             let tintColor: NSColor
 
-            if model.type == .image || model.type == .string {
+            if [.image, .string, .link].contains(model.type) {
                 badgeBgView.dynamicBackgroundColor = .clear
                 badgeBgView.backgroundAlpha = 0
                 badgeEffectView.isHidden = false
                 tintColor =
-                    model.type == .image
-                    ? .secondaryLabelColor : model.colors().1
+                    model.type == .string
+                    ? model.colors().1 : .secondaryLabelColor
             } else {
                 let (base, textColor) = model.colors()
                 badgeBgView.dynamicBackgroundColor = base
@@ -235,7 +235,6 @@ final class CollectionViewItem: NSCollectionViewItem {
         let hasLabel = !quickPasteLabel.isHidden
         badgeBgView.isHidden = !hasIcon && !hasLabel
 
-        // 数字标签自带左右各约 2pt 留白:挨着数字的一侧少留 2pt,使纯数字为正圆
         badgeStackView.spacing = Const.space2
         badgeStackView.edgeInsets = NSEdgeInsets(
             top: 0,

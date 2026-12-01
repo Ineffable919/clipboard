@@ -6,7 +6,6 @@
 //
 
 import AppKit
-import Combine
 import SnapKit
 
 // MARK: - CardBottomView
@@ -15,13 +14,11 @@ final class CardBottomView: NSView, PassthroughMouseEvents {
     private var currentView: NSView?
     private nonisolated(unsafe) var currentModel: PasteboardModel?
     private nonisolated(unsafe) var currentKeyword: String = ""
-    private var linkPreviewCancellable: AnyCancellable?
 
     override init(frame: NSRect) {
         super.init(frame: frame)
         wantsLayer = true
         layer?.masksToBounds = false
-        observeLinkPreviewSetting()
     }
 
     @available(*, unavailable)
@@ -43,20 +40,6 @@ final class CardBottomView: NSView, PassthroughMouseEvents {
         clearCurrentView()
         currentModel = nil
         currentKeyword = ""
-    }
-
-    private func observeLinkPreviewSetting() {
-        linkPreviewCancellable = UserDefaults.standard
-            .publisher(for: \.enableLinkPreview)
-            .removeDuplicates()
-            .receive(on: RunLoop.main)
-            .sink { [weak self] _ in
-                guard let self,
-                    let model = currentModel,
-                    model.type == .link
-                else { return }
-                replaceBottomView(for: model, keyword: currentKeyword)
-            }
     }
 
     private func replaceBottomView(for model: PasteboardModel, keyword: String) {
@@ -81,10 +64,7 @@ final class CardBottomView: NSView, PassthroughMouseEvents {
         case .image:
             return CardImageBottomView(introString: model.introString())
         case .link:
-            if PasteUserDefaults.enableLinkPreview {
-                return nil
-            }
-            return CardCommonBottomView(model: model)
+            return nil
         case .file:
             return CardFileBottomView(model: model, keyword: keyword)
         case .color:

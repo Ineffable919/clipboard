@@ -17,6 +17,10 @@ final class CardTextView: CardRasterView {
         didSet { invalidateContents() }
     }
 
+    var trailingInset = Const.space10 {
+        didSet { invalidateContents() }
+    }
+
     override init(frame frameRect: NSRect) {
         super.init(frame: frameRect)
         textContainer.lineFragmentPadding = 0
@@ -51,7 +55,7 @@ final class CardTextView: CardRasterView {
         let textBounds = NSRect(
             x: 0,
             y: 0,
-            width: max(bounds.width - origin.x * 2, 0),
+            width: max(bounds.width - origin.x - trailingInset, 0),
             height: max(bounds.height - origin.y, 0)
         )
         let size = NSSize(
