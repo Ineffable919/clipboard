@@ -28,9 +28,14 @@ final class PasteboardModel: Identifiable, Codable {
         .init(with: showData, type: pasteboardType) ?? NSAttributedString()
 
     var writeItem: PasteboardWritingItem {
-        PasteboardWritingItem(
-            data: data,
-            type: pasteboardType,
+        dragWriter(plain: false)
+    }
+
+    func dragWriter(plain: Bool) -> PasteboardWritingItem {
+        let asPlainText = plain && pasteboardType.isText()
+        return PasteboardWritingItem(
+            data: asPlainText ? Data(plainText.utf8) : data,
+            type: asPlainText ? .string : pasteboardType,
             plainText: plainText,
             appName: appName,
             timestamp: timestamp,

@@ -62,24 +62,12 @@ extension FloatingHistoryView {
         draggingSession session: NSDraggingSession, willBeginAt _: NSPoint,
         forItemsAt indexPaths: Set<IndexPath>
     ) {
-        draggedItems = indexPaths.sorted()
+        let extraURLs = indexPaths.sorted()
             .filter { $0.item < dataList.count }
-            .map { dataList[$0.item] }
-        let extraURLs = draggedItems.flatMap(\.extraDragFileURLs)
+            .flatMap { dataList[$0.item].extraDragFileURLs }
         if !extraURLs.isEmpty {
             session.draggingPasteboard.writeObjects(extraURLs)
         }
-    }
-
-    func collectionView(
-        _: NSCollectionView,
-        draggingSession _: NSDraggingSession,
-        endedAt _: NSPoint,
-        dragOperation operation: NSDragOperation
-    ) {
-        let items = draggedItems
-        draggedItems = []
-        ClipActionService.shared.handleDragDelivered(items, operation: operation)
     }
 
     func collectionView(

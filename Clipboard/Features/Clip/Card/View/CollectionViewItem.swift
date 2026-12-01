@@ -83,6 +83,26 @@ final class CollectionViewItem: NSCollectionViewItem {
     private lazy var cardContentView = CardContentView()
     private lazy var cardBottomView = CardBottomView()
 
+    func dragPreview(in target: NSView, opacity: Float) -> (frame: NSRect, image: NSImage)? {
+        let bounds = contentView.bounds
+        guard !bounds.isEmpty,
+            let bitmap = contentView.bitmapImageRepForCachingDisplay(in: bounds)
+        else { return nil }
+
+        let layer = contentView.layer
+        let previousOpacity = layer?.opacity ?? 1
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        layer?.opacity = opacity
+        contentView.cacheDisplay(in: bounds, to: bitmap)
+        layer?.opacity = previousOpacity
+        CATransaction.commit()
+
+        let image = NSImage(size: bounds.size)
+        image.addRepresentation(bitmap)
+        return (contentView.convert(bounds, to: target), image)
+    }
+
     // MARK: - Badge (Plain Text Indicator + Quick Paste)
 
     var showPlainTextIndicator: Bool = false {
@@ -230,7 +250,7 @@ final class CollectionViewItem: NSCollectionViewItem {
 
 extension CollectionViewItem {
     override func loadView() {
-        view = CardItemView()
+        view = NSView()
     }
 
     override func viewDidLoad() {
@@ -359,25 +379,6 @@ extension CollectionViewItem {
 }
 
 extension CollectionViewItem: UserInterfaceItemIdentifier {}
-
-// MARK: - CardItemView
-
-final class CardItemView: NSView {
-
-    static var isDragSession = false
-
-    override var isHidden: Bool {
-        get { super.isHidden }
-        set {
-            if newValue, Self.isDragSession || isDragEvent { return }
-            super.isHidden = newValue
-        }
-    }
-
-    private var isDragEvent: Bool {
-        NSEvent.pressedMouseButtons & 1 != 0 && NSApp.currentEvent?.type == .leftMouseDragged
-    }
-}
 
 // MARK: - AppearanceObservingView
 

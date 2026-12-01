@@ -14,7 +14,6 @@ final class ClipActionService {
 
     private let pasteBoard = PasteBoard.main
     private let userDefaults = PasteUserDefaults.self
-    private let dataStore = PasteDataStore.main
 
     private init() {}
 
@@ -127,44 +126,6 @@ final class ClipActionService {
         WindowManager.shared.toggleWindow {
             KeyboardShortcuts.postCmdVEvent()
         }
-    }
-
-    func handleDragDelivered(
-        _ items: [PasteboardModel],
-        operation: NSDragOperation
-    ) {
-        guard !items.isEmpty, isExternalDrop(operation) else { return }
-
-        for item in items {
-            item.updateDate()
-            if let itemId = item.id {
-                dataStore.updateDbItem(id: itemId, item: item)
-            }
-        }
-        dataStore.moveItemsToFirst(items)
-        SoundManager.shared.play(.paste)
-    }
-
-    private func isExternalDrop(_ operation: NSDragOperation) -> Bool {
-        // 外部拖出仅允许 .copy；再用面板可见范围与落点最顶层窗口归属排除应用内投放（如 ChipButton、搜索框）
-        guard operation == .copy else { return false }
-        let point = NSEvent.mouseLocation
-        let panels: [NSWindowController] = [
-            ClipMainWindowController.shared,
-            ClipFloatingWindowController.shared
-        ]
-        if panels.contains(where: {
-            $0.isWindowLoaded
-                && $0.window?.isVisible == true
-                && $0.window?.frame.contains(point) == true
-        }) {
-            return false
-        }
-        let windowNumber = NSWindow.windowNumber(
-            at: point,
-            belowWindowWithWindowNumber: 0
-        )
-        return NSApp.window(withWindowNumber: windowNumber) == nil
     }
 
     private func requestAccessibilityPermission(

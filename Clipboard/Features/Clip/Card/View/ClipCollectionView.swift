@@ -11,11 +11,10 @@ final class ClipCollectionView: NSCollectionView {
     var onBecomeFirstResponder: (() -> Void)?
     var onDragMoved: ((_ screenPoint: NSPoint) -> Void)?
     var onDragEnded: ((_ screenPoint: NSPoint) -> Void)?
-    var onDropEnded: (() -> Void)?
     var onShiftClick: ((_ indexPath: IndexPath) -> Void)?
     var onClick: ((_ indexPath: IndexPath) -> Void)?
     var onInteractionFocus: (() -> Void)?
-    private lazy var clickGesture = CollectionClickGestureRecognizer(
+    private(set) lazy var clickGesture = CollectionClickGestureRecognizer(
         target: self,
         action: #selector(handleClick(_:))
     )
@@ -41,6 +40,18 @@ final class ClipCollectionView: NSCollectionView {
         else { return false }
         let modifiers = clickGesture.clickModifiers
         return modifiers.contains(.shift) && !modifiers.contains(.command)
+    }
+
+    var handlesClickSelection: Bool {
+        guard let event = NSApp.currentEvent else { return false }
+        switch event.type {
+        case .leftMouseDown:
+            return !event.modifierFlags.contains(.command)
+        case .leftMouseDragged, .leftMouseUp:
+            return !clickGesture.clickModifiers.contains(.command)
+        default:
+            return false
+        }
     }
 
     @objc private func handleClick(_ gesture: NSClickGestureRecognizer) {
