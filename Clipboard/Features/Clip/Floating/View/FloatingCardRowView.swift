@@ -265,6 +265,11 @@ final class FloatingCardRowView: NSView {
         contentSubview = view
     }
 
+    func reloadLinkContent() {
+        guard let model = currentModel, model.type == .link else { return }
+        replaceContentSubview(for: model, keyword: currentKeyword)
+    }
+
     private func updateKeywordInContentSubview(keyword: String, model: PasteboardModel) {
         switch contentSubview {
         case let view as FloatingTextContentView:
