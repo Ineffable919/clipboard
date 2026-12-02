@@ -79,7 +79,6 @@ final class CardContentView: NSView, PassthroughMouseEvents {
     private func observeLinkPreviewSetting() {
         linkPreviewCancellable = UserDefaults.standard
             .publisher(for: \.enableLinkPreview)
-            .removeDuplicates()
             .dropFirst()
             .receive(on: DispatchQueue.main)
             .sink { [weak self] _ in
