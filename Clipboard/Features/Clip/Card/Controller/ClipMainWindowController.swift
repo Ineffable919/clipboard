@@ -103,22 +103,12 @@ extension ClipMainWindowController {
         cancelDragActivation()
         animateContent(visible: false) { [weak self] in
             self?.window?.setIsVisible(false)
-            self?.restorePreviousAppIfNeeded()
+            if #unavailable(macOS 15.0) {
+                AppEnvironment.shared.previousApp?.activate(options: [])
+            }
             self?.window?.orderOut(nil)
             completionHandler?()
         }
-    }
-
-    private func restorePreviousAppIfNeeded() {
-        let hasOtherKeyOwnWindow = NSApp.windows.contains {
-            $0 !== window && $0.isVisible && $0.isKeyWindow
-        }
-        guard NSApp.isActive, !hasOtherKeyOwnWindow,
-            let app = AppEnvironment.shared.previousApp,
-            app.bundleIdentifier != Bundle.main.bundleIdentifier
-        else { return }
-        NSApp.yieldActivation(to: app)
-        app.activate(options: [])
     }
 
     func show(in frame: NSRect?) {
@@ -143,9 +133,11 @@ extension ClipMainWindowController {
 
         animateContent(visible: true, initiallyHidden: initiallyHidden) { [weak self] in
             self?.suppressSearchFocusRing(false)
-            NSApp.activate(ignoringOtherApps: true)
         }
         window.makeKeyAndOrderFront(nil)
+        if #unavailable(macOS 15.0) {
+            NSApp.activate(ignoringOtherApps: true)
+        }
     }
 
     private func animateContent(
@@ -204,9 +196,6 @@ extension ClipMainWindowController {
 extension ClipMainWindowController: NSWindowDelegate {
     func windowDidResignKey(_: Notification) {
         guard !AppEnvironment.shared.suppressResignKey else { return }
-        if targetVisible, NSEvent.pressedMouseButtons & 1 != 0 {
-            StatusBarController.shared.notePanelHiddenByPress()
-        }
         dismiss()
     }
 }

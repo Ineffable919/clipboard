@@ -69,7 +69,7 @@ final class CardDragView: NSView, NSDraggingSource {
         scrollView.stopScrolling()
         delegate.scrollTo(indexPath: sourceIndex, animated: true)
         let plain = KeyCode.hasModifier(event, modifierIndex: PasteUserDefaults.plainTextModifier)
-        let opacity: Float = cards.count == 1 ? 0.8 : 1
+        let opacity: Float = 1
         let hiddenFrame = NSRect(
             origin: convert(event.locationInWindow, from: nil),
             size: NSSize(width: 1, height: 1)
