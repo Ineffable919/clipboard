@@ -204,6 +204,9 @@ extension ClipMainWindowController {
 extension ClipMainWindowController: NSWindowDelegate {
     func windowDidResignKey(_: Notification) {
         guard !AppEnvironment.shared.suppressResignKey else { return }
+        if targetVisible, NSEvent.pressedMouseButtons & 1 != 0 {
+            StatusBarController.shared.notePanelHiddenByPress()
+        }
         dismiss()
     }
 }
