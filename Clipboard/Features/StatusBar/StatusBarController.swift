@@ -20,8 +20,6 @@ final class StatusBarController: NSObject {
     private var onCheckUpdateClick: (() -> Void)?
     private var menu: NSMenu?
     private var menuController: StatusBarMenuController?
-    /// Left-press count at which a press hid the panel
-    private var hidingPress: UInt32?
 
     override private init() {
         super.init()
@@ -73,16 +71,6 @@ final class StatusBarController: NSObject {
         bounceAnimation.timingFunction = CAMediaTimingFunction(name: .easeOut)
 
         button.layer?.add(bounceAnimation, forKey: "bounceAnimation")
-    }
-
-    private static var leftPressCount: UInt32 {
-        CGEventSource.counterForEventType(.combinedSessionState, eventType: .leftMouseDown)
-    }
-
-    /// Clicking the item can deactivate the app before the click arrives, hiding the panel on press;
-    /// remember that press so its click does not slide the panel back in
-    func notePanelHiddenByPress() {
-        hidingPress = Self.leftPressCount
     }
 
     func updateVisibility(_ shouldShow: Bool) {
@@ -149,9 +137,6 @@ final class StatusBarController: NSObject {
     }
 
     @objc private func statusBarClick(sender: NSStatusBarButton) {
-        let hidByThisPress = hidingPress == Self.leftPressCount
-        hidingPress = nil
-        guard !hidByThisPress else { return }
         WindowManager.shared.toggleWindow(frame: sender.window?.screen?.frame)
     }
 
