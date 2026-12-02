@@ -6,11 +6,13 @@
 //
 
 import AppKit
+import Combine
 
 final class FloatingCollectionItem: NSCollectionViewItem {
     static let id = NSUserInterfaceItemIdentifier("FloatingCollectionItem")
 
     private var isFocused = true
+    private var linkPreviewCancellable: AnyCancellable?
     let cardView = FloatingCardRowView()
 
     isolated deinit {
@@ -19,6 +21,11 @@ final class FloatingCollectionItem: NSCollectionViewItem {
 
     override func loadView() {
         view = cardView
+        linkPreviewCancellable = UserDefaults.standard
+            .publisher(for: \.enableLinkPreview)
+            .dropFirst()
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] _ in self?.cardView.reloadLinkContent() }
     }
 
     func configure(
