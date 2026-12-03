@@ -102,8 +102,9 @@ final class FloatingLinkContentView: NSView {
             ) { [weak self] title in
                 self?.applyMetadata(title: title, icon: nil, urlString: urlString)
             }
-            guard !Task.isCancelled, let self else { return }
+            guard !Task.isCancelled, let self else { return true }
             applyMetadata(title: metadata.title, icon: metadata.iconImage, urlString: urlString)
+            return !metadata.isEmpty
         }
     }
 

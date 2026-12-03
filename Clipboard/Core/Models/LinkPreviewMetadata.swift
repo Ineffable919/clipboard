@@ -14,6 +14,8 @@ nonisolated struct LinkPreviewMetadata {
     let previewImage: NSImage?
     let iconImage: NSImage?
 
+    var isEmpty: Bool { title == nil && previewImage == nil && iconImage == nil }
+
     /// 最近复制的链接优先加载
     @MainActor
     static func isUrgent(_ model: PasteboardModel) -> Bool {

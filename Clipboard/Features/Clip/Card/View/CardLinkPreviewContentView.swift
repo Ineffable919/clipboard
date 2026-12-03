@@ -36,7 +36,7 @@ final class CardLinkPreviewContentView: NSView, PassthroughMouseEvents {
     private lazy var placeholderImageView: NSImageView = {
         let image = NSImageView()
         image.image = NSImage(
-            systemSymbolName: "link",
+            systemSymbolName: "safari",
             accessibilityDescription: nil
         )
         image.contentTintColor = .secondaryLabelColor
@@ -136,8 +136,9 @@ final class CardLinkPreviewContentView: NSView, PassthroughMouseEvents {
                 self?.applyTitle(title, url: url)
             }
 
-            guard !Task.isCancelled, let self else { return }
+            guard !Task.isCancelled, let self else { return true }
             applyMetadata(metadata, url: url)
+            return !metadata.isEmpty
         }
     }
 

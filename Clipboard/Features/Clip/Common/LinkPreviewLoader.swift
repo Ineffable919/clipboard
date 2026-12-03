@@ -53,17 +53,41 @@ nonisolated enum LinkPreviewLoader {
         }
     }
 
+    private static let hardTimeout = 5.0
+
     private static func fetchMetadata(for url: URL) async throws -> LPLinkMetadata {
         let provider = LPMetadataProvider()
         provider.timeout = 5.0
         nonisolated(unsafe) let unsafeProvider = provider
+        let race = FetchRace()
+        let hardTimeout = hardTimeout
 
         try Task.checkCancellation()
-        return try await withTaskCancellationHandler {
-            try await provider.startFetchingMetadata(for: url)
+        let box = try await withTaskCancellationHandler {
+            try await withCheckedThrowingContinuation { continuation in
+                race.install(continuation)
+                // LPMetadataProvider 的 timeout 与 cancel() 对不可达地址都不及时（实测约 60s），
+                // 因此不再等它返回，超时后直接放弃，避免长期占用并发名额
+                let watchdog = Task {
+                    try await Task.sleep(for: .seconds(hardTimeout))
+                    race.finish(.failure(CancellationError()))
+                    unsafeProvider.cancel()
+                }
+                Task {
+                    do {
+                        let metadata = try await unsafeProvider.startFetchingMetadata(for: url)
+                        race.finish(.success(MetadataBox(value: metadata)))
+                    } catch {
+                        race.finish(.failure(error))
+                    }
+                    watchdog.cancel()
+                }
+            }
         } onCancel: {
+            race.finish(.failure(CancellationError()))
             unsafeProvider.cancel()
         }
+        return box.value
     }
 
     private static func loadImage(from provider: NSItemProvider?, maxPixels: Int) async -> NSImage? {
@@ -97,5 +121,28 @@ nonisolated enum LinkPreviewLoader {
             ] as CFDictionary
         guard let image = CGImageSourceCreateThumbnailAtIndex(source, 0, thumbnailOptions) else { return nil }
         return NSImage(cgImage: image, size: .zero)
+    }
+}
+
+nonisolated private struct MetadataBox: @unchecked Sendable {
+    let value: LPLinkMetadata
+}
+
+nonisolated private final class FetchRace: @unchecked Sendable {
+    private let lock = NSLock()
+    private var continuation: CheckedContinuation<MetadataBox, Error>?
+
+    func install(_ continuation: CheckedContinuation<MetadataBox, Error>) {
+        lock.lock()
+        defer { lock.unlock() }
+        self.continuation = continuation
+    }
+
+    func finish(_ result: Result<MetadataBox, Error>) {
+        lock.lock()
+        let pending = continuation
+        continuation = nil
+        lock.unlock()
+        pending?.resume(with: result)
     }
 }
