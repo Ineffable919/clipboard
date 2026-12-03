@@ -76,8 +76,9 @@ final class CardLinkTextContentView: NSView, PassthroughMouseEvents {
             ) { [weak self] title in
                 self?.applyTitle(title)
             }
-            guard !Task.isCancelled else { return }
+            guard !Task.isCancelled else { return true }
             self?.applyTitle(metadata.title)
+            return !metadata.isEmpty
         }
     }
 
