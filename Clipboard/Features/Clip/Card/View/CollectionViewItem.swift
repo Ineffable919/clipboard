@@ -200,7 +200,7 @@ final class CollectionViewItem: NSCollectionViewItem {
             guard let model = item else { return }
             let tintColor: NSColor
 
-            if [.image, .string, .link].contains(model.type) {
+            if [.image, .string, .link, .file].contains(model.type) {
                 badgeBgView.dynamicBackgroundColor = .clear
                 badgeBgView.backgroundAlpha = 0
                 badgeEffectView.isHidden = false
