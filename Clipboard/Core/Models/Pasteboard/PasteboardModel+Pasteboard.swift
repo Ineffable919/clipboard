@@ -8,56 +8,31 @@
 import AppKit
 
 extension PasteboardModel {
-    convenience init?(with pasteboard: NSPasteboard, sourceApp: NSRunningApplication? = nil) {
-        guard let item = pasteboard.pasteboardItems?.first else {
-            PasteCaptureLog.warn("读取失败，没有条目")
-            return nil
-        }
+    struct Payload {
+        let type: PasteboardType
+        let data: Data
+        let searchText: String
+    }
 
-        guard let type = Self.readType(from: pasteboard, item: item) else {
-            PasteCaptureLog.warn("读取失败，首个条目的类型不受支持")
-            return nil
-        }
-
-        var content: Data?
-        var searchText = ""
+    convenience init?(with payload: Payload, sourceApp: NSRunningApplication? = nil) {
+        let type = payload.type
+        var searchText = payload.searchText
         var length = 0
-
-        if type.isFile() {
-            guard let paths = Self.extractFilePaths(from: pasteboard, item: item),
-                !paths.isEmpty
-            else {
-                PasteCaptureLog.warn("读取失败，没有可读取的文件 URL")
-                return nil
-            }
-
-            searchText = Self.normalizeSearchText(paths.joined(separator: " "))
-
-            let filePathsString = paths.joined(separator: "\n")
-            content = filePathsString.data(using: .utf8) ?? Data()
-        } else {
-            content = item.data(forType: type)
-        }
-        guard content != nil else {
-            PasteCaptureLog.warn("取不到声明类型的数据，类型=\(type.rawValue)")
-            return nil
-        }
-
         var showData: Data?
         if type.isText() {
-            guard let text = Self.prepareText(content, type: type) else { return nil }
+            guard let text = Self.prepareText(payload.data, type: type) else { return nil }
             length = text.source.length
             showData = text.showData
             searchText = Self.normalizeSearchText(text.source.string)
         }
 
-        let calculatedTag = Self.calculateTag(type: type, content: content ?? Data())
+        let calculatedTag = Self.calculateTag(type: type, content: payload.data)
 
         let app = sourceApp ?? NSWorkspace.shared.frontmostApplication
 
         self.init(
             pasteboardType: type,
-            data: content ?? Data(),
+            data: payload.data,
             showData: showData ?? Data(),
             timestamp: Int64(Date().timeIntervalSince1970),
             appPath: app?.bundleURL?.path ?? "",
@@ -70,11 +45,54 @@ extension PasteboardModel {
         )
     }
 
-    private static func readType(from pasteboard: NSPasteboard, item: NSPasteboardItem) -> PasteboardType? {
-        if let paths = extractFilePaths(from: pasteboard, item: item), !paths.isEmpty {
-            return .fileURL
+    static func read(from pasteboard: NSPasteboard) -> Payload? {
+        guard let item = pasteboard.pasteboardItems?.first else {
+            PasteCaptureLog.warn("读取失败，没有条目")
+            return nil
         }
-        return item.availableType(from: PasteboardType.supportTypes)
+
+        let paths = extractFilePaths(from: pasteboard, item: item)
+        let type: PasteboardType
+        if let paths, !paths.isEmpty {
+            type = .fileURL
+        } else if let preferred = item.availableType(from: PasteboardType.supportTypes) {
+            type = preferred
+        } else {
+            PasteCaptureLog.warn("读取失败，首个条目的类型不受支持")
+            return nil
+        }
+
+        if type.isFile() {
+            guard let paths = paths ?? extractFilePaths(from: pasteboard, item: item), !paths.isEmpty else {
+                PasteCaptureLog.warn("读取失败，没有可读取的文件 URL")
+                return nil
+            }
+            return Payload(
+                type: type,
+                data: Data(paths.joined(separator: "\n").utf8),
+                searchText: normalizeSearchText(paths.joined(separator: " "))
+            )
+        }
+        return readData(from: item, preferred: type)
+    }
+
+    private static func readData(from item: NSPasteboardItem, preferred type: PasteboardType) -> Payload? {
+        let isRichText = type == .rtf || type == .rtfd
+        if let data = item.data(forType: type), !isRichText || !data.isEmpty {
+            return Payload(type: type, data: data, searchText: "")
+        }
+
+        if isRichText {
+            let types = item.types
+            for fallback in [PasteboardType.rtf, .rtfd, .string] where fallback != type && types.contains(fallback) {
+                guard let data = item.data(forType: fallback), !data.isEmpty else { continue }
+                PasteCaptureLog.info("首选文本类型未提供数据，首选=\(type.rawValue)，改用=\(fallback.rawValue)")
+                return Payload(type: fallback, data: data, searchText: "")
+            }
+        }
+
+        PasteCaptureLog.warn("取不到声明类型的数据，类型=\(type.rawValue)")
+        return nil
     }
 
     private static func prepareText(

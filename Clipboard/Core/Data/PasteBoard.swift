@@ -212,8 +212,9 @@ final class PasteBoard {
             loggedEmptyCount = nil
         #endif
 
-        PasteDataStore.main.addNewItem(pasteboard, sourceApp: sourceApp)
+        let accepted = PasteDataStore.main.addNewItem(pasteboard, sourceApp: sourceApp)
         changeCount = pasteboard.changeCount
+        guard accepted else { return }
 
         StatusBarController.shared.triggerPulseAnimation()
         SoundManager.shared.play(.copy)
