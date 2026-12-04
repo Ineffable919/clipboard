@@ -245,15 +245,12 @@ extension PasteDataStore {
 
     @discardableResult
     func addNewItem(_ item: NSPasteboard, sourceApp: NSRunningApplication? = nil, chipId: Int = -1) -> Bool {
-        if let first = item.pasteboardItems?.first,
-            first.availableType(from: PasteboardType.supportTypes) == .string,
-            PasteboardModel.extractFilePaths(from: item, item: first) == nil,
-            let data = first.data(forType: .string), data.count > 1_048_576
-        {
-            ingestionTask = ingestText(data, sourceApp: sourceApp, chipId: chipId, after: ingestionTask)
+        guard let payload = PasteboardModel.read(from: item) else { return false }
+        if payload.type == .string, payload.data.count > 1_048_576 {
+            ingestionTask = ingestText(payload.data, sourceApp: sourceApp, chipId: chipId, after: ingestionTask)
             return true
         }
-        guard let model = PasteboardModel(with: item, sourceApp: sourceApp) else { return false }
+        guard let model = PasteboardModel(with: payload, sourceApp: sourceApp) else { return false }
 
         if chipId != -1 {
             model.updateGroup(val: chipId)
