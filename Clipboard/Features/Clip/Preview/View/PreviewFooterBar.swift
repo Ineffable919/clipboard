@@ -21,6 +21,7 @@ final class PreviewFooterBar: NSView {
 
     var onShowInFinder: (() -> Void)?
     var onOpenInBrowser: (() -> Void)?
+    var onStatisticsChange: (() -> Void)?
     private var statisticsTask: Task<Void, Never>?
 
     // MARK: - Subviews
@@ -89,11 +90,7 @@ final class PreviewFooterBar: NSView {
         addSubview(finderButton)
         addSubview(browserButton)
 
-        infoStack.snp.makeConstraints { make in
-            make.leading.centerY.equalToSuperview()
-            make.trailing.lessThanOrEqualTo(finderButton.snp.leading).offset(-Const.space8)
-            make.width.lessThanOrEqualTo(Self.infoMaxWidth)
-        }
+        layoutInfo()
 
         finderButton.snp.makeConstraints { make in
             make.trailing.centerY.equalToSuperview()
@@ -104,7 +101,24 @@ final class PreviewFooterBar: NSView {
         }
     }
 
+    private func layoutInfo() {
+        let button = [finderButton, browserButton].first { !$0.isHidden }
+        infoStack.snp.remakeConstraints { make in
+            make.leading.centerY.equalToSuperview()
+            make.width.lessThanOrEqualTo(Self.infoMaxWidth)
+            if let button {
+                make.trailing.lessThanOrEqualTo(button.snp.leading).offset(-Const.space8)
+            } else {
+                make.trailing.lessThanOrEqualToSuperview()
+            }
+        }
+    }
+
     // MARK: - Public API
+
+    var preferredTextWidth: CGFloat {
+        min(firstLineLabel.intrinsicContentSize.width, Self.infoMaxWidth)
+    }
 
     var preferredHeight: CGFloat {
         let firstLineHeight = firstLineLabel.intrinsicContentSize.height
@@ -123,10 +137,7 @@ final class PreviewFooterBar: NSView {
     ) {
         statisticsTask?.cancel()
         let isSingleFile = model.type == .file && model.fileSize() == 1
-        let showLinkPreview =
-            model.type == .link
-            && PasteUserDefaults.enableLinkPreview
-            && model.isLink
+        let showLinkPreview = ClipPreviewContentView.webPreviewURL(for: model) != nil
 
         firstLineLabel.maximumNumberOfLines = 1
         firstLineLabel.preferredMaxLayoutWidth = 0
@@ -153,6 +164,7 @@ final class PreviewFooterBar: NSView {
                 }
                 guard let self, !Task.isCancelled else { return }
                 firstLineLabel.stringValue = stats.displayString
+                onStatisticsChange?()
             }
         } else {
             firstLineLabel.stringValue = model.introString()
@@ -168,6 +180,7 @@ final class PreviewFooterBar: NSView {
         } else {
             browserButton.isHidden = true
         }
+        layoutInfo()
     }
 
     // MARK: - Private

@@ -13,7 +13,7 @@ import WebKit
 
 final class PreviewMarkdownView: NSView, WKNavigationDelegate, WKUIDelegate {
     private let webView: WKWebView
-    private let sourceScrollView = NSScrollView()
+    private let sourceScrollView = PreviewTextScrollView()
     private let sourceTextView = NSTextView()
     private let model: PasteboardModel
     private var renderTask: Task<Void, Never>?
@@ -22,6 +22,8 @@ final class PreviewMarkdownView: NSView, WKNavigationDelegate, WKUIDelegate {
 
     /// 是否处于渲染态
     private(set) var isRendered = true
+
+    var visibleSource: NSAttributedString? { isRendered ? nil : sourceTextView.textStorage }
 
     init(model: PasteboardModel) {
         self.model = model
@@ -50,29 +52,7 @@ final class PreviewMarkdownView: NSView, WKNavigationDelegate, WKUIDelegate {
     override func layout() {
         let oldSize = sourceScrollView.frame.size
         super.layout()
-        // 尺寸变化时 NSTextView 重排会自行滚动以保持可见位置，预览内容应始终从顶部开始
-        defer {
-            if sourceScrollView.frame.size != oldSize {
-                sourceScrollView.contentView.scroll(to: .zero)
-                sourceScrollView.reflectScrolledClipView(sourceScrollView.contentView)
-            }
-        }
-        let contentWidth = sourceScrollView.contentSize.width
-        guard contentWidth > 0 else { return }
-        if sourceTextView.frame.width != contentWidth {
-            sourceTextView.frame = NSRect(
-                x: 0,
-                y: 0,
-                width: contentWidth,
-                height: max(sourceScrollView.contentSize.height, 1)
-            )
-            sourceTextView.minSize = NSSize(width: 0, height: sourceScrollView.contentSize.height)
-            sourceTextView.maxSize = NSSize(width: contentWidth, height: .greatestFiniteMagnitude)
-            sourceTextView.textContainer?.containerSize = NSSize(
-                width: contentWidth,
-                height: .greatestFiniteMagnitude
-            )
-        }
+        sourceScrollView.resizeDocument(from: oldSize)
     }
 
     // MARK: - Public API
@@ -80,6 +60,7 @@ final class PreviewMarkdownView: NSView, WKNavigationDelegate, WKUIDelegate {
     @discardableResult
     func toggleRendered() -> Bool {
         isRendered.toggle()
+        sourceScrollView.resetGesture()
         applyContent()
         return isRendered
     }
@@ -119,7 +100,7 @@ final class PreviewMarkdownView: NSView, WKNavigationDelegate, WKUIDelegate {
         sourceTextView.drawsBackground = true
         sourceTextView.backgroundColor = .textBackgroundColor
         sourceTextView.isAutomaticLinkDetectionEnabled = false
-        sourceTextView.textContainerInset = NSSize(width: Const.space8, height: Const.space8)
+        sourceTextView.textContainerInset = PreviewTextContentView.textInset
         sourceTextView.isVerticallyResizable = true
         sourceTextView.isHorizontallyResizable = false
         sourceTextView.autoresizingMask = .width
@@ -146,6 +127,8 @@ final class PreviewMarkdownView: NSView, WKNavigationDelegate, WKUIDelegate {
             loadRenderedContentIfNeeded()
         } else {
             loadSourceContentIfNeeded()
+            sourceScrollView.prepareToScroll()
+            sourceScrollView.scrollToTop()
         }
         updateSourceBackground()
     }
