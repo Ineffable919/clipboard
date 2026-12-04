@@ -18,6 +18,9 @@ final class PasteBoard {
     var pasteModel: PasteboardModel?
     private var timer: Timer?
     private let sourceTracker = SourceAppTracker()
+    #if DEBUG
+        private var loggedEmptyCount: Int?
+    #endif
 
     // MARK: - 暂停功能
 
@@ -64,9 +67,13 @@ final class PasteBoard {
         )
         RunLoop.main.add(timer!, forMode: .common)
         sourceTracker.start()
+        log.info("剪贴板监听启动，已处理 changeCount=\(changeCount)")
     }
 
     func stopListening() {
+        if timer != nil {
+            log.info("剪贴板监听停止，已处理 changeCount=\(changeCount)")
+        }
         timer?.invalidate()
         timer = nil
         sourceTracker.stop()
@@ -140,10 +147,23 @@ final class PasteBoard {
     }
 
     @objc private func checkForChangesInPasteboard() {
-        guard pasteboard.changeCount != changeCount else {
+        let observedCount = pasteboard.changeCount
+        guard observedCount != changeCount else {
             return
         }
 
+        PasteCaptureLog.change.withValue(observedCount) {
+            let previousCount = changeCount
+            processChange()
+            if changeCount == observedCount {
+                PasteCaptureLog.info("检测到变更，上次已处理=\(previousCount)")
+            } else if changeCount != previousCount {
+                PasteCaptureLog.warn("处理期间计数变化，上次已处理=\(previousCount)，本次处理后=\(changeCount)")
+            }
+        }
+    }
+
+    private func processChange() {
         let sourceApp = sourceTracker.resolve(
             from: pasteboard,
             pollInterval: timerInterval
@@ -152,6 +172,7 @@ final class PasteBoard {
         if pasteModel != nil {
             changeCount = pasteboard.changeCount
             pasteModel = nil
+            PasteCaptureLog.info("按 Clip 自身写入跳过记录")
             return
         }
 
@@ -168,36 +189,27 @@ final class PasteBoard {
                 checkEphemeral: checkEphemeral
             )
             if let reason = ignoreResult {
-                log.info("检测到需忽略的内容，跳过记录: \(reason)")
+                log.info("\(PasteCaptureLog.prefix)检测到需忽略的内容，跳过记录: \(reason)")
                 changeCount = pasteboard.changeCount
                 return
             }
         }
 
-        // 检查隐私设置：忽略特定应用
-        let ignoredApps = PasteUserDefaults.ignoredApps
-        if !ignoredApps.isEmpty, let sourceApp {
-            let shouldIgnore = ignoredApps.contains { app in
-                if let bundleId = app.bundleIdentifier,
-                    bundleId == sourceApp.bundleIdentifier
-                {
-                    return true
-                }
-                return app.path == sourceApp.bundleURL?.path
-            }
-
-            if shouldIgnore {
-                log.info(
-                    "来自忽略应用的内容，跳过记录: \(sourceApp.localizedName ?? "Unknown")"
-                )
-                changeCount = pasteboard.changeCount
-                return
-            }
+        if isIgnored(sourceApp) {
+            log.info("\(PasteCaptureLog.prefix)来自忽略应用的内容，跳过记录: \(sourceApp?.localizedName ?? "Unknown")")
+            changeCount = pasteboard.changeCount
+            return
         }
 
         #if DEBUG
-            guard let item = pasteboard.pasteboardItems?.first else { return }
-            logPasteboardItem(item)
+            guard pasteboard.pasteboardItems?.first != nil else {
+                if let count = PasteCaptureLog.change.get(), loggedEmptyCount != count {
+                    loggedEmptyCount = count
+                    PasteCaptureLog.warn("没有条目，等待下次轮询重试，上次已处理=\(changeCount)")
+                }
+                return
+            }
+            loggedEmptyCount = nil
         #endif
 
         PasteDataStore.main.addNewItem(pasteboard, sourceApp: sourceApp)
@@ -207,25 +219,16 @@ final class PasteBoard {
         SoundManager.shared.play(.copy)
     }
 
-    #if DEBUG
-        private func logPasteboardItem(_ item: NSPasteboardItem) {
-            log.debug("可用类型 \(item.types)")
-            for type in item.types {
-                if let data = item.data(forType: type), data.count > 4096 {
-                    log.debug("  [\(type.rawValue)] data(\(data.count) bytes)")
-                } else if let plist = item.propertyList(forType: type) {
-                    log.debug("  [\(type.rawValue)] propertyList = \(plist)")
-                } else if let str = item.string(forType: type) {
-                    let preview =
-                        str.prefix(201).count > 200
-                        ? String(str.prefix(200)) + "..." : str
-                    log.debug("  [\(type.rawValue)] string = \(preview)")
-                } else if let data = item.data(forType: type) {
-                    log.debug("  [\(type.rawValue)] data(\(data.count) bytes)")
-                }
+    private func isIgnored(_ sourceApp: NSRunningApplication?) -> Bool {
+        let ignoredApps = PasteUserDefaults.ignoredApps
+        guard !ignoredApps.isEmpty, let sourceApp else { return false }
+        return ignoredApps.contains { app in
+            if let bundleId = app.bundleIdentifier, bundleId == sourceApp.bundleIdentifier {
+                return true
             }
+            return app.path == sourceApp.bundleURL?.path
         }
-    #endif
+    }
 
     /// 检查敏感内容和瞬时内容
     private func shouldIgnoreContent(

@@ -292,7 +292,7 @@ extension PasteDataStore {
             model.appID = id
             return true
         } catch {
-            log.error("保存来源应用失败：\(error)")
+            log.error("\(PasteCaptureLog.prefix)保存来源应用失败：\(error)")
             return false
         }
     }
@@ -320,7 +320,10 @@ extension PasteDataStore {
             filteredCount = await sqlManager.getCount(filter: filter)
             guard let id = model.id,
                 await sqlManager.getCount(filter: filter && Col.id == id) > 0
-            else { return }
+            else {
+                PasteCaptureLog.info("条目未进入当前筛选列表，id=\(result.id)")
+                return
+            }
         } else {
             filteredCount = count
         }
@@ -337,6 +340,7 @@ extension PasteDataStore {
         isLoadingPage = false
 
         updateData(with: truncated, changeType: .new)
+        PasteCaptureLog.info("条目已发布到历史列表，id=\(result.id)")
     }
 
     func reloadHistory() async {

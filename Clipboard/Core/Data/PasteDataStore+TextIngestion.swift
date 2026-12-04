@@ -29,7 +29,10 @@ extension PasteDataStore {
                         PasteboardTextPreparation.prepare(data)
                     }
                 ).value
-            else { return }
+            else {
+                PasteCaptureLog.warn("大文本预处理失败，字节数=\(data.count)")
+                return
+            }
             let model = PasteboardModel(
                 pasteboardType: .string,
                 data: data,

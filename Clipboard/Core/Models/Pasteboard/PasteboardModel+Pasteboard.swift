@@ -9,18 +9,13 @@ import AppKit
 
 extension PasteboardModel {
     convenience init?(with pasteboard: NSPasteboard, sourceApp: NSRunningApplication? = nil) {
-        guard let items = pasteboard.pasteboardItems, !items.isEmpty
-        else { return nil }
-        let item = items[0]
+        guard let item = pasteboard.pasteboardItems?.first else {
+            PasteCaptureLog.warn("读取失败，没有条目")
+            return nil
+        }
 
-        let type: PasteboardType
-        if let paths = Self.extractFilePaths(from: pasteboard, item: item),
-            !paths.isEmpty
-        {
-            type = .fileURL
-        } else if let matched = item.availableType(from: PasteboardType.supportTypes) {
-            type = matched
-        } else {
+        guard let type = Self.readType(from: pasteboard, item: item) else {
+            PasteCaptureLog.warn("读取失败，首个条目的类型不受支持")
             return nil
         }
 
@@ -31,7 +26,10 @@ extension PasteboardModel {
         if type.isFile() {
             guard let paths = Self.extractFilePaths(from: pasteboard, item: item),
                 !paths.isEmpty
-            else { return nil }
+            else {
+                PasteCaptureLog.warn("读取失败，没有可读取的文件 URL")
+                return nil
+            }
 
             searchText = Self.normalizeSearchText(paths.joined(separator: " "))
 
@@ -40,7 +38,10 @@ extension PasteboardModel {
         } else {
             content = item.data(forType: type)
         }
-        guard content != nil else { return nil }
+        guard content != nil else {
+            PasteCaptureLog.warn("取不到声明类型的数据，类型=\(type.rawValue)")
+            return nil
+        }
 
         var showData: Data?
         if type.isText() {
@@ -69,11 +70,21 @@ extension PasteboardModel {
         )
     }
 
+    private static func readType(from pasteboard: NSPasteboard, item: NSPasteboardItem) -> PasteboardType? {
+        if let paths = extractFilePaths(from: pasteboard, item: item), !paths.isEmpty {
+            return .fileURL
+        }
+        return item.availableType(from: PasteboardType.supportTypes)
+    }
+
     private static func prepareText(
         _ content: Data?, type: PasteboardType
     ) -> (source: NSAttributedString, showData: Data?)? {
         let text = NSAttributedString(with: content, type: type) ?? NSAttributedString()
-        guard !text.string.allSatisfy(\.isWhitespace) else { return nil }
+        guard !text.string.allSatisfy(\.isWhitespace) else {
+            PasteCaptureLog.warn("文本解码失败或内容为空白，类型=\(type.rawValue)")
+            return nil
+        }
         let preview =
             text.length > 300
             ? text.attributedSubstring(from: NSRange(location: 0, length: 300)) : text
