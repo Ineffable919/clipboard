@@ -47,8 +47,8 @@ final class ClipPreviewContentView: NSView {
 
     func configure(
         with model: PasteboardModel,
-        maxContentH: CGFloat = Const.maxTextheight,
-        maxContentW: CGFloat = Const.maxPreviewWidth - Const.space12 * 2
+        maxContentH: CGFloat,
+        maxContentW: CGFloat
     ) {
         reset()
 
@@ -64,41 +64,84 @@ final class ClipPreviewContentView: NSView {
         currentContentView = nil
     }
 
-    /// 根据 model 类型计算内容区域的理想高度，maxImageH 由调用侧传入屏幕可用内容高度
-    static func preferredContentHeight(
-        for model: PasteboardModel,
-        width: CGFloat,
-        maxImageH: CGFloat = Const.maxTextheight,
-        measuredText: NSAttributedString? = nil
-    ) -> CGFloat {
-        switch model.type {
-        case .color:
-            return 270
-        case .file:
-            return Const.maxContentHeight
-        case .link:
-            if PasteUserDefaults.enableLinkPreview, model.isLink {
-                return Const.maxContentHeight
-            }
-            return textContentHeight(for: model, width: width, measuredText: measuredText)
-        case .image:
-            return imageContentHeight(for: model, maxW: width - Const.space12 * 2, maxH: maxImageH)
-        case .string, .rich:
-            return textContentHeight(for: model, width: width, measuredText: measuredText)
-        case .none:
-            return 270
-        }
+    static func webPreviewURL(for model: PasteboardModel) -> URL? {
+        guard model.type == .link, PasteUserDefaults.enableLinkPreview, model.isLink else { return nil }
+        return model.attributeString.string.asCompleteURL()
     }
 
-    static func measuringAttributedString(for model: PasteboardModel) -> NSAttributedString {
-        if model.usesMarkdownPreview {
+    static func fittingTextSize(
+        for model: PasteboardModel,
+        maxSize: NSSize,
+        minWidth: CGFloat,
+        markdownSource: NSAttributedString?
+    ) -> NSSize {
+        let rendersMarkdown = model.usesMarkdownPreview && markdownSource == nil
+        let inset = PreviewTextContentView.textInset
+        let padding = rendersMarkdown
+            ? MarkdownHTMLRenderer.bodyPadding
+            : NSSize(width: inset.width * 2, height: inset.height * 2)
+        let text = markdownSource ?? measuringText(for: model, rendersMarkdown: rendersMarkdown)
+        let storage = NSTextStorage(attributedString: text)
+        let layout = NSLayoutManager()
+        let container = NSTextContainer(size: NSSize(
+            width: max(maxSize.width - padding.width, 1),
+            height: max(maxSize.height - padding.height, 1)
+        ))
+        if rendersMarkdown { container.lineFragmentPadding = 0 }
+        storage.addLayoutManager(layout)
+        layout.addTextContainer(container)
+        layout.ensureLayout(for: container)
+
+        let naturalWidth = ceil(layout.usedRect(for: container).maxX) + padding.width
+        let width = hasWrappedLineOutsideTable(in: container, layout: layout, storage: storage)
+            ? maxSize.width
+            : min(max(naturalWidth, minWidth), maxSize.width)
+        let textWidth = max(width - padding.width, 1)
+        if textWidth != container.size.width {
+            container.size.width = textWidth
+            layout.ensureLayout(for: container)
+        }
+
+        let height = layout.firstUnlaidCharacterIndex() < storage.length
+            ? maxSize.height
+            : min(ceil(layout.usedRect(for: container).maxY) + padding.height, maxSize.height)
+        return NSSize(width: width, height: height)
+    }
+
+    private static func measuringText(for model: PasteboardModel, rendersMarkdown: Bool) -> NSAttributedString {
+        if rendersMarkdown, model.length <= Const.maxTextSize {
             return MarkdownAttributedRenderer.renderSync(model.markdownSource)
         }
         if model.type == .rich {
             return NSAttributedString(with: model.data, type: model.pasteboardType)
                 ?? model.attributeString
         }
-        return model.attributeString
+        return NSAttributedString(
+            string: PreviewTextContentView.plainText(for: model),
+            attributes: [.font: PreviewTextContentView.textFont]
+        )
+    }
+
+    private static func hasWrappedLineOutsideTable(
+        in container: NSTextContainer, layout: NSLayoutManager, storage: NSTextStorage
+    ) -> Bool {
+        var wrapped = false
+        let characters = storage.mutableString
+        layout.enumerateLineFragments(forGlyphRange: layout.glyphRange(for: container)) { _, _, _, glyphs, stop in
+            let end = NSMaxRange(layout.characterRange(forGlyphRange: glyphs, actualGlyphRange: nil))
+            guard end > 0, end < characters.length else { return }
+            if let last = UnicodeScalar(characters.character(at: end - 1)), CharacterSet.newlines.contains(last) {
+                return
+            }
+            if let style = storage.attribute(.paragraphStyle, at: end - 1, effectiveRange: nil) as? NSParagraphStyle,
+                style.textBlocks.contains(where: { $0 is NSTextTableBlock })
+            {
+                return
+            }
+            wrapped = true
+            stop.pointee = true
+        }
+        return wrapped
     }
 
     var isMarkdownContent: Bool {
@@ -112,35 +155,8 @@ final class ClipPreviewContentView: NSView {
         return markdownView.toggleRendered()
     }
 
-    private static func textContentHeight(
-        for model: PasteboardModel,
-        width: CGFloat,
-        measuredText: NSAttributedString?
-    ) -> CGFloat {
-        if model.length > Const.maxTextSize {
-            return Const.maxTextheight
-        }
-
-        let inset: CGFloat = Const.space8 * 2
-        let textWidth = width - inset * 2
-        guard textWidth > 0 else { return 240.0 }
-
-        let attributed = measuredText ?? Self.measuringAttributedString(for: model)
-        let boundingRect = attributed.boundingRect(
-            with: NSSize(width: textWidth, height: Const.maxTextheight),
-            options: [.usesLineFragmentOrigin, .usesFontLeading]
-        )
-
-        let measured = ceil(boundingRect.height) + inset * 2
-        return min(max(measured, 240.0), Const.maxTextheight)
-    }
-
-    private static func imageContentHeight(for model: PasteboardModel, maxW: CGFloat, maxH: CGFloat) -> CGFloat {
-        guard let size = model.cachedImageSize, size.width > 0, size.height > 0 else {
-            return 270.0
-        }
-        let scale = min(maxW / size.width, maxH / size.height, 1.0)
-        return ceil(size.height * scale)
+    var visibleMarkdownSource: NSAttributedString? {
+        (currentContentView as? PreviewMarkdownView)?.visibleSource
     }
 
     private func makeContentView(
@@ -156,9 +172,7 @@ final class ClipPreviewContentView: NSView {
         case .file:
             PreviewFileView(model: model)
         case .link:
-            if PasteUserDefaults.enableLinkPreview, model.isLink,
-                let url = model.attributeString.string.asCompleteURL()
-            {
+            if let url = Self.webPreviewURL(for: model) {
                 PreviewWebView(url: url)
             } else {
                 PreviewTextContentView(model: model)

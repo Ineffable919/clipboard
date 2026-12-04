@@ -13,20 +13,23 @@ import SnapKit
 final class PreviewImageView: NSView, PreviewResettable {
     private let liveTextView: PreviewLiveTextView
 
-    private static func displaySize(
+    static func displaySize(
         for model: PasteboardModel,
         maxContentW: CGFloat,
         maxContentH: CGFloat
     ) -> CGSize? {
         guard let size = model.cachedImageSize, size.width > 0, size.height > 0 else { return nil }
         let scale = min(maxContentW / size.width, maxContentH / size.height, 1.0)
-        return CGSize(width: ceil(size.width * scale), height: ceil(size.height * scale))
+        return CGSize(
+            width: min(ceil(size.width * scale), maxContentW),
+            height: min(ceil(size.height * scale), maxContentH)
+        )
     }
 
     init(
         model: PasteboardModel,
-        maxContentW: CGFloat = Const.maxPreviewWidth - Const.space12 * 2,
-        maxContentH: CGFloat = Const.maxTextheight
+        maxContentW: CGFloat,
+        maxContentH: CGFloat
     ) {
         let displaySize = Self.displaySize(for: model, maxContentW: maxContentW, maxContentH: maxContentH)
         // 按显示尺寸降采样，避免每次打开都解码原图
