@@ -34,25 +34,13 @@ extension PasteSQLManager {
         if let row = existing,
             let existingId = try? row.get(Col.id)
         {
-            let existingGroup = (try? row.get(Col.group)) ?? -1
-            let query = table.filter(Col.id == existingId)
-            do {
-                var updates: [Setter] = [
-                    Col.timestamp <- timestamp, Col.hidden <- 0, Col.sortOrder <- Col.nextSortOrder
-                ]
-                if group != -1, group != existingGroup {
-                    updates.append(Col.group <- group)
-                }
-                try connection?.run(query.update(updates))
-                log.debug("更新时间戳成功：\(existingId)")
-            } catch {
-                log.error("更新时间戳失败：\(error)")
-            }
-            let effectiveGroup = group != -1 ? group : existingGroup
-            return PasteInsertResult(id: existingId, group: effectiveGroup, appID: try? row.get(Col.appID))
+            return updateExisting(row, id: existingId, timestamp: timestamp, group: group)
         }
 
-        guard let appID = try? await resolvedAppID(for: item) else { return .failed }
+        guard let appID = try? await resolvedAppID(for: item) else {
+            PasteCaptureLog.warn("SQLite 无法解析来源应用")
+            return .failed
+        }
         let insert = await table.insert(
             Col.uniqueId <- item.uniqueId,
             Col.type <- item.pasteboardType.rawValue,
@@ -70,11 +58,32 @@ extension PasteSQLManager {
         do {
             let rowId = try connection?.run(insert)
             log.debug("插入成功：\(String(describing: rowId))")
+            PasteCaptureLog.info("SQLite 新增结果，id=\(rowId ?? -1)")
             return PasteInsertResult(id: rowId ?? -1, group: nil, appID: appID)
         } catch {
-            log.error("插入失败：\(error)")
+            log.error("\(PasteCaptureLog.prefix)插入失败：\(error)")
         }
         return .failed
+    }
+
+    private func updateExisting(_ row: Row, id: Int64, timestamp: Int64, group: Int) -> PasteInsertResult {
+        let existingGroup = (try? row.get(Col.group)) ?? -1
+        let query = table.filter(Col.id == id)
+        do {
+            var updates: [Setter] = [
+                Col.timestamp <- timestamp, Col.hidden <- 0, Col.sortOrder <- Col.nextSortOrder
+            ]
+            if group != -1, group != existingGroup {
+                updates.append(Col.group <- group)
+            }
+            let updated = try connection?.run(query.update(updates))
+            log.debug("更新时间戳成功：\(id)")
+            PasteCaptureLog.info("SQLite 去重更新，id=\(id)，影响行数=\(updated ?? 0)")
+        } catch {
+            log.error("\(PasteCaptureLog.prefix)更新时间戳失败：\(error)")
+        }
+        let effectiveGroup = group != -1 ? group : existingGroup
+        return PasteInsertResult(id: id, group: effectiveGroup, appID: try? row.get(Col.appID))
     }
 
     func delete(filter: Expression<Bool>) async {
@@ -202,15 +211,10 @@ extension PasteSQLManager {
             data: content.data
         )
         let timestamp = Int64(Date().timeIntervalSince1970)
+        let query = table.filter(Col.id == id)
 
         do {
-            guard
-                let currentRow = try connection.pluck(
-                    table
-                        .select(Col.group)
-                        .filter(Col.id == id)
-                )
-            else {
+            guard let currentRow = try connection.pluck(query.select(Col.group)) else {
                 log.error("更新文本内容失败：记录不存在，id：\(id)")
                 return false
             }
@@ -230,7 +234,7 @@ extension PasteSQLManager {
             }
 
             let setters = contentSetters(content, searchText: searchText, uniqueId: uniqueId, group: effectiveGroup)
-            let update = table.filter(Col.id == id).update(setters + [Col.timestamp <- timestamp])
+            let update = query.update(setters + [Col.timestamp <- timestamp])
             let count = try connection.run(update)
             guard count == 1 else {
                 throw NSError(

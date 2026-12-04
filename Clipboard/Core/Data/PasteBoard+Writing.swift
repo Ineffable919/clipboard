@@ -27,9 +27,10 @@ extension PasteBoard {
         }
 
         pasteModel = items[0]
-        NSPasteboard.general.clearContents()
+        let clearedCount = NSPasteboard.general.clearContents()
 
         let success = writeMultipleToPasteboard(items, isAttribute: isAttribute)
+        log.info("Clip 自身写入，清空时 changeCount=\(clearedCount)，写入路径返回=\(success)")
         guard success else { return }
 
         PasteDataStore.main.moveItemsToFirst(items)
