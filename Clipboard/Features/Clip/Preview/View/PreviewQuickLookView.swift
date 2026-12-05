@@ -12,13 +12,13 @@ import Quartz
 import SnapKit
 
 final class PreviewQuickLookView: NSView, PreviewResettable {
+    private let url: URL
     private var quickLookView: QLPreviewView?
 
     init(filePath: String) {
+        url = URL(fileURLWithPath: filePath)
         super.init(frame: .zero)
         wantsLayer = true
-
-        let url = URL(fileURLWithPath: filePath)
 
         guard let preview = QLPreviewView(frame: .zero, style: .normal) else {
             showFallbackIcon(for: url)
@@ -26,7 +26,6 @@ final class PreviewQuickLookView: NSView, PreviewResettable {
         }
 
         preview.autoresizingMask = [.width, .height]
-        preview.previewItem = url as QLPreviewItem
         quickLookView = preview
 
         addSubview(preview)
@@ -36,6 +35,12 @@ final class PreviewQuickLookView: NSView, PreviewResettable {
     @available(*, unavailable)
     required init?(coder _: NSCoder) {
         fatalError()
+    }
+
+    override func viewDidMoveToWindow() {
+        super.viewDidMoveToWindow()
+        guard window != nil, let quickLookView, quickLookView.previewItem == nil else { return }
+        quickLookView.previewItem = url as QLPreviewItem
     }
 
     func resetPreview() {
