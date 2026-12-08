@@ -3560,6 +3560,24 @@
         }
       }
     },
+    "mcpChangePort" : {
+      "comment" : "Button that opens the MCP server port sheet",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Change…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更改…"
+          }
+        }
+      }
+    },
     "mcpClaudeFooter" : {
       "extractionState" : "manual",
       "localizations" : {
