@@ -6,6 +6,7 @@
 //
 
 import AppKit
+import QuartzCore
 import SnapKit
 
 // MARK: - CardLinkPreviewContentView
@@ -13,17 +14,22 @@ import SnapKit
 final class CardLinkPreviewContentView: NSView, PassthroughMouseEvents {
     // MARK: - Subviews
 
-    private lazy var imageContainerView: DynamicBackgroundView = {
-        let view = DynamicBackgroundView()
+    private let imageBackground = CAGradientLayer()
+
+    private lazy var imageContainerView: NSView = {
+        let view = NSView()
         view.wantsLayer = true
+        view.layer?.addSublayer(imageBackground)
         return view
     }()
 
-    private lazy var previewImageView: NSImageView = {
-        let image = NSImageView()
-        image.imageScaling = .scaleProportionallyUpOrDown
-        image.isHidden = true
-        return image
+    private lazy var previewImageView: NSView = {
+        let view = NSView()
+        view.wantsLayer = true
+        view.layerContentsRedrawPolicy = .never
+        view.layer?.masksToBounds = true
+        view.isHidden = true
+        return view
     }()
 
     private lazy var iconImageView: NSImageView = {
@@ -39,7 +45,7 @@ final class CardLinkPreviewContentView: NSView, PassthroughMouseEvents {
             systemSymbolName: "safari",
             accessibilityDescription: nil
         )
-        image.contentTintColor = .secondaryLabelColor
+        image.symbolConfiguration = .init(pointSize: 42, weight: .regular)
         image.imageScaling = .scaleProportionallyUpOrDown
         return image
     }()
@@ -80,6 +86,7 @@ final class CardLinkPreviewContentView: NSView, PassthroughMouseEvents {
     private lazy var previewRequest = LinkPreviewRequest(view: self)
 
     private var requestedModelID = ""
+    private var previewSize: NSSize?
 
     // MARK: - Init
 
@@ -124,7 +131,8 @@ final class CardLinkPreviewContentView: NSView, PassthroughMouseEvents {
         resetImageViews()
 
         guard let url else { return }
-        requestedModelID = model.uniqueId
+        let modelID = model.uniqueId
+        requestedModelID = modelID
 
         let maxPixels = LinkPreviewMetadata.maxPixels
         previewRequest.load(urgent: LinkPreviewMetadata.isUrgent(model)) { [weak self] in
@@ -133,10 +141,11 @@ final class CardLinkPreviewContentView: NSView, PassthroughMouseEvents {
                 imagePolicy: .previewThenIcon,
                 maxPixels: maxPixels
             ) { [weak self] title in
-                self?.applyTitle(title, url: url)
+                guard !Task.isCancelled, let self, requestedModelID == modelID else { return }
+                applyTitle(title, url: url)
             }
 
-            guard !Task.isCancelled, let self else { return true }
+            guard !Task.isCancelled, let self, requestedModelID == modelID else { return true }
             applyMetadata(metadata, url: url)
             return !metadata.isEmpty
         }
@@ -158,15 +167,21 @@ final class CardLinkPreviewContentView: NSView, PassthroughMouseEvents {
         updateBackground()
     }
 
+    override func layout() {
+        super.layout()
+        imageBackground.frame = imageContainerView.bounds
+        updatePreviewScaling()
+    }
+
     // MARK: - Private: Layout
 
     private func setupViews() {
         addSubview(imageContainerView)
         addSubview(infoView)
 
+        imageContainerView.addSubview(placeholderImageView)
         imageContainerView.addSubview(previewImageView)
         imageContainerView.addSubview(iconImageView)
-        imageContainerView.addSubview(placeholderImageView)
 
         infoView.addSubview(titleLabel)
         infoView.addSubview(urlLabel)
@@ -204,24 +219,36 @@ final class CardLinkPreviewContentView: NSView, PassthroughMouseEvents {
             make.bottom.lessThanOrEqualToSuperview().inset(Const.space4)
         }
 
+        imageBackground.startPoint = CGPoint(x: 0.5, y: 1)
+        imageBackground.endPoint = CGPoint(x: 0.5, y: 0)
+        infoView.dynamicBackgroundColor = .textBackgroundColor
         updateBackground()
     }
 
     private func updateBackground() {
-        let isDark =
-            effectiveAppearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
-        let imageBg: NSColor =
-            isDark ? NSColor(hex: "#272835") : NSColor(hex: "#f5f5f5")
-        imageContainerView.dynamicBackgroundColor = imageBg
-        infoView.dynamicBackgroundColor = .textBackgroundColor
+        let isDark = effectiveAppearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
+        effectiveAppearance.performAsCurrentDrawingAppearance {
+            let top: NSColor = isDark ? .windowBackgroundColor : .white
+            let bottom = NSColor(hex: isDark ? "#1C1C1E" : "#F2F2F7")
+            imageBackground.colors = [top.cgColor, bottom.cgColor]
+        }
+        placeholderImageView.contentTintColor = isDark
+            ? .white.withAlphaComponent(0.55)
+            : .black.withAlphaComponent(0.5)
     }
 
     // MARK: - Private: Image state
 
     private func resetImageViews() {
+        placeholderImageView.layer?.removeAnimation(forKey: "opacity")
+        placeholderImageView.alphaValue = 1
+        previewImageView.layer?.removeAnimation(forKey: "opacity")
         previewImageView.isHidden = true
+        previewImageView.layer?.contents = nil
+        previewSize = nil
+        iconImageView.layer?.removeAnimation(forKey: "opacity")
         iconImageView.isHidden = true
-        placeholderImageView.isHidden = false
+        iconImageView.image = nil
     }
 
     private func applyTitle(_ title: String?, url: URL) {
@@ -231,24 +258,48 @@ final class CardLinkPreviewContentView: NSView, PassthroughMouseEvents {
 
     private func applyMetadata(_ metadata: LinkPreviewMetadata, url: URL) {
         applyTitle(metadata.title, url: url)
-        if let image = metadata.previewImage {
-            previewImageView.image = image
-            previewImageView.imageScaling = .scaleProportionallyUpOrDown
-            previewImageView.isHidden = false
-            iconImageView.isHidden = true
-            placeholderImageView.isHidden = true
-        } else if let icon = metadata.iconImage {
+        if let image = metadata.previewImage, image.size.width != image.size.height,
+            let bitmap = image.cgImage(forProposedRect: nil, context: nil, hints: nil)
+        {
+            previewSize = image.size
+            updatePreviewScaling()
+            previewImageView.layer?.contents = bitmap
+            revealImage(previewImageView)
+        } else if let icon = metadata.previewImage ?? metadata.iconImage {
             iconImageView.image = icon
-            iconImageView.isHidden = false
-            previewImageView.isHidden = true
-            placeholderImageView.isHidden = true
-        } else {
-            resetImageViews()
+            revealImage(iconImageView)
         }
     }
 
-    // MARK: - Private: URL label
+    private func updatePreviewScaling() {
+        let size = imageContainerView.bounds.size
+        guard let previewSize, size.width > 0, size.height > 0 else { return }
+        let imageRatio = previewSize.width / previewSize.height
+        let viewRatio = size.width / size.height
+        // 比例接近时铺满，差异过大时保留整张图。
+        let fills = max(imageRatio, viewRatio) <= 1.2 * min(imageRatio, viewRatio)
+        previewImageView.layer?.contentsGravity = fills ? .resizeAspectFill : .resizeAspect
+    }
 
+    private func revealImage(_ view: NSView) {
+        view.isHidden = false
+        view.alphaValue = 1
+        placeholderImageView.alphaValue = 0
+        guard !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion else { return }
+
+        for (imageView, targetOpacity) in [(view, 1), (placeholderImageView, 0)] {
+            let animation = CABasicAnimation(keyPath: "opacity")
+            animation.fromValue = 1 - targetOpacity
+            animation.toValue = targetOpacity
+            animation.duration = 0.18
+            imageView.layer?.add(animation, forKey: "opacity")
+        }
+    }
+}
+
+// MARK: - URL label
+
+extension CardLinkPreviewContentView {
     private static func singleLineTitle(_ title: String?) -> String? {
         guard let title else { return nil }
         let normalized =
