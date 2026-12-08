@@ -29,10 +29,10 @@ struct MCPAddressRow: View {
                     .minimumScaleFactor(0.8)
                     .textSelection(.enabled)
                 Spacer(minLength: Const.space8)
-                SystemButton(title: .mcpCopy) {
+                SystemButton(title: .mcpCopy, size: .small) {
                     NSPasteboard.copy(server.endpoint)
                 }
-                SystemButton(title: .mcpChange) {
+                SystemButton(title: .mcpChangePort, size: .small) {
                     showPortSheet = true
                 }
             }
