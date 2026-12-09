@@ -22,7 +22,7 @@ struct MCPHeaderCard: View {
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            .padding(Const.space10)
+            .padding(.vertical, Const.space10)
 
             if isEnabled {
                 MCPAddressRow(server: server)
