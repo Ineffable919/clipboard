@@ -18,7 +18,6 @@ struct MCPAddressRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             Divider()
-                .padding(.horizontal, Const.space10)
             HStack(spacing: Const.space6) {
                 Circle()
                     .fill(statusColor)
@@ -36,13 +35,12 @@ struct MCPAddressRow: View {
                     showPortSheet = true
                 }
             }
-            .padding(.horizontal, Const.space10)
             .frame(minHeight: Const.space32 + Const.space8)
             if server.status == .failed {
                 Text(.mcpPortUnavailable)
                     .font(.caption)
                     .foregroundStyle(.red)
-                    .padding(.leading, Const.space10 + Const.space6 + Const.space6)
+                    .padding(.leading, Const.space6 + Const.space6)
                     .padding(.bottom, Const.space8)
             }
         }

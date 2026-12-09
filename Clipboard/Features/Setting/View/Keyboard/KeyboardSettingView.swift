@@ -16,16 +16,13 @@ struct KeyboardSettingView: View {
     var body: some View {
         ScrollView(.vertical) {
             VStack(spacing: 20) {
-                VStack(spacing: 0) {
-                    StartupShortcutsView()
-                }
-                .settingsStyle()
-                .id(refreshID)
+                StartupShortcutsView()
+                    .settingsStyle()
+                    .id(refreshID)
 
                 VStack(spacing: 0) {
                     PreviousTabView()
                     Divider()
-                        .padding(.horizontal, Const.space10)
                     NextTabView()
                 }
                 .settingsStyle()
@@ -38,7 +35,6 @@ struct KeyboardSettingView: View {
                     PlainTextModifierView(refreshID: $refreshID)
                 }
                 .padding(.vertical, Const.space8)
-                .padding(.horizontal, Const.space10)
                 .settingsStyle()
 
                 HStack {
@@ -95,7 +91,6 @@ struct StartupShortcutsView: View {
             }
         }
         .padding(.vertical, Const.space4)
-        .padding(.horizontal, Const.space10)
     }
 }
 
@@ -107,7 +102,6 @@ struct PreviousTabView: View {
             ShortcutRecorder("previous_tab")
         }
         .padding(.vertical, Const.space4)
-        .padding(.horizontal, Const.space10)
     }
 }
 
@@ -119,7 +113,6 @@ struct NextTabView: View {
             ShortcutRecorder("next_tab")
         }
         .padding(.vertical, Const.space4)
-        .padding(.horizontal, Const.space10)
     }
 }
 

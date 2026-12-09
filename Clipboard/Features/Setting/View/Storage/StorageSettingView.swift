@@ -37,7 +37,6 @@ struct StorageSettingView: View {
                         )
                     )
                 }
-                .padding(.horizontal, Const.space10)
                 .settingsStyle()
 
                 VStack(alignment: .leading, spacing: Const.space12) {
@@ -67,7 +66,6 @@ struct StorageSettingView: View {
                             importDatabase()
                         }
                     }
-                    .padding(.horizontal, Const.space10)
                     .settingsStyle()
 
                     VStack(alignment: .leading, spacing: Const.space4) {
