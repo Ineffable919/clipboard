@@ -13,6 +13,7 @@ import SnapKit
 final class CardLinkTextContentView: NSView, PassthroughMouseEvents {
     private let textView = CardTextView()
     private lazy var previewRequest = LinkPreviewRequest(view: self)
+    private var storedTask: Task<Void, Never>?
 
     private var model: PasteboardModel
     private var keyword: String
@@ -52,6 +53,8 @@ final class CardLinkTextContentView: NSView, PassthroughMouseEvents {
     }
 
     func cancelLoad() {
+        storedTask?.cancel()
+        storedTask = nil
         previewRequest.cancel()
         requestedModelID = ""
     }
@@ -66,18 +69,34 @@ final class CardLinkTextContentView: NSView, PassthroughMouseEvents {
         guard requestedModelID != model.uniqueId,
             let url = urlString.asCompleteURL()
         else { return }
-        requestedModelID = model.uniqueId
+        let modelID = model.uniqueId
+        requestedModelID = modelID
+        let urgent = LinkPreviewMetadata.isUrgent(model)
 
-        previewRequest.load(urgent: LinkPreviewMetadata.isUrgent(model)) { [weak self] in
-            let metadata = await LinkPreviewLoader.fetch(
-                for: url,
-                imagePolicy: .none,
-                maxPixels: 0
-            ) { [weak self] title in
+        // 只需要标题，任何已保存的结果都可直接使用
+        if let cached = LinkPreviewStore.cached(modelID) {
+            applyTitle(cached.title)
+            return
+        }
+        storedTask = Task { [weak self] in
+            let stored = await LinkPreviewStore.stored(modelID)
+            guard !Task.isCancelled, let self, requestedModelID == modelID else { return }
+            if let stored {
+                applyTitle(stored.title)
+            } else {
+                loadRemote(modelID: modelID, url: url, urgent: urgent)
+            }
+        }
+    }
+
+    private func loadRemote(modelID: String, url: URL, urgent: Bool) {
+        previewRequest.load(urgent: urgent) { [weak self] in
+            let metadata = await LinkPreviewStore.fetch(modelID, url: url, content: .title) { [weak self] title in
+                guard let title else { return }
                 self?.applyTitle(title)
             }
             guard !Task.isCancelled else { return true }
-            self?.applyTitle(metadata.title)
+            if !metadata.isEmpty { self?.applyTitle(metadata.title) }
             return !metadata.isEmpty
         }
     }

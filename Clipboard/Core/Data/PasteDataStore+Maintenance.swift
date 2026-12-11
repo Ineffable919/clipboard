@@ -225,6 +225,7 @@ extension PasteDataStore {
         SourceAppCache.shared.replace([])
         AppColorService.shared.clearColors()
         PasteMetadataCache.shared.invalidateAllCaches()
+        LinkPreviewCache.shared.removeAll()
         CategoryChipStore.shared.clearUserCategories()
         resetToDefault()
         return reclaimed

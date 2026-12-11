@@ -139,6 +139,11 @@ actor PasteSQLManager {
 
         guard let connection else { return false }
         Self.createIndexes(on: connection)
+        do {
+            try LinkPreviewSQL.create(on: connection)
+        } catch {
+            log.error("创建链接预览表失败：\(error)")
+        }
         return true
     }
 }
