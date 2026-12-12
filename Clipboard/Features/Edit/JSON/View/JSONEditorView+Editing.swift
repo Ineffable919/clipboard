@@ -144,8 +144,12 @@ extension JSONEditorView: NSTextStorageDelegate {
         pendingEdit = nil
 
         guard let edit else { return }
+        updateLineIndex(for: edit, textLength: textStorage.length)
+    }
+
+    private func updateLineIndex(for edit: (range: NSRange, replacement: String), textLength: Int) {
         guard isLineIndexReady,
-            edit.range.location <= textStorage.length,
+            edit.range.location <= textLength,
             max(edit.range.length, edit.replacement.utf16.count) <= 65536
         else {
             shouldRebuildLineIndex = true

@@ -16,7 +16,7 @@ actor PasteSQLManager {
 
     private static var databaseDirectory: URL {
         let appSupport = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first!
-        return appSupport.appendingPathComponent(Bundle.main.bundleIdentifier ?? "Clip")
+        return appSupport.appendingPathComponent(Bundle.main.bundleIdentifier ?? "clip")
     }
 
     static var databasePath: String {
@@ -30,7 +30,7 @@ actor PasteSQLManager {
     var appIdentities: [String: Int64] = [:]
 
     private init() {
-        table = Table("Clip")
+        table = Table("clip")
     }
 
     private func openDatabase() throws {
@@ -39,8 +39,24 @@ actor PasteSQLManager {
         let database = try Connection(Self.databasePath)
         database.busyTimeout = 5.0
         try database.execute("PRAGMA journal_mode=WAL")
+        try normalizeTableNames(on: database)
         Self.createTable(on: database, table: table)
         connection = database
+    }
+
+    private func normalizeTableNames(on database: Connection) throws {
+        let names = try database.prepare(
+            "SELECT name FROM sqlite_master WHERE type='table' AND name IN ('Clip', 'App')"
+        ).compactMap { $0[0] as? String }
+        guard !names.isEmpty else { return }
+
+        // SQLite 表名不区分大小写，仅改变大小写需要中转。
+        try database.transaction(.immediate) {
+            for name in names {
+                try database.run("ALTER TABLE \(name) RENAME TO \(name)_rename")
+                try database.run("ALTER TABLE \(name)_rename RENAME TO \(name.lowercased())")
+            }
+        }
     }
 
     nonisolated static func createTable(on conn: Connection, table: Table) {
@@ -70,23 +86,23 @@ actor PasteSQLManager {
         let indexes = [
             (
                 "idx_app_hidden_ts",
-                "CREATE INDEX IF NOT EXISTS idx_app_hidden_ts ON Clip(app_id, hidden, timestamp DESC)"
+                "CREATE INDEX IF NOT EXISTS idx_app_hidden_ts ON clip(app_id, hidden, timestamp DESC)"
             ),
             (
                 "idx_tag_hidden_ts",
-                "CREATE INDEX IF NOT EXISTS idx_tag_hidden_ts ON Clip(tag, hidden, timestamp DESC)"
+                "CREATE INDEX IF NOT EXISTS idx_tag_hidden_ts ON clip(tag, hidden, timestamp DESC)"
             ),
             (
                 "idx_group_ts",
-                "CREATE INDEX IF NOT EXISTS idx_group_ts ON Clip(\"group\", timestamp DESC)"
+                "CREATE INDEX IF NOT EXISTS idx_group_ts ON clip(\"group\", timestamp DESC)"
             ),
             (
                 "uidx_unique_id",
-                "CREATE UNIQUE INDEX IF NOT EXISTS uidx_unique_id ON Clip(unique_id)"
+                "CREATE UNIQUE INDEX IF NOT EXISTS uidx_unique_id ON clip(unique_id)"
             ),
             (
                 "idx_hidden_ts",
-                "CREATE INDEX IF NOT EXISTS idx_hidden_ts ON Clip(hidden, timestamp DESC)"
+                "CREATE INDEX IF NOT EXISTS idx_hidden_ts ON clip(hidden, timestamp DESC)"
             )
         ]
 
