@@ -129,10 +129,10 @@ extension PasteSQLManager {
             let destDb = try Connection(destination)
             destDb.busyTimeout = 5.0
 
-            let columns = try sourceDb.prepare("PRAGMA table_info(Clip)")
+            let columns = try sourceDb.prepare("PRAGMA table_info(clip)")
                 .compactMap { $0[1] as? String }
             let sourceOrder = columns.contains("sort_order") ? Col.sortOrder : Col.timestamp
-            let rows = try sourceDb.prepare(Table("Clip").order(sourceOrder.desc, Col.id.desc))
+            let rows = try sourceDb.prepare(Table("clip").order(sourceOrder.desc, Col.id.desc))
 
             var importedCount = 0
             var skippedCount = 0
@@ -195,7 +195,7 @@ extension PasteSQLManager {
     private nonisolated static func importRow(
         _ row: Row, into database: Connection, group: Int, appID: Int64
     ) async throws -> Bool {
-        let destTable = Table("Clip")
+        let destTable = Table("clip")
         let typeRaw = try row.get(Col.type)
         let data = try row.get(Col.data)
         let uniqueId = await PasteboardModel.generateUniqueId(
@@ -209,7 +209,7 @@ extension PasteSQLManager {
 
         // 备份按显示顺序依次追加，保留现有记录的位置
         let importSortOrder = SQLite.Expression<Int64>(
-            literal: "(SELECT COALESCE(MIN(sort_order), 0) - 1 FROM Clip)"
+            literal: "(SELECT COALESCE(MIN(sort_order), 0) - 1 FROM clip)"
         )
 
         let insert = try destTable.insert(
@@ -261,7 +261,7 @@ extension PasteSQLManager {
 
                 let tableExists =
                     try sourceDb.scalar(
-                        "SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name='Clip'"
+                        "SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name='clip' COLLATE NOCASE"
                     ) as? Int64 ?? 0
 
                 guard tableExists > 0 else {
@@ -277,7 +277,7 @@ extension PasteSQLManager {
                 ]
 
                 let existingColumns = Set(
-                    try sourceDb.prepare("PRAGMA table_info(Clip)")
+                    try sourceDb.prepare("PRAGMA table_info(clip)")
                         .compactMap { $0[1] as? String })
 
                 for column in requiredColumns {
@@ -294,7 +294,7 @@ extension PasteSQLManager {
 
                 if existingColumns.contains("app_id") {
                     // 读取应用表也验证新备份字段完整性；具体引用在导入事务内校验
-                    _ = try sourceDb.prepare("SELECT id, bundle_id, app_name, app_path, icon_data FROM App LIMIT 0")
+                    _ = try sourceDb.prepare("SELECT id, bundle_id, app_name, app_path, icon_data FROM app LIMIT 0")
                 } else if !existingColumns.isSuperset(of: ["app_name", "app_path"]) {
                     return ImportExportResult(
                         success: false,

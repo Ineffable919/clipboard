@@ -19,7 +19,7 @@ struct Col {
     nonisolated static let timestamp = Expression<Int64>("timestamp")
     nonisolated static let sortOrder = Expression<Int64>("sort_order")
     nonisolated static let nextSortOrder = Expression<Int64>(
-        literal: "(SELECT COALESCE(MAX(sort_order), 0) + 1 FROM Clip)"
+        literal: "(SELECT COALESCE(MAX(sort_order), 0) + 1 FROM clip)"
     )
     nonisolated static let appID = Expression<Int64>("app_id")
     // 仅供旧备份导入使用
