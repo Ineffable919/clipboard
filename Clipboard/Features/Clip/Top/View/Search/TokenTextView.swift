@@ -299,6 +299,8 @@ final class TokenTextView: NSTextView, NSLayoutManagerDelegate {
         }
     }
 
+    // NSLayoutManagerDelegate 固定要求六个参数。
+    // swiftlint:disable:next function_parameter_count
     func layoutManager(
         _: NSLayoutManager,
         shouldSetLineFragmentRect lineFragmentRect: UnsafeMutablePointer<NSRect>,
