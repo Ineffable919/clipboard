@@ -225,8 +225,8 @@ extension UserDefaults {
 
 extension UserDefaults {
     @objc dynamic var enableLinkPreview: Bool {
-        get { bool(forKey: "enableLinkPreview") }
-        set { set(newValue, forKey: "enableLinkPreview") }
+        get { object(forKey: PrefKey.enableLinkPreview.rawValue) as? Bool ?? true }
+        set { set(newValue, forKey: PrefKey.enableLinkPreview.rawValue) }
     }
 
     @objc dynamic var appearance: Bool {

@@ -199,6 +199,7 @@ extension ClipMainViewController {
 
     private func returnKeyDown(_ event: NSEvent) -> NSEvent? {
         guard focusRegion == .collection else { return event }
+        guard !event.isARepeat, WindowManager.shared.isVisible else { return nil }
         let items = selectedModels
         guard !items.isEmpty else { return nil }
         ClipActionService.shared.pasteMultiple(
@@ -230,10 +231,13 @@ extension ClipMainViewController {
             let window = event.window,
             window === view.window || window === topBarView.filterPopover?.contentViewController?.view.window
         {
-            if topBarView.isSearching {
-                topBarView.togglePopover()
-            } else {
+            guard !event.isARepeat else { return nil }
+            if !topBarView.isSearching {
                 topBarView.activateSearch()
+            } else if focusRegion == .collection {
+                view.window?.makeFirstResponder(topBarView.searchField.tokenTextView)
+            } else {
+                topBarView.togglePopover()
             }
             return nil
         }

@@ -65,7 +65,7 @@ struct HistorySettingsSection: View {
                     .disabled(isClearing || isUpdating)
                 }
             }
-            .padding(Const.space10)
+            .padding(.vertical, Const.space10)
             .settingsStyle()
         }
         .onReceive(PasteDataStore.main.clearingHistory) { isClearing = $0 }

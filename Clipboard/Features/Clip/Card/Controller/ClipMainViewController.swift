@@ -25,7 +25,6 @@ final class ClipMainViewController: NSViewController {
 
     var monitorToken: Any?
     var flagsMonitorToken: Any?
-    var dragSourceApp: NSRunningApplication?
     var draggedIDs: [Int64] = []
     var draggedItems: [PasteboardModel] = []
     var dragFilterRevision = 0
@@ -128,9 +127,6 @@ final class ClipMainViewController: NSViewController {
         collectionView.collectionViewLayout = flowLayout
         collectionView.isSelectable = true
         collectionView.register(CollectionViewItem.self)
-        collectionView.registerForDraggedTypes(PasteboardType.supportTypes)
-        collectionView.setDraggingSourceOperationMask(.every, forLocal: true)
-        collectionView.setDraggingSourceOperationMask(.copy, forLocal: false)
         collectionView.onInteractionFocus = { [weak self] in
             self?.setFocusRegion(.collection)
             self?.updateSelectedItemBorder()
@@ -147,28 +143,8 @@ final class ClipMainViewController: NSViewController {
             guard let self else { return }
             resetSelectIndex(indexPath)
         }
-        collectionView.onDragMoved = { [weak self] screenPoint in
-            guard let self, let window = view.window else { return }
-            let visibleRect = effectView.convert(effectView.bounds, to: nil)
-            let screenRect = window.convertToScreen(visibleRect)
-            if !screenRect.contains(screenPoint), WindowManager.shared.isVisible {
-                ClipMainWindowController.shared.dismiss()
-            }
-        }
-        collectionView.onDragEnded = { [weak self] screenPoint in
-            guard let self, let window = view.window else { return }
-            let visibleRect = effectView.convert(effectView.bounds, to: nil)
-            let screenRect = window.convertToScreen(visibleRect)
-            // 拖离面板后窗口已收起，此时不能再让它抢回键盘焦点
-            guard ClipMainWindowController.shared.isVisible,
-                screenRect.contains(screenPoint)
-            else { return }
-
-            AppEnvironment.shared.suppressResignKey = true
-            window.resignKey()
-            window.makeKey()
-            window.makeFirstResponder(collectionView)
-            AppEnvironment.shared.suppressResignKey = false
+        collectionView.clickGesture.prepareDrag = { [weak self] event in
+            self?.cardDragView.prepareDrag(event)
         }
         return collectionView
     }()
@@ -183,22 +159,15 @@ final class ClipMainViewController: NSViewController {
         return scrollview
     }()
 
+    private lazy var cardDragView = CardDragView(scrollView: scrollView, collection: collectionView, delegate: self)
+
     lazy var emptyStateView: EmptyStateView = {
         let view = EmptyStateView(style: .main)
         view.isHidden = true
         return view
     }()
 
-    lazy var dropOverlayView: ClipDropOverlayView = {
-        let view = ClipDropOverlayView()
-        view.canAcceptDrag = { [weak self] draggingInfo in
-            self?.canAcceptExternalDrop(draggingInfo) == true
-        }
-        view.acceptDrag = { [weak self] draggingInfo in
-            self?.acceptExternalDrop(draggingInfo) == true
-        }
-        return view
-    }()
+    lazy var dropOverlayView = ClipDropOverlayView()
 }
 
 // MARK: - 生命周期
@@ -220,7 +189,6 @@ extension ClipMainViewController {
         installKeyMonitors()
     }
 
-    /// 窗口显示时校正焦点
     private func restoreFocus() {
         if topBarView.isSearching, !topVM.hasInput {
             topBarView.deactivateSearch()
@@ -245,6 +213,7 @@ extension ClipMainViewController {
                     scrollView.endKeyboardScroll(keyCode: event.keyCode)
                     return event
                 }
+                guard draggedItems.isEmpty else { return event }
                 return keyDownEvent(event)
             }
         }
@@ -296,12 +265,12 @@ extension ClipMainViewController {
         view.wantsLayer = true
         backdrop.install(in: view)
 
-        contentView.addSubview(scrollView)
+        contentView.addSubview(cardDragView)
         contentView.addSubview(topBarView)
-        contentView.addSubview(emptyStateView)
-        contentView.addSubview(dropOverlayView)
+        cardDragView.addSubview(emptyStateView)
+        cardDragView.addSubview(dropOverlayView)
 
-        scrollView.snp.makeConstraints { make in
+        cardDragView.snp.makeConstraints { make in
             make.leading.trailing.equalToSuperview()
             make.bottom.equalToSuperview().offset(-20 + Const.selectionBorderWidth)
             make.top.equalTo(topBarView.snp.bottom).offset(Const.space10 - Const.selectionBorderWidth)

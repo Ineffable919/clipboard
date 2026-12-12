@@ -130,11 +130,12 @@ extension ClipMainViewController {
         presenter.currentSnapshotItems = { [weak self] in
             self?.diffableDataSource.snapshot().itemIdentifiers ?? []
         }
-        presenter.resetSelection = { [weak self] in
-            // 快照重置时立即回到起点，避免关窗中断滚动动画
-            self?.scrollView.scroll(to: .zero, animated: false)
-            self?.resetSelectIndex()
-            self?.restoreSelection()
+        presenter.resetSelection = { [weak self] animated in
+            guard let self else { return }
+            scrollView.scroll(to: .zero, animated: animated)
+            selectIndexPath = IndexPath(item: 0, section: 0)
+            restoreSelection()
+            updateQuickPasteDisplay()
         }
         presenter.restoreSelection = { [weak self] in self?.restoreSelection() }
         presenter.adjustAfterDelete = { [weak self] in self?.adjustSelectionAfterDelete() }

@@ -49,6 +49,8 @@ extension PasteSQLManager {
                 let destDb = try Connection(destinationURL.path)
                 let backup = try sourceDb.backup(usingConnection: destDb)
                 try backup.step()
+                try LinkPreviewSQL.drop(on: destDb)
+                try destDb.execute("VACUUM")
 
                 if let data = userChipsData, let json = String(data: data, encoding: .utf8) {
                     try destDb.execute(

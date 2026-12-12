@@ -246,8 +246,8 @@ final class TopBarChipController {
 
     // MARK: - Drag & Drop
 
-    private func handleCardDroppedOnChip(model: PasteboardModel, chip: CategoryChip) -> Bool {
-        topVM?.assignModelToChip(model: model, chipId: chip.id) ?? false
+    private func handleCardsDroppedOnChip(models: [PasteboardModel], chip: CategoryChip) -> Bool {
+        topVM?.assignModelsToChip(models, chipId: chip.id, promoteToFirst: chip.isSystem) ?? false
     }
 
     // MARK: - Config Builder
@@ -297,8 +297,8 @@ final class TopBarChipController {
                     focused: focused
                 )
             },
-            onDrop: { [weak self] model in
-                self?.handleCardDroppedOnChip(model: model, chip: chip) ?? false
+            onDrop: { [weak self] models in
+                self?.handleCardsDroppedOnChip(models: models, chip: chip) ?? false
             }
         )
     }

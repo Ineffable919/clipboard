@@ -82,8 +82,12 @@ extension FloatingHeaderView {
             onEditingFocusChange: { [weak owner] focused in
                 owner?.onChipEditingFocusChange?(focused)
             },
-            onDrop: { [weak owner] model in
-                owner?.topVM?.assignModelToChip(model: model, chipId: chip.id) ?? false
+            onDrop: { [weak owner] models in
+                owner?.topVM?.assignModelsToChip(
+                    models,
+                    chipId: chip.id,
+                    promoteToFirst: chip.isSystem
+                ) ?? false
             }
         )
 

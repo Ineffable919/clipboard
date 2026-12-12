@@ -28,9 +28,14 @@ final class PasteboardModel: Identifiable, Codable {
         .init(with: showData, type: pasteboardType) ?? NSAttributedString()
 
     var writeItem: PasteboardWritingItem {
-        PasteboardWritingItem(
-            data: data,
-            type: pasteboardType,
+        dragWriter(plain: false)
+    }
+
+    func dragWriter(plain: Bool) -> PasteboardWritingItem {
+        let asPlainText = plain && pasteboardType.isText()
+        return PasteboardWritingItem(
+            data: asPlainText ? Data(plainText.utf8) : data,
+            type: asPlainText ? .string : pasteboardType,
             plainText: plainText,
             appName: appName,
             timestamp: timestamp,
@@ -111,8 +116,8 @@ final class PasteboardModel: Identifiable, Codable {
         cachedBackgroundColor = colors.background
         cachedForegroundColor = colors.foreground
         cachedHasBackgroundColor = colors.hasBackground
-        if type == .rich, hasBgColor, safeBgColor == nil {
-            cachedRichForegrounds = Self.richForegrounds(in: attributeString)
+        if type == .rich, needsContrastCheck {
+            cachedRichForegrounds = Self.richForegrounds(in: displayRichText(attributeString))
         }
     }
 

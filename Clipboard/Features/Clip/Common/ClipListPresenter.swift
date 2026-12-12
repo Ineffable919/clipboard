@@ -29,7 +29,7 @@ final class ClipListPresenter {
 
     // MARK: - Selection
 
-    var resetSelection: () -> Void = {}
+    var resetSelection: (_ animated: Bool) -> Void = { _ in }
     var restoreSelection: () -> Void = {}
     var adjustAfterDelete: () -> Void = {}
 
@@ -94,31 +94,55 @@ final class ClipListPresenter {
         switch changeType {
         case .reorder:
             applyReorder(items)
+        case .promoteToFirst:
+            applyFullAndReset(items, animated: true, refreshesCells: true, retargetsPreview: false)
         case .new, .searchFilter, .moveToFirst, .reset:
-            applyFull(items, false) { [weak self] in
-                guard let self else { return }
-                resetSelection()
-                if wasShowingPreview, changeType == .new {
-                    retargetPreview()
-                }
-            }
+            applyFullAndReset(
+                items,
+                animated: false,
+                refreshesCells: changeType == .moveToFirst,
+                retargetsPreview: wasShowingPreview && changeType == .new
+            )
         case .delete:
             applyFull(items, true) { [weak self] in self?.adjustAfterDelete() }
         case .loadMore:
             appendNewItems(items)
         case .update:
-            reconfigureItems(items)
-            restoreSelection()
-            if wasShowingPreview {
-                refreshPreviewHeader()
-            }
+            applyUpdate(items, wasShowingPreview: wasShowingPreview)
         }
 
         updateEmptyState(items.isEmpty)
 
         let isAppendOrUpdate = [PasteDataStore.DataChangeType.loadMore, .update].contains(changeType)
         if prevWasEmpty, !items.isEmpty, isAppendOrUpdate {
-            resetSelection()
+            resetSelection(false)
+        }
+    }
+
+    private func applyFullAndReset(
+        _ items: [PasteboardModel],
+        animated: Bool,
+        refreshesCells: Bool,
+        retargetsPreview: Bool
+    ) {
+        applyFull(items, animated) { [weak self] in
+            guard let self else { return }
+            resetSelection(animated)
+            if refreshesCells {
+                reconfigureItems(items)
+                restoreSelection()
+            }
+            if retargetsPreview {
+                retargetPreview()
+            }
+        }
+    }
+
+    private func applyUpdate(_ items: [PasteboardModel], wasShowingPreview: Bool) {
+        reconfigureItems(items)
+        restoreSelection()
+        if wasShowingPreview {
+            refreshPreviewHeader()
         }
     }
 

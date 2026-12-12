@@ -90,8 +90,9 @@ enum Const {
     static let previewMargin: CGFloat = 28.0
     static let previewMinWidth: CGFloat = 240.0
     static let minPreviewWidth: CGFloat = 400.0
-    static let maxTextheight: CGFloat = 480.0
-    static let maxTextWidth: CGFloat = 660.0
+    static let maxTextMeasurementHeight: CGFloat = 540.0
+    static let maxTextPreviewHeight: CGFloat = 400.0
+    static let maxTextWidth: CGFloat = 960.0
     static let maxTextSize: Int = 2500
 
     /// 设置页面

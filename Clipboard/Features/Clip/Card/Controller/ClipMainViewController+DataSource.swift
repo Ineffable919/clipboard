@@ -16,7 +16,7 @@ extension ClipMainViewController: NSCollectionViewDelegate {
         shouldSelectItemsAt indexPaths: Set<IndexPath>
     ) -> Set<IndexPath> {
         if restoringSelection { return indexPaths }
-        if collectionView.handlesShiftSelection { return [] }
+        if collectionView.handlesClickSelection || !draggedItems.isEmpty { return [] }
         if let indexPath = indexPaths.min() {
             selectIndexPath = indexPath
         }
@@ -27,15 +27,14 @@ extension ClipMainViewController: NSCollectionViewDelegate {
         _: NSCollectionView,
         shouldDeselectItemsAt indexPaths: Set<IndexPath>
     ) -> Set<IndexPath> {
-        collectionView.handlesShiftSelection && !restoringSelection ? [] : indexPaths
+        if restoringSelection { return indexPaths }
+        return collectionView.handlesClickSelection || !draggedItems.isEmpty ? [] : indexPaths
     }
 
     func collectionView(
         _: NSCollectionView,
         didSelectItemsAt indexPaths: Set<IndexPath>
     ) {
-        log.debug("didSelectItemsAt \(indexPaths.count)")
-
         if indexPaths.count > 1 {
             updateSelectedItemBorder()
             return
@@ -50,128 +49,6 @@ extension ClipMainViewController: NSCollectionViewDelegate {
         didDeselectItemsAt _: Set<IndexPath>
     ) {
         updateSelectedItemBorder()
-    }
-
-    func collectionView(
-        _: NSCollectionView,
-        canDragItemsAt _: Set<IndexPath>,
-        with _: NSEvent
-    ) -> Bool {
-        !dataStore.isReordering
-    }
-
-    func collectionView(
-        _: NSCollectionView,
-        pasteboardWriterForItemAt indexPath: IndexPath
-    ) -> (any NSPasteboardWriting)? {
-        displayedModel(at: indexPath)?.writeItem
-    }
-
-    func collectionView(
-        _: NSCollectionView,
-        validateDrop draggingInfo: any NSDraggingInfo,
-        proposedIndexPath: AutoreleasingUnsafeMutablePointer<NSIndexPath>,
-        dropOperation: UnsafeMutablePointer<NSCollectionView.DropOperation>
-    ) -> NSDragOperation {
-        if let source = draggingInfo.draggingSource as? NSCollectionView, source === collectionView {
-            dropOverlayView.resetDragState()
-            guard canReorder else {
-                collectionView.hideDropLine()
-                return []
-            }
-            // 落在卡片中央时，根据左右半区选择相邻间隙
-            let point = collectionView.convert(draggingInfo.draggingLocation, from: nil)
-            var index = min(max(0, proposedIndexPath.pointee.item), displayedItemCount)
-            if dropOperation.pointee == .on,
-                let frame = collectionView.layoutAttributesForItem(at: IndexPath(item: index, section: 0))?.frame,
-                point.x >= frame.midX
-            {
-                index += 1
-            }
-            let dropPath = IndexPath(item: min(index, displayedItemCount), section: 0)
-            proposedIndexPath.pointee = dropPath as NSIndexPath
-            dropOperation.pointee = .before
-            collectionView.showDropLine(before: dropPath)
-            return .move
-        }
-        collectionView.hideDropLine()
-        guard canAcceptExternalDrop(draggingInfo) else {
-            dropOverlayView.resetDragState()
-            return []
-        }
-        dropOverlayView.setOverlayVisible(true)
-        return .copy
-    }
-
-    func collectionView(
-        _: NSCollectionView,
-        acceptDrop draggingInfo: any NSDraggingInfo,
-        indexPath: IndexPath,
-        dropOperation _: NSCollectionView.DropOperation
-    ) -> Bool {
-        collectionView.hideDropLine()
-        if let source = draggingInfo.draggingSource as? NSCollectionView, source === collectionView {
-            return acceptReorder(at: indexPath)
-        }
-        return acceptExternalDrop(draggingInfo)
-    }
-
-    func collectionView(
-        _: NSCollectionView,
-        draggingSession session: NSDraggingSession,
-        willBeginAt _: NSPoint,
-        forItemsAt indexPaths: Set<IndexPath>
-    ) {
-        for indexPath in indexPaths {
-            collectionView.item(at: indexPath)?.view.isHidden = false
-        }
-        draggedItems = indexPaths.sorted().compactMap { displayedModel(at: $0) }
-        draggedIDs = draggedItems.compactMap(\.id)
-        let extraURLs = draggedItems.flatMap(\.extraDragFileURLs)
-        if !extraURLs.isEmpty {
-            session.draggingPasteboard.writeObjects(extraURLs)
-        }
-        dragFilterRevision = dataStore.filterRevision
-        dropOverlayView.unregisterDraggedTypes()
-        dropOverlayView.resetDragState()
-    }
-
-    func collectionView(
-        _: NSCollectionView,
-        draggingSession _: NSDraggingSession,
-        endedAt _: NSPoint,
-        dragOperation _: NSDragOperation
-    ) {
-        draggedIDs = []
-        draggedItems = []
-        collectionView.hideDropLine()
-        dropOverlayView.registerForDraggedTypes(PasteboardType.supportTypes)
-        dropOverlayView.resetDragState()
-    }
-
-    private static let dropSupportedTypes = PasteboardType.supportTypes.map(\.rawValue)
-}
-
-// MARK: - External Drop
-
-extension ClipMainViewController {
-    func canAcceptExternalDrop(_ draggingInfo: any NSDraggingInfo) -> Bool {
-        guard !(draggingInfo.draggingSource is NSCollectionView) else { return false }
-        let pasteboard = draggingInfo.draggingPasteboard
-        guard pasteboard.canReadItem(withDataConformingToTypes: Self.dropSupportedTypes) else { return false }
-        dragSourceApp = NSWorkspace.shared.frontmostApplication
-        return true
-    }
-
-    func acceptExternalDrop(_ draggingInfo: any NSDraggingInfo) -> Bool {
-        let accepted = dataStore.addNewItem(
-            draggingInfo.draggingPasteboard,
-            sourceApp: dragSourceApp,
-            chipId: store.selectedChipId
-        )
-        dragSourceApp = nil
-        dropOverlayView.resetDragState()
-        return accepted
     }
 }
 
@@ -189,12 +66,19 @@ extension ClipMainViewController {
 
 extension ClipMainViewController {
     func setSelection(to indexPath: IndexPath) {
-        let target: Set<IndexPath> = [indexPath]
-        let toDeselect = collectionView.selectionIndexPaths.subtracting(target)
+        setSelection(to: [indexPath])
+    }
+
+    func setSelection(to target: Set<IndexPath>) {
+        let current = collectionView.selectionIndexPaths
+        let toSelect = target.subtracting(current)
+        let toDeselect = current.subtracting(target)
+        if !toSelect.isEmpty {
+            collectionView.selectItems(at: toSelect, scrollPosition: [])
+        }
         if !toDeselect.isEmpty {
             collectionView.deselectItems(at: toDeselect)
         }
-        collectionView.selectItems(at: target, scrollPosition: [])
     }
 
     func resetSelectIndex(

@@ -13,6 +13,12 @@ import SnapKit
 // MARK: - ClipPreviewController
 
 final class ClipPreviewController: NSViewController {
+    private static let verticalInset = Const.space8
+    private static let contentSpacing = Const.space6
+    private static let headerHeight: CGFloat = 24
+    private static let barInset = Const.space12
+    static let contentInset = Const.space6
+
     // MARK: - State
 
     private var model: PasteboardModel?
@@ -20,6 +26,7 @@ final class ClipPreviewController: NSViewController {
     private var defaultAppForFile: String?
     private var fileSize: String?
     private var metadataTask: Task<Void, Never>?
+    private var limit = NSSize.zero
 
     // MARK: - Callbacks
 
@@ -28,6 +35,7 @@ final class ClipPreviewController: NSViewController {
     var onPinToChip: ((PasteboardModel, Int) -> Void)?
     var onUnpin: ((PasteboardModel) -> Void)?
     var onCreateChip: ((PasteboardModel) -> Void)?
+    var onSizeChange: ((NSSize, Bool) -> Void)?
 
     // MARK: - Subviews
 
@@ -53,6 +61,10 @@ final class ClipPreviewController: NSViewController {
             onContentInteraction?()
             view.window?.makeFirstResponder(contentView)
         }
+        footerView.onStatisticsChange = { [weak self] in
+            guard let self, let model, footerView.preferredTextWidth > footerView.bounds.width else { return }
+            resize(for: model, footerHeight: footerView.preferredHeight)
+        }
     }
 
     // MARK: - Public API
@@ -67,21 +79,12 @@ final class ClipPreviewController: NSViewController {
         metadataTask = nil
 
         self.model = model
+        limit = NSSize(width: maxWidth, height: maxHeight)
         defaultBrowserName = nil
         defaultAppForFile = nil
         fileSize = nil
 
-        let cappedH = min(Const.maxPreviewHeight, maxHeight)
-        let maxContentH = max(cappedH - ClipPreviewPopover.chrome, 0)
-
-        let size = ClipPreviewPopover.fitSize(for: model, maxHeight: maxHeight, maxWidth: maxWidth)
-
         headerView.configure(model: model)
-        contentView.configure(
-            with: model,
-            maxContentH: maxContentH,
-            maxContentW: size.width - Const.space12 * 2
-        )
         headerView.updateMarkdownToggle(visible: model.usesMarkdownPreview, isRendered: true)
         footerView.configure(
             model: model,
@@ -89,10 +92,21 @@ final class ClipPreviewController: NSViewController {
             browserName: nil,
             defaultAppForFile: nil
         )
-        updateFooterHeight()
+        let footerHeight = footerView.preferredHeight
+        footerHeightConstraint?.update(offset: footerHeight)
 
-        view.setFrameSize(size)
-        view.layoutSubtreeIfNeeded()
+        let reservedHeight = Self.reservedHeight(footerHeight: footerHeight)
+        let size = fittedSize(for: model, reservedHeight: reservedHeight)
+        contentView.configure(
+            with: model,
+            maxContentH: max(size.height - reservedHeight, 0),
+            maxContentW: max(size.width - Self.contentInset * 2, 0)
+        )
+
+        if view.window?.isVisible != true {
+            view.setFrameSize(size)
+            view.layoutSubtreeIfNeeded()
+        }
 
         metadataTask = Task { @MainActor [weak self] in
             self?.loadMetadata(for: model)
@@ -124,23 +138,45 @@ final class ClipPreviewController: NSViewController {
         view.addSubview(footerView)
 
         headerView.snp.makeConstraints { make in
-            make.top.leading.trailing.equalToSuperview().inset(Const.space12)
-            make.height.equalTo(24)
+            make.top.equalToSuperview().inset(Self.verticalInset)
+            make.leading.trailing.equalToSuperview().inset(Self.barInset)
+            make.height.equalTo(Self.headerHeight)
         }
 
         contentView.snp.makeConstraints { make in
-            make.top.equalTo(headerView.snp.bottom).offset(Const.space8)
-            make.leading.trailing.equalToSuperview().inset(Const.space12)
-            make.bottom.equalTo(footerView.snp.top).offset(-Const.space8)
+            make.top.equalTo(headerView.snp.bottom).offset(Self.contentSpacing)
+            make.leading.trailing.equalToSuperview().inset(Self.contentInset)
+            make.bottom.equalTo(footerView.snp.top).offset(-Self.contentSpacing)
         }
 
         footerView.snp.makeConstraints { make in
-            make.leading.trailing.equalToSuperview().inset(Const.space12)
-            make.bottom.equalToSuperview().inset(Const.space12)
+            make.leading.trailing.equalToSuperview().inset(Self.barInset)
+            make.bottom.equalToSuperview().inset(Self.verticalInset)
             footerHeightConstraint =
                 make.height
                 .equalTo(PreviewFooterBar.minimumHeight).constraint
         }
+    }
+
+    private static func reservedHeight(footerHeight: CGFloat) -> CGFloat {
+        verticalInset * 2 + headerHeight + contentSpacing * 2 + footerHeight
+    }
+
+    private func fittedSize(
+        for model: PasteboardModel, reservedHeight: CGFloat, markdownSource: NSAttributedString? = nil
+    ) -> NSSize {
+        let minWidth = max(headerView.fittingSize.width, footerView.preferredTextWidth) + Self.barInset * 2
+        return ClipPreviewPopover.fitSize(
+            for: model, reservedHeight: reservedHeight, minTextWidth: minWidth, limit: limit,
+            markdownSource: markdownSource
+        )
+    }
+
+    private func resize(for model: PasteboardModel, footerHeight: CGFloat, animated: Bool = true) {
+        onSizeChange?(fittedSize(
+            for: model, reservedHeight: Self.reservedHeight(footerHeight: footerHeight),
+            markdownSource: contentView.visibleMarkdownSource
+        ), animated)
     }
 
     // MARK: - Actions
@@ -162,9 +198,10 @@ final class ClipPreviewController: NSViewController {
             EditWindowController.shared.openWindow(with: model)
         }
         headerView.onToggleMarkdown = { [weak self] in
-            guard let self else { return }
+            guard let self, let model else { return }
             let isRendered = contentView.toggleMarkdownMode()
             headerView.setMarkdownRendered(isRendered)
+            resize(for: model, footerHeight: footerView.preferredHeight, animated: false)
         }
         headerView.onOpenWithApp = { [weak self] in
             guard let path = self?.model?.cachedFilePaths?.first else { return }
@@ -224,13 +261,18 @@ final class ClipPreviewController: NSViewController {
         guard !Task.isCancelled else { return }
 
         headerView.configure(model: model)
+        let previousFooterHeight = footerView.preferredHeight
         footerView.configure(
             model: model,
             fileSize: fileSize,
             browserName: defaultBrowserName,
             defaultAppForFile: defaultAppForFile
         )
-        updateFooterHeight()
+        let footerHeight = footerView.preferredHeight
+        if footerHeight != previousFooterHeight {
+            footerHeightConstraint?.update(offset: footerHeight)
+            resize(for: model, footerHeight: footerHeight)
+        }
         headerView.updateOpenWithApp(
             isSingleFile: isSingleFile,
             defaultAppForFile: defaultAppForFile
@@ -242,9 +284,5 @@ final class ClipPreviewController: NSViewController {
         return bundle.object(forInfoDictionaryKey: "CFBundleDisplayName")
             as? String
             ?? bundle.object(forInfoDictionaryKey: "CFBundleName") as? String
-    }
-
-    private func updateFooterHeight() {
-        footerHeightConstraint?.update(offset: footerView.preferredHeight)
     }
 }

@@ -9,15 +9,18 @@ import SwiftUI
 
 struct SystemButton: View {
     private let label: Text
+    private let size: ControlSize
     let action: () -> Void
 
-    init(title: LocalizedStringResource, action: @escaping () -> Void) {
+    init(title: LocalizedStringResource, size: ControlSize = .regular, action: @escaping () -> Void) {
         label = Text(title)
+        self.size = size
         self.action = action
     }
 
-    init(title: String, action: @escaping () -> Void) {
+    init(title: String, size: ControlSize = .regular, action: @escaping () -> Void) {
         label = Text(title)
+        self.size = size
         self.action = action
     }
 
@@ -27,7 +30,7 @@ struct SystemButton: View {
         }
         .focusable(false)
         .buttonStyle(.bordered)
-        .controlSize(.regular)
+        .controlSize(size)
     }
 }
 

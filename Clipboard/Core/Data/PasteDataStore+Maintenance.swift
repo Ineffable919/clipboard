@@ -225,6 +225,7 @@ extension PasteDataStore {
         SourceAppCache.shared.replace([])
         AppColorService.shared.clearColors()
         PasteMetadataCache.shared.invalidateAllCaches()
+        LinkPreviewCache.shared.removeAll()
         CategoryChipStore.shared.clearUserCategories()
         resetToDefault()
         return reclaimed
@@ -238,6 +239,10 @@ extension PasteDataStore {
 
     func updateItemGroupInDB(id: Int64, groupId: Int) async {
         await sqlManager.updateItemGroup(id: id, groupId: groupId)
+    }
+
+    func promoteItemsInDB(_ ids: [Int64]) async {
+        await sqlManager.promoteItems(ids)
     }
 
     func updateItemHidden(itemId: Int64, hidden: Bool) {

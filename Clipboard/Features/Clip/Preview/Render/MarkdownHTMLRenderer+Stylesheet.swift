@@ -7,9 +7,14 @@
 //  Markdown 预览样式
 //
 
-import Foundation
+import CoreGraphics
 
 nonisolated extension MarkdownHTMLRenderer {
+    private static let bodyPaddingTop = 12
+    private static let bodyPaddingHorizontal = 14
+    private static let bodyPaddingBottom = 14
+    static let bodyPadding = CGSize(width: bodyPaddingHorizontal * 2, height: bodyPaddingTop + bodyPaddingBottom)
+
     static let stylesheet = """
         :root {
             color-scheme: light dark;
@@ -53,7 +58,7 @@ nonisolated extension MarkdownHTMLRenderer {
 
         body {
             margin: 0;
-            padding: 12px 14px 14px;
+            padding: \(bodyPaddingTop)px \(bodyPaddingHorizontal)px \(bodyPaddingBottom)px;
             background: var(--page);
             color: var(--text);
             line-height: 1.48;

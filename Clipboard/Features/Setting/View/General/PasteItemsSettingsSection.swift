@@ -67,7 +67,7 @@ struct PasteItemsSettingsSection: View {
                     title: .generalRemoveTailingNewline
                 )
             }
-            .padding(Const.space10)
+            .padding(.vertical, Const.space10)
             .settingsStyle()
         }
     }
