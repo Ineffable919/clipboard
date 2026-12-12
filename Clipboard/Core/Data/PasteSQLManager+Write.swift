@@ -127,8 +127,8 @@ extension PasteSQLManager {
 
     private nonisolated static func deleteHistory(on database: Connection) throws {
         try database.transaction(.immediate) {
-            try database.run(Table("Clip").delete())
-            try database.run("DELETE FROM App")
+            try database.run(Table("clip").delete())
+            try database.run("DELETE FROM app")
         }
     }
 

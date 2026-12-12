@@ -51,7 +51,7 @@ nonisolated extension MCPTools {
             SELECT c.id, c.type, c.tag, c.show_data, c.search_text, c.timestamp, c.length,
                    c."group", c.hidden, a.app_name,
                    CASE WHEN c.tag = 'file' THEN c.data END
-            FROM Clip c LEFT JOIN App a ON a.id = c.app_id
+            FROM clip c LEFT JOIN app a ON a.id = c.app_id
             WHERE \(filter.whereClause)
             ORDER BY c.sort_order DESC, c.id DESC
             LIMIT ?
@@ -125,7 +125,7 @@ nonisolated extension MCPTools {
         guard let database = openDatabase() else {
             return mcpError("Cannot open clipboard database.")
         }
-        let sql = "SELECT c.type, c.tag, c.data FROM Clip c WHERE c.id = ? AND \(MCPSearchFilter.visibleClause)"
+        let sql = "SELECT c.type, c.tag, c.data FROM clip c WHERE c.id = ? AND \(MCPSearchFilter.visibleClause)"
         guard let row = try? database.prepare(sql, id).makeIterator().next(),
             let data = (row[2] as? Blob).map({ Data($0.bytes) })
         else {
@@ -171,7 +171,7 @@ nonisolated extension MCPTools {
         var counts: [Int64: Int64] = [:]
         if let database = openDatabase(),
             let rows = try? database.prepare(
-                #"SELECT c."group", COUNT(*) FROM Clip c WHERE c."group" != -1 GROUP BY c."group""#)
+                #"SELECT c."group", COUNT(*) FROM clip c WHERE c."group" != -1 GROUP BY c."group""#)
         {
             for row in rows {
                 if let group = row[0] as? Int64 { counts[group] = row[1] as? Int64 ?? 0 }

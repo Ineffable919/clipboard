@@ -39,7 +39,7 @@ extension PasteSQLManager {
                 """
                 INSERT INTO link_preview (unique_id, title, image, icon, images_loaded, fetched_at)
                 SELECT ?, ?, ?, ?, ?, ?
-                WHERE EXISTS (SELECT 1 FROM Clip WHERE unique_id = ?)
+                WHERE EXISTS (SELECT 1 FROM clip WHERE unique_id = ?)
                 ON CONFLICT(unique_id) DO UPDATE SET
                     title = excluded.title,
                     image = excluded.image,

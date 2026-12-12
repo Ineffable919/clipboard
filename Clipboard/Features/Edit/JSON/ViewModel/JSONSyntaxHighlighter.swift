@@ -42,33 +42,19 @@ enum JSONSyntaxHighlighter {
                 continue
             }
 
-            if character == CharacterCode.minus || isDigit(character) {
+            let isNumber = character == CharacterCode.minus || isDigit(character)
+            if isNumber || isLiteralStart(character) {
                 let start = index
                 index += 1
-                while index < source.length,
-                    isNumberCharacter(source.character(at: index))
-                {
+                while index < source.length {
+                    let next = source.character(at: index)
+                    guard isNumber ? isNumberCharacter(next) : isASCIILetter(next) else { break }
                     index += 1
                 }
                 result.append(
                     Span(
                         range: NSRange(location: offset + start, length: index - start),
-                        kind: .number
-                    ))
-                continue
-            }
-
-            if isLiteralStart(character) {
-                let start = index
-                while index < source.length,
-                    isASCIILetter(source.character(at: index))
-                {
-                    index += 1
-                }
-                result.append(
-                    Span(
-                        range: NSRange(location: offset + start, length: index - start),
-                        kind: .literal
+                        kind: isNumber ? .number : .literal
                     ))
                 continue
             }

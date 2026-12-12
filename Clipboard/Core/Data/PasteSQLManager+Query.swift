@@ -91,11 +91,11 @@ extension PasteSQLManager {
         do {
             let ids = try connection.prepare(
                 """
-                SELECT a.id FROM App a
-                WHERE EXISTS (SELECT 1 FROM Clip WHERE app_id = a.id)
+                SELECT a.id FROM app a
+                WHERE EXISTS (SELECT 1 FROM clip WHERE app_id = a.id)
                 ORDER BY MAX(
-                    COALESCE((SELECT MAX(timestamp) FROM Clip WHERE app_id = a.id AND hidden = 0), -1),
-                    COALESCE((SELECT MAX(timestamp) FROM Clip WHERE app_id = a.id AND hidden = 1), -1)
+                    COALESCE((SELECT MAX(timestamp) FROM clip WHERE app_id = a.id AND hidden = 0), -1),
+                    COALESCE((SELECT MAX(timestamp) FROM clip WHERE app_id = a.id AND hidden = 1), -1)
                 ) DESC, a.id DESC
                 """
             ).compactMap { $0[0] as? Int64 }

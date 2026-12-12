@@ -12,33 +12,33 @@ import SQLite
 enum PasteOrder {
     nonisolated static func setup(on database: Connection) throws {
         try database.transaction(.immediate) {
-            let columns = try database.prepare("PRAGMA table_info(Clip)")
+            let columns = try database.prepare("PRAGMA table_info(clip)")
                 .compactMap { $0[1] as? String }
             if !columns.contains("sort_order") {
-                try database.run("ALTER TABLE Clip ADD COLUMN sort_order INTEGER NOT NULL DEFAULT 0")
+                try database.run("ALTER TABLE clip ADD COLUMN sort_order INTEGER NOT NULL DEFAULT 0")
                 try database.run(
                     """
                     WITH ranks AS (
                         SELECT id, ROW_NUMBER() OVER (ORDER BY timestamp, id) AS rank
-                        FROM Clip
+                        FROM clip
                     )
-                    UPDATE Clip SET sort_order = (SELECT rank FROM ranks WHERE ranks.id = Clip.id)
+                    UPDATE clip SET sort_order = (SELECT rank FROM ranks WHERE ranks.id = clip.id)
                     """)
             }
-            try database.run("CREATE INDEX IF NOT EXISTS idx_sort_order ON Clip(sort_order DESC, id DESC)")
-            try database.run("CREATE INDEX IF NOT EXISTS idx_hidden_order ON Clip(hidden, sort_order DESC, id DESC)")
-            try database.run("CREATE INDEX IF NOT EXISTS idx_group_order ON Clip(\"group\", sort_order DESC, id DESC)")
+            try database.run("CREATE INDEX IF NOT EXISTS idx_sort_order ON clip(sort_order DESC, id DESC)")
+            try database.run("CREATE INDEX IF NOT EXISTS idx_hidden_order ON clip(hidden, sort_order DESC, id DESC)")
+            try database.run("CREATE INDEX IF NOT EXISTS idx_group_order ON clip(\"group\", sort_order DESC, id DESC)")
         }
     }
 
     nonisolated static func orderedIDs(on database: Connection) throws -> [Int64] {
-        try database.prepare(Table("Clip").select(Col.id).order(Col.sortOrder.desc, Col.id.desc))
+        try database.prepare(Table("clip").select(Col.id).order(Col.sortOrder.desc, Col.id.desc))
             .map { $0[Col.id] }
     }
 
     nonisolated static func promote(_ ids: [Int64], on database: Connection) throws {
         try database.transaction(.immediate) {
-            let table = Table("Clip")
+            let table = Table("clip")
             for id in ids.reversed() {
                 try database.run(table.filter(Col.id == id).update(Col.sortOrder <- Col.nextSortOrder))
             }
@@ -54,7 +54,7 @@ enum PasteOrder {
     ) throws -> [Int64] {
         var result: [Int64] = []
         try database.transaction(.immediate) {
-            let table = Table("Clip")
+            let table = Table("clip")
             let rows = try Array(
                 database.prepare(
                     table.select(Col.id, Col.sortOrder).order(Col.sortOrder.desc, Col.id.desc)
