@@ -5,6 +5,61 @@
         <description>Clipboard 应用更新源</description>
         <language>zh-CN</language>
 
+        <!-- 2.3.1 -->
+        <item>
+            <title>Version 2.3.1 (arm64)</title>
+            <description xml:lang="zh-CN" sparkle:format="markdown">
+                <![CDATA[
+- 修复一些已知问题。
+]]>
+            </description>
+            <description xml:lang="en" sparkle:format="markdown">
+                <![CDATA[
+- Fixed some known issues.
+]]>
+            </description>
+            <sparkle:fullReleaseNotesLink>
+                https://ineffable919.github.io/clipboard/scripts/release-note.html
+            </sparkle:fullReleaseNotesLink>
+            <pubDate>Sat, 12 Dec 2026 19:41:47 +0800</pubDate>
+            <sparkle:version>146</sparkle:version>
+            <sparkle:shortVersionString>2.3.1</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+            <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
+            <enclosure
+                url="https://github.com/Ineffable919/clipboard/releases/download/2.3.1/Clipboard-2.3.1-arm64.zip"
+                sparkle:arch="arm64"
+                sparkle:edSignature="EBUp8x84QtQYSeXAueSAn7JjQMSUayASLlpJEYyUHa3mTlhk1qkhcmgutDckpd+oIXaW4DWbJgTg35QgBx9OBA=="
+                length="5070423"
+                type="application/octet-stream" />
+        </item>
+        <item>
+            <title>Version 2.3.1 (x86_64)</title>
+            <description xml:lang="zh-CN" sparkle:format="markdown">
+                <![CDATA[
+- 修复一些已知问题。
+]]>
+            </description>
+            <description xml:lang="en" sparkle:format="markdown">
+                <![CDATA[
+- Fixed some known issues.
+]]>
+            </description>
+            <sparkle:fullReleaseNotesLink>
+                https://ineffable919.github.io/clipboard/scripts/release-note.html
+            </sparkle:fullReleaseNotesLink>
+            <pubDate>Sat, 12 Dec 2026 19:41:47 +0800</pubDate>
+            <sparkle:version>146</sparkle:version>
+            <sparkle:shortVersionString>2.3.1</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+            <enclosure
+                url="https://github.com/Ineffable919/clipboard/releases/download/2.3.1/Clipboard-2.3.1-x86_64.zip"
+                sparkle:arch="x86_64"
+                sparkle:edSignature="24SDU+8kk89Kbfi9VKS8FSdPl3FgiLDfXYiglPhybC9WUUYiI1AhQ2xy4nU2EzPk/I5PQ37y+QwbsZHHYYlVDg=="
+                length="5368506"
+                type="application/octet-stream" />
+        </item>
+
         <!-- 2.3.0 -->
         <item>
             <title>Version 2.3.0 (arm64)</title>
