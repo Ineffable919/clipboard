@@ -280,16 +280,11 @@ extension PasteSQLManager {
                     try sourceDb.prepare("PRAGMA table_info(clip)")
                         .compactMap { $0[1] as? String })
 
-                for column in requiredColumns {
-                    guard existingColumns.contains(column) else {
-                        return ImportExportResult(
-                            success: false,
-                            message: Self.localize(
-                                "backupInvalid",
-                                Self.localize("missingColumn", column)
-                            )
-                        )
-                    }
+                if let missing = requiredColumns.first(where: { !existingColumns.contains($0) }) {
+                    return ImportExportResult(
+                        success: false,
+                        message: Self.localize("backupInvalid", Self.localize("missingColumn", missing))
+                    )
                 }
 
                 if existingColumns.contains("app_id") {

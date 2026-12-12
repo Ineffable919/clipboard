@@ -64,17 +64,21 @@ extension EditContentView {
                         previousText: target.text, preparedText: document.preparedText,
                         knownValidity: document.isValid
                     )
-                if !changed, statistics == nil {
-                    scheduleJSONAnalysis(
-                        immediately: true, knownValidity: replacesDocument ? document.isValid : jsonEditor.knownValidity
-                    )
-                }
-                if !changed, let validity = jsonEditor.knownValidity {
-                    statisticsBar.setJSONValid(validity)
+                if !changed {
+                    refreshJSONStatistics(knownValidity: replacesDocument ? document.isValid : jsonEditor.knownValidity)
                 }
                 jsonEditor.scrollToTop()
             case .failure(let error): showJSONError(error)
             }
+        }
+    }
+
+    private func refreshJSONStatistics(knownValidity: Bool?) {
+        if statistics == nil {
+            scheduleJSONAnalysis(immediately: true, knownValidity: knownValidity)
+        }
+        if let validity = jsonEditor.knownValidity {
+            statisticsBar.setJSONValid(validity)
         }
     }
 

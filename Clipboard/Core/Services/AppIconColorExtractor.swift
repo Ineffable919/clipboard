@@ -155,8 +155,10 @@ nonisolated enum AppIconColorExtractor {
         }
         return groups
     }
+}
 
-    private struct ColorArea {
+extension AppIconColorExtractor {
+    private nonisolated struct ColorArea {
         var red: Double
         var green: Double
         var blue: Double
