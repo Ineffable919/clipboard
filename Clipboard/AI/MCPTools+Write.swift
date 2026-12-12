@@ -138,7 +138,7 @@ private nonisolated extension MCPTools {
         }
         var count: Int64 = 0
         if let database = openDatabase(),
-            let value = try? database.scalar(#"SELECT COUNT(*) FROM Clip WHERE "group" = ?"#, Int64(id)) as? Int64
+            let value = try? database.scalar(#"SELECT COUNT(*) FROM clip WHERE "group" = ?"#, Int64(id)) as? Int64
         {
             count = value
         }

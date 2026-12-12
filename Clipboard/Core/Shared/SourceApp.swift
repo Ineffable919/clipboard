@@ -32,15 +32,15 @@ nonisolated enum SourceAppSQL {
     static func create(on database: Connection) throws {
         try database.execute(
             """
-            CREATE TABLE IF NOT EXISTS App (
+            CREATE TABLE IF NOT EXISTS app (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 bundle_id TEXT,
                 app_name TEXT NOT NULL,
                 app_path TEXT NOT NULL,
                 icon_data BLOB
             );
-            CREATE UNIQUE INDEX IF NOT EXISTS idx_app_bundle ON App(bundle_id) WHERE bundle_id IS NOT NULL;
-            CREATE INDEX IF NOT EXISTS idx_app_path ON App(app_path, app_name);
+            CREATE UNIQUE INDEX IF NOT EXISTS idx_app_bundle ON app(bundle_id) WHERE bundle_id IS NOT NULL;
+            CREATE INDEX IF NOT EXISTS idx_app_path ON app(app_path, app_name);
             """)
     }
 
@@ -48,8 +48,8 @@ nonisolated enum SourceAppSQL {
         let condition =
             id != nil
             ? " WHERE id = ?"
-            : referencedOnly ? " WHERE EXISTS (SELECT 1 FROM Clip WHERE app_id = App.id)" : ""
-        let query = "SELECT id, bundle_id, app_name, app_path, icon_data FROM App" + condition
+            : referencedOnly ? " WHERE EXISTS (SELECT 1 FROM clip WHERE app_id = app.id)" : ""
+        let query = "SELECT id, bundle_id, app_name, app_path, icon_data FROM app" + condition
         let bindings: [Binding?] = id.map { [$0] } ?? []
         return try database.prepare(query, bindings).map {
             SourceApp(
@@ -67,25 +67,25 @@ nonisolated enum SourceAppSQL {
     ) throws -> Int64 {
         var appID: Int64?
         if let bundleID {
-            appID = try database.scalar("SELECT id FROM App WHERE bundle_id = ?", bundleID) as? Int64
+            appID = try database.scalar("SELECT id FROM app WHERE bundle_id = ?", bundleID) as? Int64
         }
         if appID == nil {
             let query =
                 path.isEmpty || bundleID == nil
-                ? "SELECT id FROM App WHERE app_path = ? AND app_name = ? ORDER BY id LIMIT 1"
-                : "SELECT id FROM App WHERE app_path = ? AND (bundle_id IS NULL OR bundle_id = ?) ORDER BY id LIMIT 1"
+                ? "SELECT id FROM app WHERE app_path = ? AND app_name = ? ORDER BY id LIMIT 1"
+                : "SELECT id FROM app WHERE app_path = ? AND (bundle_id IS NULL OR bundle_id = ?) ORDER BY id LIMIT 1"
             appID = try database.scalar(query, path, path.isEmpty || bundleID == nil ? name : bundleID) as? Int64
         }
         if let appID {
             try database.run(
                 """
-                UPDATE App SET app_name = ?, app_path = ?, bundle_id = COALESCE(?, bundle_id),
+                UPDATE app SET app_name = ?, app_path = ?, bundle_id = COALESCE(?, bundle_id),
                     icon_data = COALESCE(?, icon_data) WHERE id = ?
                 """, name, path, bundleID, iconData.map { Blob(bytes: [UInt8]($0)) }, appID)
             return appID
         }
         try database.run(
-            "INSERT INTO App (bundle_id, app_name, app_path, icon_data) VALUES (?, ?, ?, ?)",
+            "INSERT INTO app (bundle_id, app_name, app_path, icon_data) VALUES (?, ?, ?, ?)",
             bundleID, name, path, iconData.map { Blob(bytes: [UInt8]($0)) })
         return database.lastInsertRowid
     }
@@ -97,7 +97,7 @@ nonisolated enum SourceAppSQL {
         do {
             let candidates = try database.prepare(
                 """
-                SELECT id, app_path FROM App
+                SELECT id, app_path FROM app
                 WHERE (bundle_id IS NULL OR bundle_id = '') AND icon_data IS NULL AND app_path != ''
                 """
             ).compactMap { row -> Int64? in
@@ -114,10 +114,10 @@ nonisolated enum SourceAppSQL {
                 name: fallback.name, path: fallback.path,
                 bundleID: fallback.bundleID, iconData: fallback.iconData, on: database)
             for id in candidates where id != fallbackID {
-                try database.run("UPDATE Clip SET app_id = ? WHERE app_id = ?", fallbackID, id)
+                try database.run("UPDATE clip SET app_id = ? WHERE app_id = ?", fallbackID, id)
                 try database.run(
                     """
-                    DELETE FROM App WHERE id = ? AND NOT EXISTS (SELECT 1 FROM Clip WHERE app_id = ?)
+                    DELETE FROM app WHERE id = ? AND NOT EXISTS (SELECT 1 FROM clip WHERE app_id = ?)
                     """, id, id)
                 count += 1
             }
@@ -146,7 +146,7 @@ nonisolated enum SourceAppSQL {
         if normalized {
             records = try SourceAppSQL.readAll(on: source).map { (String($0.id), $0) }
         } else {
-            records = try source.prepare("SELECT DISTINCT app_name, app_path FROM Clip").map { row in
+            records = try source.prepare("SELECT DISTINCT app_name, app_path FROM clip").map { row in
                 let name = row[0] as? String ?? ""
                 let path = row[1] as? String ?? ""
                 let bundleID = path.isEmpty ? nil : Bundle(url: URL(filePath: path))?.bundleIdentifier
@@ -163,17 +163,17 @@ nonisolated enum SourceAppSQL {
             // 已有本机应用优先，导入其他机器的路径不能覆盖当前可用路径
             let existing: Int64?
             if let bundleID = app.bundleID {
-                existing = try destination.scalar("SELECT id FROM App WHERE bundle_id = ?", bundleID) as? Int64
+                existing = try destination.scalar("SELECT id FROM app WHERE bundle_id = ?", bundleID) as? Int64
             } else {
                 existing =
                     try destination.scalar(
-                        "SELECT id FROM App WHERE app_name = ? AND app_path = ? LIMIT 1", app.name, app.path
+                        "SELECT id FROM app WHERE app_name = ? AND app_path = ? LIMIT 1", app.name, app.path
                     ) as? Int64
             }
             if let existing {
                 if let data = app.iconData {
                     try destination.run(
-                        "UPDATE App SET icon_data = COALESCE(icon_data, ?) WHERE id = ?",
+                        "UPDATE app SET icon_data = COALESCE(icon_data, ?) WHERE id = ?",
                         Blob(bytes: [UInt8](data)), existing)
                 }
                 result[key] = existing

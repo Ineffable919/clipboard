@@ -25,11 +25,11 @@ nonisolated enum LinkPreviewSQL {
                 images_loaded INTEGER NOT NULL DEFAULT 0,
                 fetched_at INTEGER NOT NULL
             );
-            CREATE TRIGGER IF NOT EXISTS trg_link_preview_delete AFTER DELETE ON Clip
+            CREATE TRIGGER IF NOT EXISTS trg_link_preview_delete AFTER DELETE ON clip
             BEGIN
                 DELETE FROM link_preview WHERE unique_id = OLD.unique_id;
             END;
-            CREATE TRIGGER IF NOT EXISTS trg_link_preview_rekey AFTER UPDATE OF unique_id ON Clip
+            CREATE TRIGGER IF NOT EXISTS trg_link_preview_rekey AFTER UPDATE OF unique_id ON clip
             WHEN OLD.unique_id <> NEW.unique_id
             BEGIN
                 DELETE FROM link_preview WHERE unique_id = OLD.unique_id;
