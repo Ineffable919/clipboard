@@ -19,6 +19,11 @@ class AnimatedScrollView: NSScrollView {
     private var duration: CFTimeInterval = 0
     private var startOrigin = NSPoint.zero
     private var targetOrigin = NSPoint.zero
+
+    var scrollTarget: NSPoint? {
+        scrollLink == nil ? nil : targetOrigin
+    }
+
     /// 直接跳格前保留的帧数：选中框先在边缘卡片上稳定显示，再整体位移，形成均匀的交替节奏
     private static let jumpDelayFrames: CFTimeInterval = 1.9
     private static var jumpThreshold: CFTimeInterval {

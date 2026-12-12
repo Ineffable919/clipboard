@@ -11,7 +11,10 @@ import AppKit
 import SnapKit
 
 final class PreviewTextContentView: NSView {
-    private let scrollView = NSScrollView()
+    static let textFont = NSFont.systemFont(ofSize: NSFont.systemFontSize)
+    static let textInset = NSSize(width: Const.space8, height: Const.space8)
+
+    private let scrollView = PreviewTextScrollView()
     private let textView = NSTextView()
     private let model: PasteboardModel
 
@@ -53,23 +56,9 @@ final class PreviewTextContentView: NSView {
     }
 
     override func layout() {
+        let oldSize = scrollView.frame.size
         super.layout()
-        let contentWidth = scrollView.contentSize.width
-        guard contentWidth > 0 else { return }
-        if textView.frame.width != contentWidth {
-            textView.frame = NSRect(
-                x: 0,
-                y: 0,
-                width: contentWidth,
-                height: max(scrollView.contentSize.height, 1)
-            )
-            textView.minSize = NSSize(width: 0, height: scrollView.contentSize.height)
-            textView.maxSize = NSSize(width: contentWidth, height: .greatestFiniteMagnitude)
-            textView.textContainer?.containerSize = NSSize(
-                width: contentWidth,
-                height: .greatestFiniteMagnitude
-            )
-        }
+        scrollView.resizeDocument(from: oldSize)
     }
 
     private func setupScrollView() {
@@ -85,7 +74,7 @@ final class PreviewTextContentView: NSView {
         textView.isEditable = false
         textView.isSelectable = true
         textView.drawsBackground = true
-        textView.textContainerInset = NSSize(width: Const.space8, height: Const.space8)
+        textView.textContainerInset = Self.textInset
         textView.isVerticallyResizable = true
         textView.isHorizontallyResizable = false
         textView.autoresizingMask = .width
@@ -108,7 +97,7 @@ final class PreviewTextContentView: NSView {
             ?? model.attributeString
 
         if model.hasBgColor {
-            textView.textStorage?.setAttributedString(base)
+            textView.textStorage?.setAttributedString(model.displayRichText(base))
         } else {
             let mutable = NSMutableAttributedString(attributedString: base)
             mutable.addAttribute(
@@ -124,10 +113,12 @@ final class PreviewTextContentView: NSView {
     }
 
     private func applyPlainContent(for model: PasteboardModel) {
-        textView.font = .systemFont(ofSize: NSFont.systemFontSize)
+        textView.font = Self.textFont
         textView.textColor = .labelColor
-        textView.string =
-            String(data: model.data, encoding: .utf8)
-            ?? model.attributeString.string
+        textView.string = Self.plainText(for: model)
+    }
+
+    static func plainText(for model: PasteboardModel) -> String {
+        String(data: model.data, encoding: .utf8) ?? model.attributeString.string
     }
 }

@@ -11,10 +11,11 @@ import SwiftUI
 // MARK: - Settings Style Modifier
 
 struct SettingsStyleModifier: ViewModifier {
-    @Environment(\.colorScheme) var colorScheme
+    @Environment(\.colorScheme) private var colorScheme
 
     func body(content: Content) -> some View {
         content
+            .padding(.horizontal, Const.space10)
             .frame(maxWidth: .infinity)
             .background(
                 RoundedRectangle(cornerRadius: Const.settingsCardRadius)

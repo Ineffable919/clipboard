@@ -11,7 +11,8 @@ import AppKit
 final class LinkPreviewRequest: NSObject {
     private weak var view: NSView?
     private var requestID: UUID?
-    private var operation: (@MainActor () async -> Void)?
+    private var operation: (@MainActor () async -> Bool)?
+    private var failed = false
     private var visibilityObservation: NSKeyValueObservation?
     private var scrollObservation: NSKeyValueObservation?
 
@@ -25,8 +26,11 @@ final class LinkPreviewRequest: NSObject {
         NotificationCenter.default.removeObserver(self)
     }
 
-    func load(_ operation: @escaping @MainActor () async -> Void) {
+    private var urgent = false
+
+    func load(urgent: Bool = false, _ operation: @escaping @MainActor () async -> Bool) {
         cancel()
+        self.urgent = urgent
         self.operation = operation
         updateVisibility()
     }
@@ -34,6 +38,7 @@ final class LinkPreviewRequest: NSObject {
     func cancel() {
         cancelRequest()
         operation = nil
+        failed = false
     }
 
     private func cancelRequest() {
@@ -75,19 +80,20 @@ final class LinkPreviewRequest: NSObject {
     @objc func updateVisibility() {
         guard isVisible else {
             cancelRequest()
+            failed = false
             return
         }
-        guard canStart, requestID == nil, let operation else { return }
-        requestID = LinkPreviewQueue.shared.enqueue { [weak self] in
+        guard canStart, requestID == nil, !failed, let operation else { return }
+        requestID = LinkPreviewQueue.shared.enqueue(urgent: urgent) { [weak self] in
             guard !Task.isCancelled else { return }
             // 排队期间可能开始了键盘滚动，实际执行前再次检查
             guard self?.canStart == true else {
                 self?.requestID = nil
                 return
             }
-            await operation()
+            let succeeded = await operation()
             guard !Task.isCancelled else { return }
-            self?.operation = nil
+            if succeeded { self?.operation = nil } else { self?.failed = true }
             self?.requestID = nil
         }
     }

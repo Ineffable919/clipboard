@@ -15,7 +15,6 @@ final class PreviewIconButton: NSView {
 
     private let imageView = NSImageView()
     private let backgroundLayer = CALayer()
-    private var trackingArea: NSTrackingArea?
     private var isHovering = false
 
     init(systemSymbol: String, accessibilityDescription: String? = nil) {
@@ -42,6 +41,8 @@ final class PreviewIconButton: NSView {
 
     private func setup() {
         wantsLayer = true
+        // Keep visibleRect-based tracking and cursor updates within the button.
+        clipsToBounds = true
         backgroundLayer.cornerRadius = Const.btnRadius
         backgroundLayer.cornerCurve = .continuous
         layer?.insertSublayer(backgroundLayer, at: 0)
@@ -54,6 +55,12 @@ final class PreviewIconButton: NSView {
         snp.makeConstraints { make in
             make.width.height.equalTo(24)
         }
+        addTrackingArea(NSTrackingArea(
+            rect: .zero,
+            options: [.mouseEnteredAndExited, .activeAlways, .inVisibleRect],
+            owner: self,
+            userInfo: nil
+        ))
         updateAppearance(animated: false)
     }
 
@@ -94,29 +101,30 @@ final class PreviewIconButton: NSView {
 
     override func updateTrackingAreas() {
         super.updateTrackingAreas()
-        if let old = trackingArea {
-            removeTrackingArea(old)
-        }
-        let area = NSTrackingArea(
-            rect: bounds,
-            options: [.mouseEnteredAndExited, .activeInKeyWindow],
-            owner: self,
-            userInfo: nil
-        )
-        addTrackingArea(area)
-        trackingArea = area
+        let hovering = pointerIsInside
+        guard isHovering != hovering else { return }
+        isHovering = hovering
+        updateAppearance(animated: false)
+    }
+
+    override func resetCursorRects() {
+        super.resetCursorRects()
+        addCursorRect(visibleRect, cursor: .pointingHand)
+    }
+
+    private var pointerIsInside: Bool {
+        guard let window, window.isVisible, !isHiddenOrHasHiddenAncestor else { return false }
+        return visibleRect.contains(convert(window.mouseLocationOutsideOfEventStream, from: nil))
     }
 
     override func mouseEntered(with _: NSEvent) {
-        isHovering = true
+        isHovering = pointerIsInside
         updateAppearance(animated: true)
-        NSCursor.pointingHand.push()
     }
 
     override func mouseExited(with _: NSEvent) {
         isHovering = false
         updateAppearance(animated: true)
-        NSCursor.pop()
     }
 
     override func mouseDown(with event: NSEvent) {
@@ -133,11 +141,12 @@ final class PreviewIconButton: NSView {
     }
 
     override func mouseUp(with event: NSEvent) {
-        updateAppearance(animated: false)
         let loc = convert(event.locationInWindow, from: nil)
         if bounds.contains(loc) {
             onAction?()
         }
+        isHovering = pointerIsInside
+        updateAppearance(animated: false)
         super.mouseUp(with: event)
     }
 }

@@ -79,7 +79,6 @@ final class CardContentView: NSView, PassthroughMouseEvents {
     private func observeLinkPreviewSetting() {
         linkPreviewCancellable = UserDefaults.standard
             .publisher(for: \.enableLinkPreview)
-            .removeDuplicates()
             .dropFirst()
             .receive(on: DispatchQueue.main)
             .sink { [weak self] _ in
@@ -113,6 +112,8 @@ final class CardContentView: NSView, PassthroughMouseEvents {
             view.updateKeyword(keyword, model: model)
         case let view as CardLinkPreviewContentView:
             view.updateKeyword(keyword, model: model)
+        case let view as CardLinkTextContentView:
+            view.updateKeyword(keyword, model: model)
         default:
             break
         }
@@ -124,6 +125,8 @@ final class CardContentView: NSView, PassthroughMouseEvents {
         } else if let linkView = currentContentView
             as? CardLinkPreviewContentView
         {
+            linkView.cancelLoad()
+        } else if let linkView = currentContentView as? CardLinkTextContentView {
             linkView.cancelLoad()
         } else if let fileView = currentContentView as? CardFileContentView {
             fileView.cancelLoad()
@@ -151,7 +154,7 @@ final class CardContentView: NSView, PassthroughMouseEvents {
                     keyword: keyword
                 )
             }
-            return CardStringContentView(model: model, keyword: keyword)
+            return CardLinkTextContentView(model: model, keyword: keyword)
         case .string:
             return CardStringContentView(model: model, keyword: keyword)
         case .none:

@@ -15,6 +15,7 @@ final class FloatingLinkContentView: NSView {
     private let titleLabel = NSTextField(labelWithString: "")
     private let urlLabel = NSTextField(labelWithString: "")
     private lazy var previewRequest = LinkPreviewRequest(view: self)
+    private var storedTask: Task<Void, Never>?
     private let displayMode: FloatingDisplayMode
 
     init(model: PasteboardModel, keyword: String, displayMode: FloatingDisplayMode) {
@@ -87,17 +88,49 @@ final class FloatingLinkContentView: NSView {
             urlLabel.attributedStringValue = model.highlightedPlainText(keyword: keyword)
         }
 
-        loadMetadata(urlString: urlString)
+        loadMetadata(model: model)
     }
 
-    private func loadMetadata(urlString: String) {
+    private func loadMetadata(model: PasteboardModel) {
+        let urlString = model.attributeString.string
         applyMetadata(title: nil, icon: nil, urlString: urlString)
-        previewRequest.load { [weak self] in
-            guard let url = URL(string: urlString) else { return }
-            let metadata = await LinkPreviewLoader.fetch(for: url, imagePolicy: .iconOrPreview)
-            guard !Task.isCancelled, let self else { return }
-            applyMetadata(title: metadata.title, icon: metadata.iconImage, urlString: urlString)
+        guard let url = urlString.trimmingCharacters(in: .whitespacesAndNewlines).asCompleteURL() else { return }
+        let modelID = model.uniqueId
+        let urgent = LinkPreviewMetadata.isUrgent(model)
+
+        if let cached = LinkPreviewStore.cached(modelID) {
+            apply(cached, urlString: urlString)
+            if !cached.imagesLoaded { loadRemote(modelID: modelID, url: url, urlString: urlString, urgent: urgent) }
+            return
         }
+        // 本地读取不进网络队列，避免排在慢请求之后
+        storedTask = Task { [weak self] in
+            let stored = await LinkPreviewStore.stored(modelID)
+            guard !Task.isCancelled, let self else { return }
+            if let stored { apply(stored, urlString: urlString) }
+            if stored?.imagesLoaded != true {
+                loadRemote(modelID: modelID, url: url, urlString: urlString, urgent: urgent)
+            }
+        }
+    }
+
+    private func loadRemote(modelID: String, url: URL, urlString: String, urgent: Bool) {
+        let content = LinkPreviewMetadata.imageContent
+        previewRequest.load(urgent: urgent) { [weak self] in
+            let metadata = await LinkPreviewStore.fetch(modelID, url: url, content: content) { [weak self] title in
+                guard let title else { return }
+                self?.applyMetadata(title: title, icon: nil, urlString: urlString)
+            }
+            guard !Task.isCancelled, let self else { return true }
+            if !metadata.isEmpty { apply(metadata, urlString: urlString) }
+            return metadata.imagesLoaded
+        }
+    }
+
+    /// 浮窗优先显示网站图标，没有时用预览图
+    private func apply(_ metadata: LinkPreviewMetadata, urlString: String) {
+        let icon = (metadata.iconImage ?? metadata.previewImage).map { NSImage(cgImage: $0, size: .zero) }
+        applyMetadata(title: metadata.title, icon: icon, urlString: urlString)
     }
 
     private func applyMetadata(title: String?, icon: NSImage?, urlString: String) {

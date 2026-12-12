@@ -14,7 +14,6 @@ final class ClipActionService {
 
     private let pasteBoard = PasteBoard.main
     private let userDefaults = PasteUserDefaults.self
-    private let dataStore = PasteDataStore.main
 
     private init() {}
 

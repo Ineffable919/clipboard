@@ -83,6 +83,26 @@ final class CollectionViewItem: NSCollectionViewItem {
     private lazy var cardContentView = CardContentView()
     private lazy var cardBottomView = CardBottomView()
 
+    func dragPreview(in target: NSView, opacity: Float) -> (frame: NSRect, image: NSImage)? {
+        let bounds = contentView.bounds
+        guard !bounds.isEmpty,
+            let bitmap = contentView.bitmapImageRepForCachingDisplay(in: bounds)
+        else { return nil }
+
+        let layer = contentView.layer
+        let previousOpacity = layer?.opacity ?? 1
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        layer?.opacity = opacity
+        contentView.cacheDisplay(in: bounds, to: bitmap)
+        layer?.opacity = previousOpacity
+        CATransaction.commit()
+
+        let image = NSImage(size: bounds.size)
+        image.addRepresentation(bitmap)
+        return (contentView.convert(bounds, to: target), image)
+    }
+
     // MARK: - Badge (Plain Text Indicator + Quick Paste)
 
     var showPlainTextIndicator: Bool = false {
@@ -180,13 +200,13 @@ final class CollectionViewItem: NSCollectionViewItem {
             guard let model = item else { return }
             let tintColor: NSColor
 
-            if model.type == .image || model.type == .string {
+            if [.image, .string, .link, .file].contains(model.type) {
                 badgeBgView.dynamicBackgroundColor = .clear
                 badgeBgView.backgroundAlpha = 0
                 badgeEffectView.isHidden = false
                 tintColor =
-                    model.type == .image
-                    ? .secondaryLabelColor : model.colors().1
+                    model.type == .string
+                    ? model.colors().1 : .secondaryLabelColor
             } else {
                 let (base, textColor) = model.colors()
                 badgeBgView.dynamicBackgroundColor = base
@@ -215,7 +235,6 @@ final class CollectionViewItem: NSCollectionViewItem {
         let hasLabel = !quickPasteLabel.isHidden
         badgeBgView.isHidden = !hasIcon && !hasLabel
 
-        // 数字标签自带左右各约 2pt 留白:挨着数字的一侧少留 2pt,使纯数字为正圆
         badgeStackView.spacing = Const.space2
         badgeStackView.edgeInsets = NSEdgeInsets(
             top: 0,
@@ -229,6 +248,10 @@ final class CollectionViewItem: NSCollectionViewItem {
 // MARK: - 生命周期
 
 extension CollectionViewItem {
+    override func loadView() {
+        view = NSView()
+    }
+
     override func viewDidLoad() {
         super.viewDidLoad()
         initSubView()

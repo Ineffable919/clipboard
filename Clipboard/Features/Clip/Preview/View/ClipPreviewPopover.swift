@@ -29,6 +29,13 @@ final class ClipPreviewPopover: NSPopover {
         behavior = .transient
         animates = true
         contentViewController = previewVC
+        previewVC.onSizeChange = { [weak self] size, animated in
+            guard let self, contentSize != size else { return }
+            let wasAnimated = animates
+            animates = wasAnimated && animated
+            contentSize = size
+            animates = wasAnimated
+        }
 
         _ = previewVC.view
 
@@ -127,111 +134,63 @@ final class ClipPreviewPopover: NSPopover {
 
     // MARK: - Size Calculation
 
-    /// header(24) + space8 + space8 + footer(24) + inset*2(12+12)
-    static let chrome: CGFloat = 24 + Const.space8 + Const.space8 + 24 + Const.space12 * 2
+    private static var contentInsets: CGFloat { ClipPreviewController.contentInset * 2 }
 
     /// 根据 model 类型计算 Popover 的最佳尺寸，maxHeight/maxWidth 由调用侧传入可用屏幕空间
     static func fitSize(
         for model: PasteboardModel,
-        maxHeight: CGFloat = Const.maxPreviewHeight,
-        maxWidth: CGFloat = Const.maxPreviewWidth
+        reservedHeight: CGFloat,
+        minTextWidth: CGFloat,
+        limit: NSSize,
+        markdownSource: NSAttributedString?
     ) -> NSSize {
-        let cap = min(Const.maxPreviewHeight, maxHeight)
-        let contentMaxH = max(cap - chrome, 0)
-        let measuredText = measuredTextIfNeeded(for: model)
-
-        let width = clampedWidth(
-            for: model,
-            contentMaxH: contentMaxH,
-            maxWidth: min(Const.maxPreviewWidth, maxWidth),
-            measuredText: measuredText
-        )
-        let contentH = ClipPreviewContentView.preferredContentHeight(
-            for: model,
-            width: width,
-            maxImageH: contentMaxH,
-            measuredText: measuredText
-        )
-        let totalH = chrome + contentH
-        let clampedH = min(max(totalH, Const.minPreviewHeight), cap)
-        return NSSize(width: width, height: clampedH)
-    }
-
-    // MARK: - Width Calculation
-
-    private static func clampedWidth(
-        for model: PasteboardModel,
-        contentMaxH: CGFloat = Const.maxTextheight,
-        maxWidth: CGFloat = Const.maxPreviewWidth,
-        measuredText: NSAttributedString?
-    ) -> CGFloat {
+        let maxHeight = min(Const.maxPreviewHeight, limit.height)
+        let maxWidth = min(Const.maxPreviewWidth, limit.width)
+        let contentMaxH = max(maxHeight - reservedHeight, 0)
         let minWidth = min(Const.minPreviewWidth, maxWidth)
+
+        let width: CGFloat
+        let contentHeight: CGFloat
         switch model.type {
-        case .color:
-            return min(400, maxWidth)
-        case .file:
-            return ratioWidth(contentMaxH: contentMaxH, maxWidth: maxWidth)
-        case .link:
-            return PasteUserDefaults.enableLinkPreview && model.isLink
-                ? ratioWidth(contentMaxH: contentMaxH, maxWidth: maxWidth)
-                : maxWidth
-        case .image:
-            guard let size = model.cachedImageSize, size.width > 0 else {
-                return maxWidth
-            }
-            let scale = min(
-                (maxWidth - Const.space12 * 2) / size.width,
-                contentMaxH / size.height,
-                1.0
+        case .link where ClipPreviewContentView.webPreviewURL(for: model) == nil, .string, .rich:
+            let textMaxWidth = min(Const.maxTextWidth + contentInsets, maxWidth)
+            let textSize = ClipPreviewContentView.fittingTextSize(
+                for: model,
+                maxSize: NSSize(
+                    width: max(textMaxWidth - contentInsets, 0),
+                    height: min(Const.maxTextMeasurementHeight, contentMaxH)
+                ),
+                minWidth: max(max(minTextWidth, minWidth) - contentInsets, 0),
+                markdownSource: markdownSource
             )
-            let displayW = ceil(size.width * scale) + Const.space12 * 2
-            return min(max(displayW, minWidth), maxWidth)
-        case .string, .rich:
-            let textWidth = estimatedTextWidth(for: model, measuredText: measuredText)
-            return min(max(textWidth, minWidth), Const.maxTextWidth, maxWidth)
+            width = min(textSize.width + contentInsets, textMaxWidth)
+            contentHeight = min(textSize.height, Const.maxTextPreviewHeight)
+        case .color:
+            width = min(400, maxWidth)
+            contentHeight = 270
+        case .file, .link:
+            width = ratioWidth(contentMaxH: contentMaxH, maxWidth: maxWidth)
+            contentHeight = Const.maxContentHeight
+        case .image:
+            let size = PreviewImageView.displaySize(
+                for: model, maxContentW: max(maxWidth - contentInsets, 0), maxContentH: contentMaxH
+            )
+            width = size.map { min(max($0.width + contentInsets, minWidth), maxWidth) } ?? maxWidth
+            contentHeight = size?.height ?? 270
         case .none:
-            return minWidth
+            width = minWidth
+            contentHeight = 270
         }
+
+        let height = min(max(reservedHeight + contentHeight, Const.minPreviewHeight), maxHeight)
+        return NSSize(width: width, height: height)
     }
 
     /// 内容高度受限时，按默认内容宽高比等比收窄，避免窗口被压成扁长条
     private static func ratioWidth(contentMaxH: CGFloat, maxWidth: CGFloat) -> CGFloat {
-        let inset = Const.space12 * 2
-        let ratio = (Const.maxPreviewWidth - inset) / Const.maxContentHeight
-        let width = ceil(min(contentMaxH, Const.maxContentHeight) * ratio) + inset
+        let ratio = (Const.maxPreviewWidth - contentInsets) / Const.maxContentHeight
+        let width = ceil(min(contentMaxH, Const.maxContentHeight) * ratio) + contentInsets
         return min(max(width, min(Const.minPreviewWidth, maxWidth)), maxWidth)
-    }
-
-    private static func estimatedTextWidth(
-        for model: PasteboardModel,
-        measuredText: NSAttributedString?
-    ) -> CGFloat {
-        if model.length > Const.maxTextSize {
-            return Const.maxTextWidth
-        }
-
-        let attributed = measuredText ?? ClipPreviewContentView.measuringAttributedString(for: model)
-        guard attributed.length > 0 else { return Const.minPreviewWidth }
-
-        let rect = attributed.boundingRect(
-            with: NSSize(width: Const.maxTextWidth, height: Const.maxTextheight),
-            options: [.usesLineFragmentOrigin, .usesFontLeading]
-        )
-
-        return min(ceil(rect.width) + 32, Const.maxTextWidth)
-    }
-
-    private static func measuredTextIfNeeded(for model: PasteboardModel) -> NSAttributedString? {
-        guard model.length <= Const.maxTextSize else { return nil }
-
-        switch model.type {
-        case .string, .rich:
-            return ClipPreviewContentView.measuringAttributedString(for: model)
-        case .link where !PasteUserDefaults.enableLinkPreview || !model.isLink:
-            return ClipPreviewContentView.measuringAttributedString(for: model)
-        default:
-            return nil
-        }
     }
 
     // MARK: - Key Monitor

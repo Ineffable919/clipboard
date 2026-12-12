@@ -14,11 +14,12 @@ final class ClipCollectionView: NSCollectionView {
     var onShiftClick: ((_ indexPath: IndexPath) -> Void)?
     var onClick: ((_ indexPath: IndexPath) -> Void)?
     var onInteractionFocus: (() -> Void)?
-    private lazy var clickGesture = CollectionClickGestureRecognizer(
+    private(set) lazy var clickGesture = CollectionClickGestureRecognizer(
         target: self,
         action: #selector(handleClick(_:))
     )
-    private let dropLine = CALayer()
+    /// 拖拽插入线，由 +Drag 扩展使用
+    let dropLine = CALayer()
 
     override init(frame frameRect: NSRect) {
         super.init(frame: frameRect)
@@ -31,44 +32,6 @@ final class ClipCollectionView: NSCollectionView {
         fatalError()
     }
 
-    func showDropLine(before indexPath: IndexPath) {
-        guard
-            let frame = collectionViewLayout?.layoutAttributesForInterItemGap(
-                before: indexPath
-            )?.frame,
-            !frame.isEmpty, let layer
-        else {
-            hideDropLine()
-            return
-        }
-        guard dropLine.superlayer == nil || dropLine.frame != frame else {
-            return
-        }
-        CATransaction.begin()
-        CATransaction.setDisableActions(true)
-        if dropLine.superlayer == nil {
-            layer.addSublayer(dropLine)
-        }
-        dropLine.frame = frame
-        dropLine.cornerRadius = frame.width / 2
-        dropLine.zPosition = 10
-        effectiveAppearance.performAsCurrentDrawingAppearance {
-            dropLine.backgroundColor =
-                NSColor.controlAccentColor.withAlphaComponent(0.65).cgColor
-        }
-        dropLine.isHidden = false
-        CATransaction.commit()
-    }
-
-    func hideDropLine() {
-        dropLine.removeFromSuperlayer()
-    }
-
-    override func draggingExited(_ sender: (any NSDraggingInfo)?) {
-        super.draggingExited(sender)
-        hideDropLine()
-    }
-
     var handlesShiftSelection: Bool {
         guard onShiftClick != nil, let event = NSApp.currentEvent,
             [.leftMouseDown, .leftMouseDragged, .leftMouseUp].contains(
@@ -77,6 +40,18 @@ final class ClipCollectionView: NSCollectionView {
         else { return false }
         let modifiers = clickGesture.clickModifiers
         return modifiers.contains(.shift) && !modifiers.contains(.command)
+    }
+
+    var handlesClickSelection: Bool {
+        guard let event = NSApp.currentEvent else { return false }
+        switch event.type {
+        case .leftMouseDown:
+            return !event.modifierFlags.contains(.command)
+        case .leftMouseDragged, .leftMouseUp:
+            return !clickGesture.clickModifiers.contains(.command)
+        default:
+            return false
+        }
     }
 
     @objc private func handleClick(_ gesture: NSClickGestureRecognizer) {
@@ -104,38 +79,5 @@ final class ClipCollectionView: NSCollectionView {
 
     override var acceptsFirstResponder: Bool {
         true
-    }
-
-    override func draggingSession(
-        _ session: NSDraggingSession,
-        willBeginAt screenPoint: NSPoint
-    ) {
-        super.draggingSession(session, willBeginAt: screenPoint)
-        onInteractionFocus?()
-    }
-
-    override func draggingSession(
-        _ session: NSDraggingSession,
-        movedTo screenPoint: NSPoint
-    ) {
-        super.draggingSession(session, movedTo: screenPoint)
-        onDragMoved?(screenPoint)
-    }
-
-    override func draggingSession(
-        _ session: NSDraggingSession,
-        endedAt screenPoint: NSPoint,
-        operation: NSDragOperation
-    ) {
-        hideDropLine()
-        super.draggingSession(
-            session,
-            endedAt: screenPoint,
-            operation: operation
-        )
-
-        if #unavailable(macOS 26.0) {
-            onDragEnded?(screenPoint)
-        }
     }
 }

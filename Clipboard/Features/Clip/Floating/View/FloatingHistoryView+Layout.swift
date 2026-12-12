@@ -165,10 +165,11 @@ extension FloatingHistoryView {
         dataSource.apply(snapshot, animatingDifferences: animating, completion: completion)
     }
 
-    func resetToFirst() {
+    func resetToFirst(animated: Bool = false) {
         guard !dataList.isEmpty else { return }
         selectRow(0)
-        scrollView.scroll(to: .zero, animated: false)
+        scrollView.scroll(to: .zero, animated: animated)
+        updateQuickPasteDisplay()
     }
 
     func adjustSelectionAfterDelete() {

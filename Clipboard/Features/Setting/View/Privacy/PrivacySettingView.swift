@@ -43,36 +43,39 @@ struct PrivacySettingView: View {
                 VStack(spacing: Const.space20) {
                     VStack(spacing: 0) {
                         PrivacyToggleRow(
-                            title: String(localized: .privacyShowScreenShare),
-                            subtitle: String(localized: .privacyShowScreenShareDesc),
+                            title: .privacyShowScreenShare,
+                            subtitle: .privacyShowScreenShareDesc,
                             isOn: $showDuringScreenShare
                         )
                         Divider()
                         PrivacyToggleRow(
-                            title: String(localized: .privacyLinkPreview),
-                            subtitle: String(localized: .privacyLinkPreviewDesc),
+                            title: .privacyLinkPreview,
+                            subtitle: .privacyLinkPreviewDesc,
                             isOn: $enableLinkPreview
                         )
-                        Divider()
+                    }
+                    .settingsStyle()
+
+                    VStack(spacing: 0) {
                         PrivacyToggleRow(
-                            title: String(localized: .privacySensitive),
-                            subtitle: String(localized: .privacySensitiveDesc),
+                            title: .privacySensitive,
+                            subtitle: .privacySensitiveDesc,
                             isOn: $ignoreSensitiveContent
                         )
                         Divider()
                         PrivacyToggleRow(
-                            title: String(localized: .privacyEphemeral),
-                            subtitle: String(localized: .privacyEphemeralDesc),
+                            title: .privacyEphemeral,
+                            subtitle: .privacyEphemeralDesc,
                             isOn: $ignoreEphemeralContent
                         )
-                        Divider()
-                        PrivacyToggleRow(
-                            title: String(localized: .privacyDeleteConfirm),
-                            subtitle: String(localized: .privacyDeleteConfirmDesc),
-                            isOn: $delConfirm
-                        )
                     }
-                    .padding(.horizontal, Const.space10)
+                    .settingsStyle()
+
+                    PrivacyToggleRow(
+                        title: .privacyDeleteConfirm,
+                        subtitle: .privacyDeleteConfirmDesc,
+                        isOn: $delConfirm
+                    )
                     .settingsStyle()
 
                     VStack(alignment: .leading, spacing: Const.space12) {
@@ -217,8 +220,8 @@ struct PrivacySettingView: View {
 // MARK: - 单行开关组件
 
 struct PrivacyToggleRow: View {
-    let title: String
-    let subtitle: String
+    let title: LocalizedStringResource
+    let subtitle: LocalizedStringResource
     @Binding var isOn: Bool
 
     var body: some View {
@@ -232,7 +235,7 @@ struct PrivacyToggleRow: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             Spacer()
-            Toggle("", isOn: $isOn)
+            Toggle(title, isOn: $isOn)
                 .toggleStyle(.switch)
                 .controlSize(.mini)
                 .labelsHidden()
