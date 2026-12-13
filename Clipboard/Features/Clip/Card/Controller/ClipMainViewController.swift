@@ -28,6 +28,7 @@ final class ClipMainViewController: NSViewController {
     var draggedIDs: [Int64] = []
     var draggedItems: [PasteboardModel] = []
     var dragFilterRevision = 0
+    var reorderHover: (index: IndexPath, accepted: Bool)?
     var restoringSelection = false
 
     // MARK: - Preview

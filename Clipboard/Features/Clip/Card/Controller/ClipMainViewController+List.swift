@@ -33,6 +33,7 @@ extension ClipMainViewController {
         var snapshot = NSDiffableDataSourceSnapshot<ClipSection, PasteboardModel>()
         snapshot.appendSections([.main])
         snapshot.appendItems(items ?? dataList.value)
+        reorderHover = nil
         diffableDataSource.apply(snapshot, animatingDifferences: animating) { [weak self] in
             self?.updateEmptyState()
             completion?()
@@ -123,6 +124,7 @@ extension ClipMainViewController {
                 .filter { !existing.contains($0.uniqueId) }
             guard !appended.isEmpty else { return }
             snapshot.appendItems(appended, toSection: .main)
+            reorderHover = nil
             diffableDataSource.applyIncrementally(snapshot) { [weak self] in
                 self?.updateEmptyState()
             }

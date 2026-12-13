@@ -10,10 +10,10 @@ import AppKit
 typealias PasteboardType = NSPasteboard.PasteboardType
 
 extension PasteboardType {
-    static let pasteboardModel = PasteboardType("com.clipboard.pasteboardModel")
+    static let itemID = PasteboardType("com.clipboard.item-id")
 
     static var supportTypes: [PasteboardType] = [
-        .rtf, .rtfd, .fileURL, .png, .tiff, .string, .pasteboardModel
+        .rtf, .rtfd, .fileURL, .png, .tiff, .string
     ]
 
     func isImage() -> Bool {
