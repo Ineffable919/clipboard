@@ -57,7 +57,7 @@ extension ChipButton {
         addGestureRecognizer(clickGestureRecognizer)
         dotContainerView.addGestureRecognizer(dotClickGestureRecognizer)
 
-        registerForDraggedTypes(PasteboardType.supportTypes)
+        registerForDraggedTypes([.itemID])
     }
 
     var contentInsets: NSEdgeInsets {

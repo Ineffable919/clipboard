@@ -92,6 +92,7 @@ extension ClipCollectionView {
         endedAt screenPoint: NSPoint,
         operation: NSDragOperation
     ) {
+        draggedItems = []
         hideDropLine()
         super.draggingSession(
             session,

@@ -9,6 +9,7 @@ import AppKit
 
 final class ClipCollectionView: NSCollectionView {
     var onBecomeFirstResponder: (() -> Void)?
+    var draggedItems: [PasteboardModel] = []
     var onDragMoved: ((_ screenPoint: NSPoint) -> Void)?
     var onDragEnded: ((_ screenPoint: NSPoint) -> Void)?
     var onShiftClick: ((_ indexPath: IndexPath) -> Void)?

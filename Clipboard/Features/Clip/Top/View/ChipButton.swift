@@ -193,10 +193,10 @@ final class ChipButton: NSView, NSTextFieldDelegate {
     private func updateDropOperation(_ sender: NSDraggingInfo) -> NSDragOperation {
         var operation: NSDragOperation = []
         if !config.isEditing,
-            sender.draggingPasteboard.availableType(from: [.pasteboardModel]) != nil
+            sender.draggingSource is CardDragView || sender.draggingSource is ClipCollectionView,
+            sender.draggingPasteboard.availableType(from: [.itemID]) != nil
         {
-            let allowedOperations = sender.draggingSourceOperationMask
-            operation = allowedOperations.contains(.copy) ? .copy : allowedOperations.intersection(.move)
+            operation = .copy
         }
 
         let acceptsDrop = !operation.isEmpty
@@ -221,14 +221,14 @@ final class ChipButton: NSView, NSTextFieldDelegate {
             return false
         }
 
-        let pasteboard = sender.draggingPasteboard
-
-        let decoder = JSONDecoder()
-        let models = (pasteboard.pasteboardItems ?? []).compactMap { item in
-            item.data(forType: .pasteboardModel).flatMap {
-                try? decoder.decode(PasteboardModel.self, from: $0)
-            }
-        }
+        // 拖动期间列表可能刷新，按 ID 从本次拖拽保留的条目中取回模型。
+        let source = sender.draggingSource
+        let items = (source as? CardDragView)?.draggedItems
+            ?? (source as? ClipCollectionView)?.draggedItems ?? []
+        let ids = Set((sender.draggingPasteboard.pasteboardItems ?? []).compactMap {
+            $0.string(forType: .itemID).flatMap(Int64.init)
+        })
+        let models = items.filter { $0.id.map(ids.contains) ?? false }
         guard let onDrop = config.onDrop, !models.isEmpty else {
             return false
         }

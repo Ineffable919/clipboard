@@ -12,6 +12,7 @@ final class CardDragView: NSView, NSDraggingSource {
     private weak var delegate: ClipMainViewController?
     private let scrollView: HorizontalScrollView
     private let collection: ClipCollectionView
+    var draggedItems: [PasteboardModel] { delegate?.draggedItems ?? [] }
     private var originFrames: [Int: NSRect] = [:]
 
     #if DEBUG
@@ -109,7 +110,7 @@ final class CardDragView: NSView, NSDraggingSource {
         _: NSDraggingSession,
         sourceOperationMaskFor context: NSDraggingContext
     ) -> NSDragOperation {
-        context == .withinApplication ? [.move, .copy] : .copy
+        context == .withinApplication ? .move : .copy
     }
 
     func draggingSession(_ session: NSDraggingSession, movedTo point: NSPoint) {

@@ -62,9 +62,10 @@ extension FloatingHistoryView {
         draggingSession session: NSDraggingSession, willBeginAt _: NSPoint,
         forItemsAt indexPaths: Set<IndexPath>
     ) {
-        let extraURLs = indexPaths.sorted()
+        collectionView.draggedItems = indexPaths.sorted()
             .filter { $0.item < dataList.count }
-            .flatMap { dataList[$0.item].extraDragFileURLs }
+            .map { dataList[$0.item] }
+        let extraURLs = collectionView.draggedItems.flatMap(\.extraDragFileURLs)
         if !extraURLs.isEmpty {
             session.draggingPasteboard.writeObjects(extraURLs)
         }

@@ -25,6 +25,7 @@ extension ClipMainViewController {
     }
 
     func endCardDrag(at point: NSPoint) {
+        reorderHover = nil
         draggedIDs = []
         draggedItems = []
         ClipMainWindowController.shared.activateAfterDrag(at: point)
@@ -73,7 +74,7 @@ extension ClipMainViewController {
 
     /// 返回会改变顺序的落点及其相邻卡片 ID。
     private func reorderPlan(at indexPath: IndexPath) -> (before: Int64?, after: Int64?)? {
-        guard canReorder, indexPath.section == 0 else { return nil }
+        guard indexPath.section == 0 else { return nil }
         let items = diffableDataSource.snapshot().itemIdentifiers
         let ids = items.compactMap(\.id)
         guard ids.count == items.count, (0...ids.count).contains(indexPath.item) else { return nil }
@@ -88,11 +89,17 @@ extension ClipMainViewController {
     }
 
     func canAcceptReorder(at indexPath: IndexPath) -> Bool {
-        reorderPlan(at: indexPath) != nil
+        // 入口已校验可排序状态，快照更新或拖拽结束时清空缓存。
+        if let reorderHover, reorderHover.index == indexPath {
+            return reorderHover.accepted
+        }
+        let accepted = reorderPlan(at: indexPath) != nil
+        reorderHover = (indexPath, accepted)
+        return accepted
     }
 
     func acceptReorder(at indexPath: IndexPath) -> Bool {
-        guard let plan = reorderPlan(at: indexPath) else { return false }
+        guard canReorder, let plan = reorderPlan(at: indexPath) else { return false }
         let movedIDs = draggedIDs
         Task { [weak self] in
             guard let self else { return }

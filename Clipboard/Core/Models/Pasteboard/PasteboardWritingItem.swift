@@ -13,7 +13,7 @@ final class PasteboardWritingItem: NSObject {
     private let plainText: String
     private let appName: String
     private let timestamp: Int64
-    private let model: PasteboardModel?
+    private let itemID: Int64?
 
     init(
         data: Data,
@@ -21,14 +21,14 @@ final class PasteboardWritingItem: NSObject {
         plainText: String = "",
         appName: String = "",
         timestamp: Int64 = 0,
-        model: PasteboardModel? = nil
+        itemID: Int64? = nil
     ) {
         self.data = data
         self.type = type
         self.plainText = plainText
         self.appName = appName
         self.timestamp = timestamp
-        self.model = model
+        self.itemID = itemID
     }
 
     /// 拖出图片时生成的临时文件目录
@@ -44,7 +44,7 @@ extension PasteboardWritingItem: NSPasteboardWriting {
     func writableTypes(for _: NSPasteboard) -> [PasteboardType] {
         var types: [PasteboardType] = []
 
-        types.append(.pasteboardModel)
+        if itemID != nil { types.append(.itemID) }
 
         if type.isFile() {
             types.append(.fileURL)
@@ -62,19 +62,18 @@ extension PasteboardWritingItem: NSPasteboardWriting {
         return types
     }
 
-    /// 模型编码和图片落盘开销较大，推迟到接收方真正读取时再生成
+    /// 图片落盘开销较大，推迟到接收方真正读取时再生成
     func writingOptions(
         forType requestedType: PasteboardType,
         pasteboard _: NSPasteboard
     ) -> NSPasteboard.WritingOptions {
-        if requestedType == .pasteboardModel { return .promised }
         if type.isImage(), requestedType == .fileURL { return .promised }
         return []
     }
 
     func pasteboardPropertyList(forType requestedType: PasteboardType) -> Any? {
-        if requestedType == .pasteboardModel {
-            return modelPropertyList()
+        if requestedType == .itemID {
+            return itemID.map { String($0) }
         }
         if type.isFile() {
             return filePropertyList()
@@ -89,14 +88,6 @@ extension PasteboardWritingItem: NSPasteboardWriting {
     }
 
     // MARK: - Private
-
-    private func modelPropertyList() -> Any? {
-        guard let model else { return nil }
-        guard let jsonData = try? JSONEncoder().encode(model) else {
-            return nil
-        }
-        return jsonData
-    }
 
     /// 将存储的文件路径转为 file:// URL 字符串（Finder 需要的格式）
     private func filePropertyList() -> Any? {

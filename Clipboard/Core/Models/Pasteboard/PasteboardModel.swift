@@ -39,7 +39,7 @@ final class PasteboardModel: Identifiable, Codable {
             plainText: plainText,
             appName: appName,
             timestamp: timestamp,
-            model: self
+            itemID: id
         )
     }
     private(set) lazy var type = PasteModelType(
