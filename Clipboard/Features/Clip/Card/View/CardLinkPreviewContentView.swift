@@ -122,7 +122,7 @@ final class CardLinkPreviewContentView: NSView, PassthroughMouseEvents {
         let url = urlString.asCompleteURL()
 
         urlLabel.attributedStringValue = makeURLAttributedString(
-            urlString: urlString,
+            urlString: url.map(Self.displayURL) ?? urlString,
             keyword: keyword
         )
 
@@ -313,6 +313,19 @@ final class CardLinkPreviewContentView: NSView, PassthroughMouseEvents {
 // MARK: - URL label
 
 extension CardLinkPreviewContentView {
+    private static func displayURL(_ url: URL) -> String {
+        guard let host = url.host(), let scheme = url.scheme?.lowercased() else {
+            return url.absoluteString
+        }
+        let domain = host.hasPrefix("www.") ? String(host.dropFirst(4)) : host
+        let prefix = scheme == "http" || scheme == "https" ? "" : scheme + "://"
+        var value = prefix + domain + url.path(percentEncoded: false)
+        if let query = url.query() {
+            value += "?" + query
+        }
+        return value.trimmingCharacters(in: ["/"])
+    }
+
     private static func singleLineTitle(_ title: String?) -> String? {
         guard let title else { return nil }
         let normalized =
