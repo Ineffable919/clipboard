@@ -157,6 +157,8 @@ final class CardContentView: NSView, PassthroughMouseEvents {
             return CardLinkTextContentView(model: model, keyword: keyword)
         case .string:
             return CardStringContentView(model: model, keyword: keyword)
+        case .unknown:
+            return CardUnknownContentView()
         case .none:
             return NSView()
         }

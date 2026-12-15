@@ -58,7 +58,8 @@ final class PreviewHeaderBar: NSView {
 
     private let shareButton = PreviewIconButton(
         systemSymbol: "square.and.arrow.up",
-        accessibilityDescription: String(localized: .share)
+        accessibilityDescription: String(localized: .share),
+        style: .toolbar
     )
 
     private let markdownToggleButton: PreviewIconButton = {
@@ -135,6 +136,7 @@ final class PreviewHeaderBar: NSView {
         typeLabel.stringValue = model.type.string
 
         editButton.isHidden = !model.pasteboardType.isText()
+        shareButton.isEnabled = model.type != .unknown
         pinButton.configure(group: model.group)
     }
 

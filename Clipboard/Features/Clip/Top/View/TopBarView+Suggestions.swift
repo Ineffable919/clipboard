@@ -22,7 +22,7 @@ extension TopBarView {
     }
 
     private func typeSuggestions(matching query: String) async throws -> [SearchSuggestionItem] {
-        let allTypes: [PasteModelType] = [.color, .file, .image, .link, .string]
+        let allTypes: [PasteModelType] = [.color, .file, .image, .link, .string, .unknown]
         var suggestions: [SearchSuggestionItem] = []
 
         for (index, type) in allTypes.enumerated() {

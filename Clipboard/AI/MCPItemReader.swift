@@ -21,7 +21,7 @@ nonisolated enum MCPItemReader {
     /// 数据库 tag 值 → 对外类型；纯文本与富文本统一为 text
     static func publicType(forTag tag: String?) -> String {
         switch tag {
-        case "link", "image", "file", "color": tag ?? "text"
+        case "link", "image", "file", "color", "unknown": tag ?? "text"
         default: "text"
         }
     }

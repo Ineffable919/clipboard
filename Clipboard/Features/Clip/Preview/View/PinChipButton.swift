@@ -25,7 +25,7 @@ final class PinChipButton: NSView {
             systemSymbolName: "chevron.down",
             accessibilityDescription: String(localized: .pin)
         )?.withSymbolConfiguration(.init(pointSize: 8, weight: .regular))
-        image.contentTintColor = .controlTextColor
+        image.contentTintColor = PreviewButtonStyle.toolbar.tint
         return image
     }()
 
@@ -95,10 +95,7 @@ final class PinChipButton: NSView {
     private func updateAppearance(animated: Bool) {
         let isDark = effectiveAppearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
 
-        let bgColor: NSColor =
-            isHovering
-            ? (isDark ? .white.withAlphaComponent(0.08) : .black.withAlphaComponent(0.06))
-            : .clear
+        let bgColor: NSColor = isHovering ? PreviewButtonStyle.toolbar.background(isDark: isDark) : .clear
 
         if animated {
             NSAnimationContext.runAnimationGroup { ctx in
@@ -159,10 +156,7 @@ final class PinChipButton: NSView {
 
     override func mouseDown(with event: NSEvent) {
         let isDark = effectiveAppearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
-        let pressedColor: NSColor =
-            isDark
-            ? .white.withAlphaComponent(0.14)
-            : .black.withAlphaComponent(0.10)
+        let pressedColor = PreviewButtonStyle.toolbar.background(isDark: isDark, pressed: true)
         CATransaction.begin()
         CATransaction.setDisableActions(true)
         backgroundLayer.backgroundColor = pressedColor.cgColor
@@ -268,7 +262,7 @@ private final class PinCircleView: NSView {
         if let color = pinColor {
             CategoryDotRenderer.draw(in: rect, color: color)
         } else {
-            NSColor.controlTextColor.setStroke()
+            PreviewButtonStyle.toolbar.tint.setStroke()
             path.lineWidth = 1.5
             path.setLineDash([2.5, 2], count: 2, phase: 0)
             path.stroke()

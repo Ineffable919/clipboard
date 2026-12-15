@@ -124,6 +124,9 @@ final class PasteboardModel: Identifiable, Codable {
     // MARK: - 纯文本（粘贴用）
 
     var plainText: String {
+        if pasteboardType.isArchive() {
+            return PasteboardArchive(data: data)?.plainText ?? ""
+        }
         if pasteboardType.isText() {
             let att = NSAttributedString(with: data, type: pasteboardType)
             return att?.string ?? (String(data: data, encoding: .utf8) ?? "")
@@ -184,6 +187,8 @@ final class PasteboardModel: Identifiable, Codable {
             return filePaths.count > 1
                 ? String(localized: .fileCount(filePaths.count))
                 : (filePaths.first ?? "")
+        case .unknown:
+            return String(localized: .previewUnavailable)
         }
     }
 

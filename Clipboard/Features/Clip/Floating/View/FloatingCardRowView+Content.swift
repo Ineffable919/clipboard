@@ -37,6 +37,8 @@ extension FloatingCardRowView {
             return FloatingTextContentView(
                 model: model, keyword: keyword, displayMode: displayMode
             )
+        case .unknown:
+            return FloatingUnknownContentView(displayMode: displayMode)
         case .none:
             return NSView()
         }

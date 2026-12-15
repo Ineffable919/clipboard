@@ -72,6 +72,7 @@ final class PasteMetadataCache {
         case "file": .file
         case "link": .link
         case "color": .color
+        case "unknown": .unknown
         default: nil
         }
     }
@@ -97,7 +98,7 @@ final class PasteMetadataCache {
     }
 
     private static let order: [PasteModelType] = [
-        .color, .file, .image, .link, .string
+        .color, .file, .image, .link, .string, .unknown
     ]
 
     private static func typeOrder(

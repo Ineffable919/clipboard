@@ -58,8 +58,7 @@ extension PasteboardModel {
         } else if let preferred = item.availableType(from: PasteboardType.supportTypes) {
             type = preferred
         } else {
-            PasteCaptureLog.warn("读取失败，首个条目的类型不受支持")
-            return nil
+            return readArchive(from: pasteboard)
         }
 
         if type.isFile() {
@@ -74,6 +73,17 @@ extension PasteboardModel {
             )
         }
         return readData(from: item, preferred: type)
+    }
+
+    /// 无支持类型（如聊天应用的图文混排消息）时原样归档，只供粘贴
+    private static func readArchive(from pasteboard: NSPasteboard) -> Payload? {
+        guard let archive = PasteboardArchive(pasteboard: pasteboard), let data = archive.encoded() else {
+            PasteCaptureLog.warn("读取失败，首个条目的类型不受支持且无法归档")
+            return nil
+        }
+        let types = archive.items.flatMap { $0.map(\.type) }
+        PasteCaptureLog.info("无支持的类型，按未知内容归档，条目=\(archive.items.count)，类型=\(types)")
+        return Payload(type: .archive, data: data, searchText: "")
     }
 
     private static func readData(from item: NSPasteboardItem, preferred type: PasteboardType) -> Payload? {
@@ -212,6 +222,8 @@ extension PasteboardModel {
             return "image"
         case .fileURL:
             return "file"
+        case .archive:
+            return "unknown"
         default:
             return ""
         }

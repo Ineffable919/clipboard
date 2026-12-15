@@ -10,20 +10,54 @@
 import AppKit
 import SnapKit
 
+enum PreviewButtonStyle {
+    case standard
+    case toolbar
+
+    var tint: NSColor {
+        if self == .standard { return .controlTextColor }
+        if #available(macOS 26, *) { return .labelColor }
+        return .secondaryLabelColor
+    }
+
+    func background(isDark: Bool, pressed: Bool = false) -> NSColor {
+        let color: NSColor = isDark ? .white : .black
+        switch self {
+        case .toolbar:
+            return color.withAlphaComponent(pressed ? 0.15 : 0.05)
+        case .standard:
+            let alpha: CGFloat = pressed ? (isDark ? 0.14 : 0.10) : (isDark ? 0.08 : 0.06)
+            return color.withAlphaComponent(alpha)
+        }
+    }
+}
+
 final class PreviewIconButton: NSView {
     var onAction: (() -> Void)?
 
+    var isEnabled = true {
+        didSet {
+            guard isEnabled != oldValue else { return }
+            imageView.contentTintColor = isEnabled ? style.tint : .secondaryLabelColor.withSystemEffect(.disabled)
+            isHovering = isEnabled && pointerIsInside
+            updateAppearance(animated: false)
+            window?.invalidateCursorRects(for: self)
+        }
+    }
+
+    private let style: PreviewButtonStyle
     private let imageView = NSImageView()
     private let backgroundLayer = CALayer()
     private var isHovering = false
 
-    init(systemSymbol: String, accessibilityDescription: String? = nil) {
+    init(systemSymbol: String, accessibilityDescription: String? = nil, style: PreviewButtonStyle = .standard) {
+        self.style = style
         super.init(frame: .zero)
         imageView.image = NSImage(
             systemSymbolName: systemSymbol,
             accessibilityDescription: accessibilityDescription
         )?.withSymbolConfiguration(.init(pointSize: 14, weight: .regular))
-        imageView.contentTintColor = .controlTextColor
+        imageView.contentTintColor = style.tint
         setup()
     }
 
@@ -80,10 +114,7 @@ final class PreviewIconButton: NSView {
 
     private func updateAppearance(animated: Bool) {
         let isDark = effectiveAppearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
-        let bgColor: NSColor =
-            isHovering
-            ? (isDark ? .white.withAlphaComponent(0.08) : .black.withAlphaComponent(0.06))
-            : .clear
+        let bgColor: NSColor = isHovering ? style.background(isDark: isDark) : .clear
 
         if animated {
             NSAnimationContext.runAnimationGroup { ctx in
@@ -101,7 +132,7 @@ final class PreviewIconButton: NSView {
 
     override func updateTrackingAreas() {
         super.updateTrackingAreas()
-        let hovering = pointerIsInside
+        let hovering = isEnabled && pointerIsInside
         guard isHovering != hovering else { return }
         isHovering = hovering
         updateAppearance(animated: false)
@@ -109,6 +140,7 @@ final class PreviewIconButton: NSView {
 
     override func resetCursorRects() {
         super.resetCursorRects()
+        guard isEnabled else { return }
         addCursorRect(visibleRect, cursor: .pointingHand)
     }
 
@@ -118,6 +150,7 @@ final class PreviewIconButton: NSView {
     }
 
     override func mouseEntered(with _: NSEvent) {
+        guard isEnabled else { return }
         isHovering = pointerIsInside
         updateAppearance(animated: true)
     }
@@ -128,11 +161,9 @@ final class PreviewIconButton: NSView {
     }
 
     override func mouseDown(with event: NSEvent) {
+        guard isEnabled else { return super.mouseDown(with: event) }
         let isDark = effectiveAppearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
-        let pressedColor: NSColor =
-            isDark
-            ? .white.withAlphaComponent(0.14)
-            : .black.withAlphaComponent(0.10)
+        let pressedColor = style.background(isDark: isDark, pressed: true)
         CATransaction.begin()
         CATransaction.setDisableActions(true)
         backgroundLayer.backgroundColor = pressedColor.cgColor
@@ -142,10 +173,10 @@ final class PreviewIconButton: NSView {
 
     override func mouseUp(with event: NSEvent) {
         let loc = convert(event.locationInWindow, from: nil)
-        if bounds.contains(loc) {
+        if isEnabled, bounds.contains(loc) {
             onAction?()
         }
-        isHovering = pointerIsInside
+        isHovering = isEnabled && pointerIsInside
         updateAppearance(animated: false)
         super.mouseUp(with: event)
     }

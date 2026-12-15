@@ -177,6 +177,10 @@ final class ClipPreviewPopover: NSPopover {
             )
             width = size.map { min(max($0.width + contentInsets, minWidth), maxWidth) } ?? maxWidth
             contentHeight = size?.height ?? 270
+        case .unknown:
+            let screenSize = NSScreen.main?.frame.size ?? .zero
+            width = min(max(screenSize.width / 4, 380) + 10, maxWidth)
+            contentHeight = max(screenSize.height / 4, 240)
         case .none:
             width = minWidth
             contentHeight = 270
