@@ -159,7 +159,6 @@ extension ClipMainViewController {
         presenter.refreshPreviewHeader = { [weak self] in self?.previewPopover?.refreshHeader() }
 
         presenter.isVerticalScroll = false
-        presenter.loadMoreThreshold = (Const.cardSize + Const.cardSpace) * 2
 
         presenter.startObserving(scrollView: scrollView)
     }

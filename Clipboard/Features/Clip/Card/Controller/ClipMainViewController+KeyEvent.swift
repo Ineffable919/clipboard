@@ -116,7 +116,6 @@ extension ClipMainViewController {
         else { return event }
         guard displayedItemCount > 0 else { return nil }
 
-        // 从首次按下开始暂缓预览，不能等重复事件出现后才暂停
         scrollView.beginKeyboardScroll(keyCode: event.keyCode)
 
         let movesRight = event.keyCode == KeyCode.rightArrow
@@ -126,13 +125,12 @@ extension ClipMainViewController {
         if next == anchor.item {
             NSSound.beep()
         }
-
-        let followsSelection = previewPopover?.isShown == true
         // 预览跟随时先把目标卡片滚入视野，再移动预览锚点
         resetSelectIndex(
             IndexPath(item: next, section: 0),
-            animated: !followsSelection
+            animated: true
         )
+        let followsSelection = previewPopover?.isShown == true
         if followsSelection, next != anchor.item {
             retargetPreviewToSelection()
         }

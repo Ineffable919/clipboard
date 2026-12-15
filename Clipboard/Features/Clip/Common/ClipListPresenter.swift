@@ -73,7 +73,6 @@ final class ClipListPresenter {
             for: NSView.boundsDidChangeNotification,
             object: scrollView.contentView
         )
-        .throttle(for: .milliseconds(200), scheduler: DispatchQueue.main, latest: true)
         .sink { [weak self] _ in self?.checkLoadMore(scrollView: scrollView) }
         .store(in: &cancellables)
     }
@@ -156,15 +155,12 @@ final class ClipListPresenter {
 
     private func checkLoadMore(scrollView: NSScrollView) {
         guard dataStore.hasMoreData, !dataStore.isLoadingPage else { return }
-        let clipView = scrollView.contentView
-        let docFrame = scrollView.documentView?.frame ?? .zero
-
+        guard let document = scrollView.documentView else { return }
+        let visible = scrollView.contentView.bounds
         if isVerticalScroll {
-            let visibleMaxY = clipView.bounds.origin.y + clipView.bounds.height
-            guard docFrame.height - visibleMaxY < loadMoreThreshold else { return }
+            guard document.frame.maxY - visible.maxY < loadMoreThreshold else { return }
         } else {
-            let visibleMaxX = clipView.bounds.origin.x + clipView.bounds.width
-            guard docFrame.width - visibleMaxX < loadMoreThreshold else { return }
+            guard visible.width > 0, document.frame.maxX - visible.maxX <= visible.width else { return }
         }
         dataStore.loadNextPage()
     }
