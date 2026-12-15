@@ -46,7 +46,7 @@ final class FilterTypeSectionView: FilterSectionView {
     // MARK: - Buttons
 
     private func buildButtons() {
-        let types: [PasteModelType] = [.color, .file, .image, .link, .string]
+        let types: [PasteModelType] = [.unknown, .color, .file, .image, .link, .string]
         var buttons: [FilterButton] = []
         for type in types {
             let button: FilterButton

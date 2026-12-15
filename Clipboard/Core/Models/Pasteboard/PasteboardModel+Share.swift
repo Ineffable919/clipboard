@@ -25,7 +25,7 @@ extension PasteboardModel {
         case .string, .rich, .color:
             let text = plainText
             return text.isEmpty ? [] : [text]
-        case .none:
+        case .none, .unknown:
             return []
         }
     }

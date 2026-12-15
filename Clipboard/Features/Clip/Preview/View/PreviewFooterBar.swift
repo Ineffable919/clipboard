@@ -167,7 +167,8 @@ final class PreviewFooterBar: NSView {
                 onStatisticsChange?()
             }
         } else {
-            firstLineLabel.stringValue = model.introString()
+            // 未知内容的说明已在内容区展示
+            firstLineLabel.stringValue = model.type == .unknown ? "" : model.introString()
             secondLineLabel.stringValue = ""
             secondLineLabel.isHidden = true
         }

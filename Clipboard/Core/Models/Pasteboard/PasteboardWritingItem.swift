@@ -14,6 +14,9 @@ final class PasteboardWritingItem: NSObject {
     private let appName: String
     private let timestamp: Int64
     private let itemID: Int64?
+    /// 未知内容只拖出首个条目，一个写入项只能对应一个剪贴板条目
+    private lazy var archiveEntries: [PasteboardArchive.Entry] =
+        PasteboardArchive(data: data)?.items.first ?? []
 
     init(
         data: Data,
@@ -46,6 +49,10 @@ extension PasteboardWritingItem: NSPasteboardWriting {
 
         if itemID != nil { types.append(.itemID) }
 
+        if type.isArchive() {
+            types.append(contentsOf: archiveEntries.map { PasteboardType($0.type) })
+            return types
+        }
         if type.isFile() {
             types.append(.fileURL)
             return types
@@ -74,6 +81,9 @@ extension PasteboardWritingItem: NSPasteboardWriting {
     func pasteboardPropertyList(forType requestedType: PasteboardType) -> Any? {
         if requestedType == .itemID {
             return itemID.map { String($0) }
+        }
+        if type.isArchive() {
+            return archiveEntries.first { $0.type == requestedType.rawValue }?.data
         }
         if type.isFile() {
             return filePropertyList()

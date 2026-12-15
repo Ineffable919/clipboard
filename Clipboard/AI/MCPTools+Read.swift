@@ -85,6 +85,8 @@ nonisolated extension MCPTools {
         switch type {
         case "image":
             preview = "[image]"
+        case "unknown":
+            preview = "[unknown]"
         case "file":
             preview = fileData.map(MCPItemReader.filePreview(from:)) ?? searchText
         default:
@@ -148,6 +150,9 @@ nonisolated extension MCPTools {
         case "file":
             let paths = MCPItemReader.filePaths(from: data)
             return jsonResult(["id": rawId, "type": type, "content": paths.joined(separator: "\n")])
+        case "unknown":
+            // 应用私有格式，只能在 Clip 内粘贴，不对外返回原始数据
+            return jsonResult(["id": rawId, "type": type, "content": ""])
         default:
             var text = MCPItemReader.text(from: data, pasteboardType: pasteboardType)
             if type != "text" {

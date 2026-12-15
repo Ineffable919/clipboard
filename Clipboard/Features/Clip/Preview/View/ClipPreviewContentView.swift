@@ -183,6 +183,8 @@ final class ClipPreviewContentView: NSView {
             } else {
                 PreviewTextContentView(model: model)
             }
+        case .unknown:
+            PreviewUnavailableView()
         case .none:
             PreviewEmptyView()
         }

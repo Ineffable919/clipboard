@@ -4884,6 +4884,42 @@
         }
       }
     },
+    "previewUnavailable" : {
+      "comment" : "Title shown when an item's content can't be previewed",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preview Unavailable"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "预览不可用"
+          }
+        }
+      }
+    },
+    "previewUnavailableDesc" : {
+      "comment" : "Explains that unpreviewable content is still saved and pasteable",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The preview can't be shown, but the content is saved and can be pasted."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "预览无法显示，但内容已保存，您可以进行粘贴"
+          }
+        }
+      }
+    },
     "previewViewRendered" : {
       "comment" : "Preview toolbar: switch back to rendered markdown",
       "extractionState" : "manual",
@@ -6326,6 +6362,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ 字段类型错误"
+          }
+        }
+      }
+    },
+    "unknownType" : {
+      "comment" : "Type label for clipboard content that can't be recognized",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unknown"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未知"
           }
         }
       }

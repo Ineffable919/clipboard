@@ -17,6 +17,7 @@ enum PasteModelType: String {
     case file
     case link
     case color
+    case unknown
 
     init(with type: PasteboardType, model: PasteboardModel) {
         switch type {
@@ -40,6 +41,8 @@ enum PasteModelType: String {
             self = .image
         case .fileURL:
             self = .file
+        case .archive:
+            self = .unknown
         default:
             self = .none
         }
@@ -52,6 +55,7 @@ enum PasteModelType: String {
         case .color: String(localized: .color)
         case .link: String(localized: .link)
         case .file: String(localized: .file)
+        case .unknown: String(localized: .unknownType)
         default: ""
         }
     }
@@ -65,6 +69,7 @@ enum PasteModelType: String {
         case .file: "file"
         case .link: "link"
         case .color: "color"
+        case .unknown: "unknown"
         }
     }
 
@@ -80,6 +85,8 @@ enum PasteModelType: String {
             ("link", String(localized: .link))
         case .color:
             ("paintpalette", String(localized: .color))
+        case .unknown:
+            ("questionmark.square", String(localized: .unknownType))
         case .none:
             ("", "")
         }

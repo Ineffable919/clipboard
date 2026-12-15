@@ -11,6 +11,8 @@ typealias PasteboardType = NSPasteboard.PasteboardType
 
 extension PasteboardType {
     static let itemID = PasteboardType("com.clipboard.item-id")
+    /// 无法识别的内容：原样归档所有条目与类型，仅用于写回
+    static let archive = PasteboardType("com.clipboard.archive")
 
     static var supportTypes: [PasteboardType] = [
         .rtf, .rtfd, .fileURL, .png, .tiff, .string
@@ -21,7 +23,7 @@ extension PasteboardType {
     }
 
     func isText() -> Bool {
-        !isImage() && !isFile()
+        !isImage() && !isFile() && !isArchive()
     }
 
     func isPlainText() -> Bool {
@@ -30,5 +32,9 @@ extension PasteboardType {
 
     func isFile() -> Bool {
         self == .fileURL
+    }
+
+    func isArchive() -> Bool {
+        self == .archive
     }
 }

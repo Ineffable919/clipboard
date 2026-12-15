@@ -85,6 +85,10 @@ extension PasteBoard {
             }
         }
 
+        if let archived = items.first(where: { $0.pasteboardType.isArchive() }) {
+            return writeArchive(archived, plain: shouldPasteAsPlainText)
+        }
+
         return false
     }
 
@@ -221,8 +225,20 @@ extension PasteBoard {
         if data.type == .file {
             return writeFileURLs(data)
         }
+        if data.pasteboardType.isArchive() {
+            return writeArchive(data, plain: shouldPasteAsPlainText)
+        }
         writeRawData(data)
         return true
+    }
+
+    private func writeArchive(_ data: PasteboardModel, plain: Bool) -> Bool {
+        guard let archive = PasteboardArchive(data: data.data) else { return false }
+        if plain, let text = archive.plainText {
+            NSPasteboard.general.setString(text, forType: .string)
+            return true
+        }
+        return NSPasteboard.general.writeObjects(archive.pasteboardItems())
     }
 
     /// 写入纯文本
