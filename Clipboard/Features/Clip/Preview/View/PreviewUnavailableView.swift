@@ -24,12 +24,18 @@ final class PreviewUnavailableView: NSView {
 
         let titleLabel = NSTextField(labelWithString: String(localized: .previewUnavailable))
         titleLabel.font = .systemFont(ofSize: NSFont.preferredFont(forTextStyle: .title2).pointSize, weight: .medium)
-        titleLabel.textColor = .controlTextColor
+        titleLabel.textColor = NSColor(name: nil) { appearance in
+            let isDark = appearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua
+            return (isDark ? NSColor.white : .black).withAlphaComponent(0.85)
+        }
         titleLabel.alignment = .center
 
         let detailLabel = NSTextField(wrappingLabelWithString: String(localized: .previewUnavailableDesc))
         detailLabel.font = .preferredFont(forTextStyle: .body)
-        detailLabel.textColor = .secondaryLabelColor
+        detailLabel.textColor = NSColor(name: nil) { appearance in
+            let isDark = appearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua
+            return isDark ? .white.withAlphaComponent(0.55) : .black.withAlphaComponent(0.5)
+        }
         detailLabel.alignment = .center
 
         let stack = NSStackView(views: [iconView, titleLabel, detailLabel])

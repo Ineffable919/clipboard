@@ -22,7 +22,6 @@ final class ClipPreviewContentView: NSView {
         layer?.masksToBounds = true
         layer?.cornerRadius = Const.settingsRadius
         layer?.cornerCurve = .continuous
-        layer?.borderWidth = 1
         layer?.borderColor = NSColor.separatorColor.cgColor
     }
 
@@ -52,6 +51,7 @@ final class ClipPreviewContentView: NSView {
     ) {
         reset()
 
+        layer?.borderWidth = model.type == .unknown ? 0 : 1
         let contentView = makeContentView(for: model, maxContentH: maxContentH, maxContentW: maxContentW)
         addSubview(contentView)
         contentView.snp.makeConstraints { $0.edges.equalToSuperview() }
