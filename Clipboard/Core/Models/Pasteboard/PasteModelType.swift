@@ -86,7 +86,7 @@ enum PasteModelType: String {
         case .color:
             ("paintpalette", String(localized: .color))
         case .unknown:
-            ("questionmark.square", String(localized: .unknownType))
+            ("questionmark.app", String(localized: .unknownType))
         case .none:
             ("", "")
         }
