@@ -11,7 +11,6 @@ import AppKit
 
 extension ClipMainViewController {
     func beginCardDrag(_ cards: [(index: IndexPath, model: PasteboardModel)]) {
-        ClipMainWindowController.shared.cancelDragActivation()
         let selection = Set(cards.map(\.index))
         if !selection.contains(selectIndexPath), let first = cards.first {
             selectIndexPath = first.index
@@ -28,7 +27,21 @@ extension ClipMainViewController {
         reorderHover = nil
         draggedIDs = []
         draggedItems = []
-        ClipMainWindowController.shared.activateAfterDrag(at: point)
+
+        guard #unavailable(macOS 26.0),
+            ClipMainWindowController.shared.isVisible, let window = view.window,
+            window.isVisible, window.frame.contains(point)
+        else { return }
+
+        // 旧系统拖拽后需要重新获取键盘焦点，避免主动 resignKey 触发面板收起
+        let environment = AppEnvironment.shared
+        let suppressed = environment.suppressResignKey
+        environment.suppressResignKey = true
+        defer { environment.suppressResignKey = suppressed }
+
+        window.resignKey()
+        window.makeKey()
+        window.makeFirstResponder(collectionView)
     }
 }
 
