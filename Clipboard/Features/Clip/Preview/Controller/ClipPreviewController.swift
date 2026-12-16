@@ -42,6 +42,7 @@ final class ClipPreviewController: NSViewController {
     private let headerView = PreviewHeaderBar()
     private let contentView = ClipPreviewContentView()
     private let footerView = PreviewFooterBar()
+    private var contentBottomConstraint: Constraint?
     private var footerHeightConstraint: Constraint?
 
     // MARK: - Lifecycle
@@ -95,6 +96,11 @@ final class ClipPreviewController: NSViewController {
         let footerHeight = footerView.preferredHeight
         footerHeightConstraint?.update(offset: footerHeight)
 
+        // 不可用预览保留窗口尺寸，提示在标题栏下方的全部空间内居中
+        footerView.isHidden = model.type == .unknown
+        let bottomOffset = footerView.isHidden ? footerHeight + Self.verticalInset : -Self.contentSpacing
+        contentBottomConstraint?.update(offset: bottomOffset)
+
         let reservedHeight = Self.reservedHeight(footerHeight: footerHeight)
         let size = fittedSize(for: model, reservedHeight: reservedHeight)
         contentView.configure(
@@ -146,7 +152,7 @@ final class ClipPreviewController: NSViewController {
         contentView.snp.makeConstraints { make in
             make.top.equalTo(headerView.snp.bottom).offset(Self.contentSpacing)
             make.leading.trailing.equalToSuperview().inset(Self.contentInset)
-            make.bottom.equalTo(footerView.snp.top).offset(-Self.contentSpacing)
+            contentBottomConstraint = make.bottom.equalTo(footerView.snp.top).offset(-Self.contentSpacing).constraint
         }
 
         footerView.snp.makeConstraints { make in
