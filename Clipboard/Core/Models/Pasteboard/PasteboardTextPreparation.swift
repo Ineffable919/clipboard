@@ -22,24 +22,37 @@ enum PasteboardTextPreparation {
     }
 
     nonisolated struct Content: Sendable {
-        let showData: Data
+        let showData: Data?
+        let tag: String
         let searchText: String
         let length: Int
         let uniqueId: String
     }
 
-    nonisolated static func prepare(_ data: Data) -> Content? {
+    nonisolated static func prepare(_ data: Data, type: PasteboardType) -> Content? {
         autoreleasepool {
-            guard let text = String(data: data, encoding: .utf8),
-                !text.allSatisfy(\.isWhitespace)
-            else { return nil }
-            let preview = NSAttributedString(string: String(text.prefix(300)))
-            let showText = preview.attributedSubstring(from: NSRange(location: 0, length: min(300, preview.length)))
+            let text: String
+            let preview: NSAttributedString
+            if type == .string {
+                guard let decoded = String(data: data, encoding: .utf8) else { return nil }
+                text = decoded
+                preview = NSAttributedString(string: String(text.prefix(300)))
+            } else {
+                guard let richText = NSAttributedString(with: data, type: type) else { return nil }
+                text = richText.string
+                preview = richText
+            }
+            guard !text.allSatisfy(\.isWhitespace) else { return nil }
+            let showText = preview.length > 300
+                ? preview.attributedSubstring(from: NSRange(location: 0, length: 300)) : preview
+            // 富文本按正文去重，与 generateUniqueId 的规则一致
+            let identity = type == .string ? data : text.data(using: .utf8) ?? data
             return Content(
-                showData: showText.string.data(using: .utf8) ?? Data(),
+                showData: showText.toData(with: type),
+                tag: PasteboardModel.calculateTextTag(text, fallback: type == .string ? "string" : "rich"),
                 searchText: PasteboardModel.normalizeSearchText(text),
                 length: text.utf16.count,
-                uniqueId: data.sha256Hex
+                uniqueId: identity.sha256Hex
             )
         }
     }

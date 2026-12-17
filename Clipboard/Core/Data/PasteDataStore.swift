@@ -243,18 +243,20 @@ extension PasteDataStore {
         }
     }
 
-    @discardableResult
-    func addNewItem(_ item: NSPasteboard, sourceApp: NSRunningApplication? = nil, chipId: Int = -1) -> Bool {
-        guard let payload = PasteboardModel.read(from: item) else { return false }
-        if payload.type == .string, payload.data.count > 1_048_576 {
-            ingestionTask = ingestText(payload.data, sourceApp: sourceApp, chipId: chipId, after: ingestionTask)
+    func addNewItem(
+        _ payload: PasteboardModel.Payload, sourceApp: NSRunningApplication?,
+        chipId: Int = -1, isDrop: Bool = false, onPrepared: (() -> Void)? = nil
+    ) -> Bool {
+        if payload.data.count > 1_048_576, isDrop ? payload.type == .string : payload.type.isText() {
+            ingestionTask = ingestText(
+                payload, sourceApp: sourceApp, chipId: chipId, after: ingestionTask, onRichTextPrepared: onPrepared
+            )
+            if payload.type == .string { onPrepared?() }
             return true
         }
         guard let model = PasteboardModel(with: payload, sourceApp: sourceApp) else { return false }
 
-        if chipId != -1 {
-            model.updateGroup(val: chipId)
-        }
+        if chipId != -1 { model.updateGroup(val: chipId) }
 
         PasteMetadataCache.shared.invalidateTagTypesCache(model)
 
@@ -265,6 +267,7 @@ extension PasteDataStore {
             // 识别不放进入库队列：Vision 首次加载模型可能耗时十几秒，不能阻塞后续条目入库
             Task(priority: .utility) { await self.runOCRIfNeeded(model) }
         }
+        onPrepared?()
         return true
     }
 
