@@ -18,9 +18,7 @@ final class PasteBoard {
     var pasteModel: PasteboardModel?
     private var timer: Timer?
     private let sourceTracker = SourceAppTracker()
-    #if DEBUG
-        private var loggedEmptyCount: Int?
-    #endif
+    private var retryTask: Task<Void, Never>?
 
     // MARK: - 暂停功能
 
@@ -74,6 +72,8 @@ final class PasteBoard {
         if timer != nil {
             log.info("剪贴板监听停止，已处理 changeCount=\(changeCount)")
         }
+        retryTask?.cancel()
+        retryTask = nil
         timer?.invalidate()
         timer = nil
         sourceTracker.stop()
@@ -154,7 +154,9 @@ final class PasteBoard {
 
         PasteCaptureLog.change.withValue(observedCount) {
             let previousCount = changeCount
-            processChange()
+            retryTask?.cancel()
+            retryTask = nil
+            processChange(observedCount)
             if changeCount == observedCount {
                 PasteCaptureLog.info("检测到变更，上次已处理=\(previousCount)")
             } else if changeCount != previousCount {
@@ -163,7 +165,7 @@ final class PasteBoard {
         }
     }
 
-    private func processChange() {
+    private func processChange(_ observedCount: Int) {
         let sourceApp = sourceTracker.resolve(
             from: pasteboard,
             pollInterval: timerInterval
@@ -176,6 +178,59 @@ final class PasteBoard {
             return
         }
 
+        if isIgnored(sourceApp) {
+            log.info("\(PasteCaptureLog.prefix)来自忽略应用的内容，跳过记录: \(sourceApp?.localizedName ?? "Unknown")")
+            changeCount = pasteboard.changeCount
+            return
+        }
+
+        changeCount = observedCount
+        do {
+            try capture(sourceApp: sourceApp, expectedChangeCount: observedCount)
+        } catch {
+            PasteCaptureLog.warn("剪贴板读取失败，准备重试，原因=\(error)")
+            retryTask = Task { @MainActor in
+                await self.retryCapture(observedCount, sourceApp: sourceApp)
+            }
+        }
+    }
+
+    private func retryCapture(_ count: Int, sourceApp: NSRunningApplication?) async {
+        let start = ContinuousClock.now
+        for (index, delay) in [50, 100, 200].enumerated() {
+            try? await Task.sleep(for: .milliseconds(delay))
+            guard !Task.isCancelled, pasteboard.changeCount == count else {
+                PasteCaptureLog.info("监听已停止或剪贴板已更新，取消重试")
+                return
+            }
+            do {
+                if try capture(sourceApp: sourceApp, expectedChangeCount: count) {
+                    PasteCaptureLog.info("重试读取成功，次数=\(index + 1)，耗时=\(start.duration(to: .now))")
+                }
+                return
+            } catch {
+                PasteCaptureLog.warn("第 \(index + 1) 次重试失败，原因=\(error)")
+            }
+        }
+    }
+
+    @discardableResult
+    private func capture(
+        sourceApp: NSRunningApplication?, expectedChangeCount: Int
+    ) throws(PasteboardModel.ReadFailure) -> Bool {
+        guard !shouldSkipContent(),
+              let payload = try PasteboardModel.read(from: pasteboard) else { return false }
+        guard pasteboard.changeCount == expectedChangeCount else {
+            PasteCaptureLog.info("读取期间剪贴板已更新，放弃旧任务")
+            return false
+        }
+        return PasteDataStore.main.addNewItem(payload, sourceApp: sourceApp) {
+            StatusBarController.shared.triggerPulseAnimation()
+            SoundManager.shared.play(.copy)
+        }
+    }
+
+    private func shouldSkipContent() -> Bool {
         let types = pasteboard.types ?? []
 
         // 检查隐私设置：忽略机密内容和瞬时内容
@@ -190,34 +245,10 @@ final class PasteBoard {
             )
             if let reason = ignoreResult {
                 log.info("\(PasteCaptureLog.prefix)检测到需忽略的内容，跳过记录: \(reason)")
-                changeCount = pasteboard.changeCount
-                return
+                return true
             }
         }
-
-        if isIgnored(sourceApp) {
-            log.info("\(PasteCaptureLog.prefix)来自忽略应用的内容，跳过记录: \(sourceApp?.localizedName ?? "Unknown")")
-            changeCount = pasteboard.changeCount
-            return
-        }
-
-        #if DEBUG
-            guard pasteboard.pasteboardItems?.first != nil else {
-                if let count = PasteCaptureLog.change.get(), loggedEmptyCount != count {
-                    loggedEmptyCount = count
-                    PasteCaptureLog.warn("没有条目，等待下次轮询重试，上次已处理=\(changeCount)")
-                }
-                return
-            }
-            loggedEmptyCount = nil
-        #endif
-
-        let accepted = PasteDataStore.main.addNewItem(pasteboard, sourceApp: sourceApp)
-        changeCount = pasteboard.changeCount
-        guard accepted else { return }
-
-        StatusBarController.shared.triggerPulseAnimation()
-        SoundManager.shared.play(.copy)
+        return false
     }
 
     private func isIgnored(_ sourceApp: NSRunningApplication?) -> Bool {

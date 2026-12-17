@@ -16,39 +16,43 @@ extension PasteboardModel {
 
     convenience init?(with payload: Payload, sourceApp: NSRunningApplication? = nil) {
         let type = payload.type
-        var searchText = payload.searchText
-        var length = 0
-        var showData: Data?
+        let content: PasteboardTextPreparation.Content?
         if type.isText() {
-            guard let text = Self.prepareText(payload.data, type: type) else { return nil }
-            length = text.source.length
-            showData = text.showData
-            searchText = Self.normalizeSearchText(text.source.string)
+            content = PasteboardTextPreparation.prepare(payload.data, type: type)
+            guard content != nil else {
+                PasteCaptureLog.warn("文本解码失败或内容为空白，类型=\(type.rawValue)")
+                return nil
+            }
+        } else {
+            content = nil
         }
-
-        let calculatedTag = Self.calculateTag(type: type, content: payload.data)
 
         let app = sourceApp ?? NSWorkspace.shared.frontmostApplication
 
         self.init(
             pasteboardType: type,
             data: payload.data,
-            showData: showData ?? Data(),
+            showData: content?.showData ?? Data(),
             timestamp: Int64(Date().timeIntervalSince1970),
             appPath: app?.bundleURL?.path ?? "",
             appName: app?.localizedName ?? "",
-            searchText: searchText,
-            length: length,
+            searchText: content?.searchText ?? payload.searchText,
+            length: content?.length ?? 0,
             group: -1,
-            tag: calculatedTag,
+            tag: content?.tag ?? Self.calculateTag(type: type, content: payload.data),
+            uniqueId: content?.uniqueId,
             sourceBundleID: app?.bundleIdentifier
         )
     }
 
-    static func read(from pasteboard: NSPasteboard) -> Payload? {
+    enum ReadFailure: Error {
+        case noItem
+        case missingData(String)
+    }
+
+    static func read(from pasteboard: NSPasteboard) throws(ReadFailure) -> Payload? {
         guard let item = pasteboard.pasteboardItems?.first else {
-            PasteCaptureLog.warn("读取失败，没有条目")
-            return nil
+            throw .noItem
         }
 
         let paths = extractFilePaths(from: pasteboard, item: item)
@@ -72,7 +76,7 @@ extension PasteboardModel {
                 searchText: normalizeSearchText(paths.joined(separator: " "))
             )
         }
-        return readData(from: item, preferred: type)
+        return try readData(from: item, preferred: type)
     }
 
     /// 无支持类型（如聊天应用的图文混排消息）时原样归档，只供粘贴
@@ -86,7 +90,9 @@ extension PasteboardModel {
         return Payload(type: .archive, data: data, searchText: "")
     }
 
-    private static func readData(from item: NSPasteboardItem, preferred type: PasteboardType) -> Payload? {
+    private static func readData(
+        from item: NSPasteboardItem, preferred type: PasteboardType
+    ) throws(ReadFailure) -> Payload {
         let isRichText = type == .rtf || type == .rtfd
         if let data = item.data(forType: type), !isRichText || !data.isEmpty {
             return Payload(type: type, data: data, searchText: "")
@@ -101,22 +107,7 @@ extension PasteboardModel {
             }
         }
 
-        PasteCaptureLog.warn("取不到声明类型的数据，类型=\(type.rawValue)")
-        return nil
-    }
-
-    private static func prepareText(
-        _ content: Data?, type: PasteboardType
-    ) -> (source: NSAttributedString, showData: Data?)? {
-        let text = NSAttributedString(with: content, type: type) ?? NSAttributedString()
-        guard !text.string.allSatisfy(\.isWhitespace) else {
-            PasteCaptureLog.warn("文本解码失败或内容为空白，类型=\(type.rawValue)")
-            return nil
-        }
-        let preview =
-            text.length > 300
-            ? text.attributedSubstring(from: NSRange(location: 0, length: 300)) : text
-        return (text, preview.toData(with: type))
+        throw .missingData(type.rawValue)
     }
 
     // MARK: - 从剪贴板提取文件路径
@@ -195,22 +186,17 @@ extension PasteboardModel {
         return path.hasPrefix("/") ? path : nil
     }
 
-    nonisolated static func calculateTextTag(_ text: String) -> String {
+    nonisolated static func calculateTextTag(_ text: String, fallback: String = "string") -> String {
         if text.isCSSHexColor { return "color" }
         if text.asCompleteURL() != nil { return "link" }
-        return "string"
+        return fallback
     }
 
     static func calculateTag(type: PasteboardType, content: Data) -> String {
         switch type {
         case .rtf, .rtfd:
             if let attr = NSAttributedString(with: content, type: type) {
-                if attr.string.isCSSHexColor {
-                    return "color"
-                }
-                if attr.string.asCompleteURL() != nil {
-                    return "link"
-                }
+                return calculateTextTag(attr.string, fallback: "rich")
             }
             return "rich"
         case .string:

@@ -8,25 +8,32 @@
 import AppKit
 
 extension PasteDataStore {
+    func addNewItem(_ item: NSPasteboard, sourceApp: NSRunningApplication? = nil, chipId: Int = -1) -> Bool {
+        guard let payload = try? PasteboardModel.read(from: item) else { return false }
+        return addNewItem(payload, sourceApp: sourceApp, chipId: chipId, isDrop: true)
+    }
+
     func ingestText(
-        _ data: Data,
+        _ payload: PasteboardModel.Payload,
         sourceApp: NSRunningApplication?,
         chipId: Int,
-        after previous: Task<Void, Never>?
+        after previous: Task<Void, Never>?,
+        onRichTextPrepared: (() -> Void)?
     ) -> Task<Void, Never> {
         let app = sourceApp ?? NSWorkspace.shared.frontmostApplication
         let appPath = app?.bundleURL?.path ?? ""
         let appName = app?.localizedName ?? ""
         let bundleID = app?.bundleIdentifier
         let timestamp = Int64(Date().timeIntervalSince1970)
-        let tag = PasteboardModel.calculateTag(type: .string, content: data)
+        let data = payload.data
+        let type = payload.type
         return Task {
             await previous?.value
             guard
                 let content = await Task.detached(
                     priority: .utility,
                     operation: {
-                        PasteboardTextPreparation.prepare(data)
+                        PasteboardTextPreparation.prepare(data, type: type)
                     }
                 ).value
             else {
@@ -34,7 +41,7 @@ extension PasteDataStore {
                 return
             }
             let model = PasteboardModel(
-                pasteboardType: .string,
+                pasteboardType: type,
                 data: data,
                 showData: content.showData,
                 timestamp: timestamp,
@@ -43,11 +50,12 @@ extension PasteDataStore {
                 searchText: content.searchText,
                 length: content.length,
                 group: chipId,
-                tag: tag,
+                tag: content.tag,
                 uniqueId: content.uniqueId,
                 sourceBundleID: bundleID
             )
             PasteMetadataCache.shared.invalidateTagTypesCache(model)
+            if type != .string { onRichTextPrepared?() }
             await insertModel(model)
         }
     }
