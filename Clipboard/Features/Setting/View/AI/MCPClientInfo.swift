@@ -14,8 +14,10 @@ struct MCPClientInfo: Identifiable {
         name
     }
 
-    let name: String
-    let icon: String
+    let kind: MCPClient.Kind
+    var name: String { kind.rawValue }
+    var icon: String { kind.icon }
+    var iconScale: CGFloat { kind.iconScale }
     let subtitle: LocalizedStringResource
     let displayCommand: String
     let footer: LocalizedStringResource?
@@ -24,8 +26,19 @@ struct MCPClientInfo: Identifiable {
     var cli: MCPClientCLI?
     /// 通过 .mcpb 扩展安装（Claude Desktop）
     var installsExtension = false
-    /// 素材自带留白较多时放大显示
-    var iconScale: CGFloat = 1
+}
+
+extension MCPClient.Kind {
+    var icon: String {
+        switch self {
+        case .claudeDesktop, .claudeCode: "MCPClaudeIcon"
+        case .vscode: "MCPVSCodeIcon"
+        case .codex: "MCPCodexIcon"
+        case .cursor: "MCPCursorIcon"
+        }
+    }
+
+    var iconScale: CGFloat { self == .codex ? 1.3 : 1 }
 }
 
 // MARK: - Clients
@@ -34,8 +47,7 @@ extension MCPClientInfo {
     static func all(endpoint url: String) -> [MCPClientInfo] {
         return [
             MCPClientInfo(
-                name: "Claude Desktop",
-                icon: "MCPClaudeIcon",
+                kind: .claudeDesktop,
                 subtitle: .mcpExtensionSub,
                 displayCommand: url,
                 footer: .mcpExtensionNote,
@@ -43,16 +55,14 @@ extension MCPClientInfo {
                 installsExtension: true
             ),
             MCPClientInfo(
-                name: "Claude Code",
-                icon: "MCPClaudeIcon",
+                kind: .claudeCode,
                 subtitle: .mcpCliSub,
                 displayCommand: claudeCodeCommand(url: url),
                 footer: .mcpClaudeFooter,
                 configNote: nil
             ),
             MCPClientInfo(
-                name: "VS Code",
-                icon: "MCPVSCodeIcon",
+                kind: .vscode,
                 subtitle: .mcpCliAddSub,
                 displayCommand: vsCodeCommand(url: url),
                 footer: nil,
@@ -60,17 +70,14 @@ extension MCPClientInfo {
                 cli: vsCodeCLI(url: url)
             ),
             MCPClientInfo(
-                name: "Codex",
-                icon: "MCPCodexIcon",
+                kind: .codex,
                 subtitle: .mcpConfigSub,
                 displayCommand: codexConfig(url: url),
                 footer: nil,
-                configNote: "~/.codex/config.toml",
-                iconScale: 1.3
+                configNote: "~/.codex/config.toml"
             ),
             MCPClientInfo(
-                name: "Cursor",
-                icon: "MCPCursorIcon",
+                kind: .cursor,
                 subtitle: .mcpConfigSub,
                 displayCommand: cursorConfig(url: url),
                 footer: nil,

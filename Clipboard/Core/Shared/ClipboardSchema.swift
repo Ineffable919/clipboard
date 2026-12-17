@@ -50,6 +50,8 @@ nonisolated enum ClipboardPaths {
         appSupportDir.appending(path: "Clip.sqlite3").path
     }
 
+    static var mcpClients: URL { appSupportDir.appending(path: "mcp_clients.json") }
+
     /// Presence of this file = MCP enabled. App toggle creates/removes it
     static var mcpEnableFlag: String {
         appSupportDir.appending(path: "mcp_enabled").path

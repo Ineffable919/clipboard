@@ -56,6 +56,14 @@ nonisolated struct MCPHandler {
         switch request.method {
         case "initialize":
             let requested = request.params["protocolVersion"] as? String
+            if requested != nil, let client = request.params["clientInfo"] as? [String: Any],
+                let name = client["name"] as? String {
+                do {
+                    try await MCPClientStore.shared.record(name: name)
+                } catch {
+                    log.error("MCP 连接记录保存失败: \(error.localizedDescription)")
+                }
+            }
             let version =
                 requested.flatMap { Self.supportedVersions.contains($0) ? $0 : nil }
                 ?? Self.supportedVersions[0]

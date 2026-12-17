@@ -28,16 +28,15 @@ struct AISettingsView: View {
 
     var body: some View {
         ScrollView(.vertical) {
-            VStack(alignment: .leading, spacing: Const.space20) {
+            VStack(alignment: .leading, spacing: Const.space16) {
                 Text(.mcpSectionTitle)
                     .font(.headline)
                     .fontWeight(.semibold)
                     .padding(.leading, Const.space10)
-                    .padding(.bottom, -Const.space8)
                 MCPHeaderCard(isEnabled: $isEnabled, server: server)
                 if isEnabled {
-                    HStack {
-                        Spacer()
+                    VStack(alignment: .trailing, spacing: Const.space10) {
+                        MCPClientList()
                         MCPClientMenu(
                             title: String(localized: .mcpConnectTools),
                             clients: clients
