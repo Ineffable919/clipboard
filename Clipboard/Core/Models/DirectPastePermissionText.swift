@@ -16,7 +16,7 @@ struct DirectPastePermissionText {
     static var current: Self {
         if #available(macOS 27.3, *) {
             return Self(
-                button: .permissionOpenSettings,
+                button: .directPastePermissionButton,
                 title: .directPastePermissionTitle,
                 alertTitle: .directPastePermissionRequired,
                 alertMessage: .directPastePermissionMessage
