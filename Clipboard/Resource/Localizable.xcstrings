@@ -1136,56 +1136,74 @@
         }
       }
     },
-    "directPastePermissionMessage" : {
-      "comment" : "Direct paste permission alert message without naming a specific system settings pane",
+    "directPastePermissionButton" : {
+      "comment" : "Settings button for direct paste on macOS 27.3 and later",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "To paste directly into other apps, grant Clipboard permission in Privacy & Security in System Settings."
+            "value" : "Allow System & App Protection Override"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "要直接粘贴到其他应用，请在系统设置的「隐私与安全性」中为 Clipboard 授权。"
+            "value" : "允许系统与App保护覆盖"
+          }
+        }
+      }
+    },
+    "directPastePermissionMessage" : {
+      "comment" : "Alert message for direct paste on macOS 27.3 and later",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To paste directly into other apps, allow Clipboard in System Settings > Privacy & Security > System & App Protection Override."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要直接粘贴到其他应用，请在「系统设置」>「隐私与安全」>「系统与App保护覆盖」中为 Clipboard 授权。"
           }
         }
       }
     },
     "directPastePermissionRequired" : {
-      "comment" : "Direct paste permission alert title without naming a specific system permission",
+      "comment" : "Alert title for direct paste on macOS 27.3 and later",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Direct Paste Permission Required"
+            "value" : "System & App Protection Override Required"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "直接粘贴需要授权"
+            "value" : "需要系统与App保护覆盖权限"
           }
         }
       }
     },
     "directPastePermissionTitle" : {
-      "comment" : "Direct paste permission card title without naming a specific system permission",
+      "comment" : "Welcome card title for direct paste on macOS 27.3 and later",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Direct Paste Permission"
+            "value" : "System & App Protection Override"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "直接粘贴权限"
+            "value" : "系统与App保护覆盖"
           }
         }
       }
