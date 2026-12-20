@@ -177,13 +177,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Clipboard needs Accessibility permission to paste directly into other apps."
+            "value" : "Clipboard needs Accessibility permission."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Clipboard 需要获取辅助功能权限\n才能直接粘贴到其它应用"
+            "value" : "Clipboard 需要获得「辅助功能」权限。"
           }
         }
       }
@@ -195,13 +195,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Accessibility Permission Required"
+            "value" : "Allow direct pasting into other apps?"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "需要辅助功能权限"
+            "value" : "允许直接粘贴到其他应用？"
           }
         }
       }
@@ -764,6 +764,125 @@
         }
       }
     },
+    "activateStack" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activate Stack"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "启动 Stack"
+          }
+        }
+      }
+    },
+    "createStack" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Create Stack"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "创建 Stack"
+          }
+        }
+      }
+    },
+    "stackTitle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stack"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stack"
+          }
+        }
+      }
+    },
+    "stackEmpty" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copy or add items\nto paste in order"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "拷贝或添加项目\n以按顺序粘贴"
+          }
+        }
+      }
+    },
+    "stackReverse" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reverse Order"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "反转顺序"
+          }
+        }
+      }
+    },
+    "stackPasteAll" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paste All"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全部粘贴"
+          }
+        }
+      }
+    },
+    "stackUndo" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Undo"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "撤销"
+          }
+        }
+      }
+    },
     "close" : {
       "comment" : "Accessibility description for close button",
       "extractionState" : "manual",
@@ -1089,13 +1208,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "To paste directly into other apps, allow Clipboard under Device Control and Data Access in System Settings."
+            "value" : "Clipboard needs Device Control and Data Access permission."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "要直接粘贴到其他应用，请在系统设置的「设备控制和数据访问」中为 Clipboard 授权。"
+            "value" : "Clipboard 需要获得「设备控制和数据访问」权限。"
           }
         }
       }
@@ -1107,13 +1226,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Device Control and Data Access Required"
+            "value" : "Allow direct pasting into other apps?"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "需要设备控制和数据访问权限"
+            "value" : "允许直接粘贴到其他应用？"
           }
         }
       }
@@ -1161,13 +1280,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "To paste directly into other apps, allow Clipboard in System Settings > Privacy & Security > System & App Protection Override."
+            "value" : "Clipboard needs System & App Protection Override permission."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "要直接粘贴到其他应用，请在「系统设置」>「隐私与安全」>「系统与App保护覆盖」中为 Clipboard 授权。"
+            "value" : "Clipboard 需要获得「系统与 App 保护覆盖」权限。"
           }
         }
       }
@@ -1179,13 +1298,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "System & App Protection Override Required"
+            "value" : "Allow direct pasting into other apps?"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "需要系统与App保护覆盖权限"
+            "value" : "允许直接粘贴到其他应用？"
           }
         }
       }
@@ -1494,13 +1613,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Enable Accessibility"
+            "value" : "Allow Accessibility Access"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "启用无障碍访问"
+            "value" : "允许访问辅助功能"
           }
         }
       }

@@ -90,6 +90,25 @@ enum MCPStoreBridge {
         store.deleteItems(try await models(for: ids))
     }
 
+    // MARK: - Stack
+
+    static var stackIds: [Int64] { Stack.shared.items.compactMap(\.id) }
+
+    static func addToStack(ids: [Int64]) async throws(MCPArgumentError) -> [Int64] {
+        let items = try await models(for: ids)
+        Stack.shared.add(items)
+        return stackIds
+    }
+
+    static func removeFromStack(ids: [Int64]) throws(MCPArgumentError) -> [Int64] {
+        let requested = Set(ids)
+        guard requested.isSubset(of: stackIds) else {
+            throw MCPArgumentError(message: "Unknown stack item. Use list_stack_items to find valid ids.")
+        }
+        Stack.shared.remove(Stack.shared.items.filter { $0.id.map(requested.contains) ?? false })
+        return stackIds
+    }
+
     // MARK: - Tags
 
     static func createTag(name: String) throws(MCPArgumentError) -> Int {

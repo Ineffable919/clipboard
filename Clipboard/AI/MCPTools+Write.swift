@@ -68,6 +68,28 @@ nonisolated extension MCPTools {
         }
     }
 
+    // MARK: - Stack
+
+    func listStackItems() async -> [String: Any] {
+        await reply {
+            ["items": try await summaries(forIds: MCPStoreBridge.stackIds, skipMissing: true)]
+        }
+    }
+
+    func addItemsToStack(_ args: [String: Any]) async -> [String: Any] {
+        await reply {
+            let ids = try await MCPStoreBridge.addToStack(ids: itemIds(args["ids"]))
+            return ["items": try summaries(forIds: ids, skipMissing: true)]
+        }
+    }
+
+    func removeItemsFromStack(_ args: [String: Any]) async -> [String: Any] {
+        await reply {
+            let ids = try await MCPStoreBridge.removeFromStack(ids: itemIds(args["ids"]))
+            return ["items": try summaries(forIds: ids, skipMissing: true)]
+        }
+    }
+
     // MARK: - Tags
 
     func createTag(_ args: [String: Any]) async -> [String: Any] {

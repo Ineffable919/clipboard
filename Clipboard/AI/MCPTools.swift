@@ -41,7 +41,12 @@ nonisolated struct MCPTools {
         if let result = callReadTool(name, arguments) {
             return result
         }
-        return await callWriteTool(name, arguments)
+        return switch name {
+        case "list_stack_items": await listStackItems()
+        case "add_items_to_stack": await addItemsToStack(arguments)
+        case "remove_items_from_stack": await removeItemsFromStack(arguments)
+        default: await callWriteTool(name, arguments)
+        }
     }
 
     private func callReadTool(_ name: String, _ arguments: [String: Any]) -> [String: Any]? {

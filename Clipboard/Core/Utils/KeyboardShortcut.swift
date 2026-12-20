@@ -53,6 +53,15 @@ extension NSEvent.ModifierFlags {
 // MARK: - 存储快捷键模型
 
 struct HotKeyInfo: Codable, Identifiable, Equatable {
+    static let stack = HotKeyInfo(
+        key: "activate_stack",
+        shortcut: KeyboardShortcut(
+            modifiersRawValue: NSEvent.ModifierFlags([.command, .shift]).rawValue,
+            keyCode: KeyCode.keyC,
+            displayKey: "C"
+        )
+    )
+
     let key: String
     let shortcut: KeyboardShortcut
     let isEnabled: Bool

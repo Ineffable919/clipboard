@@ -17,7 +17,7 @@ extension PasteDataStore {
         _ payload: PasteboardModel.Payload,
         sourceApp: NSRunningApplication?,
         chipId: Int,
-        after previous: Task<Void, Never>?,
+        destination: Stack.Destination?,
         onRichTextPrepared: (() -> Void)?
     ) -> Task<Void, Never> {
         let app = sourceApp ?? NSWorkspace.shared.frontmostApplication
@@ -27,6 +27,7 @@ extension PasteDataStore {
         let timestamp = Int64(Date().timeIntervalSince1970)
         let data = payload.data
         let type = payload.type
+        let previous = ingestionTask
         return Task {
             await previous?.value
             guard
@@ -56,7 +57,7 @@ extension PasteDataStore {
             )
             PasteMetadataCache.shared.invalidateTagTypesCache(model)
             if type != .string { onRichTextPrepared?() }
-            await insertModel(model)
+            await insertModel(model, destination: destination)
         }
     }
 }

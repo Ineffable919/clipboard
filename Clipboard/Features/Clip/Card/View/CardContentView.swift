@@ -142,11 +142,7 @@ final class CardContentView: NSView, PassthroughMouseEvents {
         case .file:
             return CardFileContentView(model: model)
         case .rich:
-            if model.hasBgColor {
-                return CardRichContentView(model: model, keyword: keyword)
-            } else {
-                return CardStringContentView(model: model, keyword: keyword)
-            }
+            return CardRichContentView(model: model, keyword: keyword)
         case .link:
             if PasteUserDefaults.enableLinkPreview {
                 return CardLinkPreviewContentView(

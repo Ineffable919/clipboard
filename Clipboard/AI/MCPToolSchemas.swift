@@ -41,6 +41,9 @@ nonisolated enum MCPToolSchemas {
                         """,
                         max: MCPTools.maxReadChars)
                 ], required: ["id"]),
+            "list_stack_items": object([:]),
+            "add_items_to_stack": object(["ids": itemIds], required: ["ids"]),
+            "remove_items_from_stack": object(["ids": itemIds], required: ["ids"]),
             "list_tags": object([:]),
             "write_clipboard": object(
                 ["content": string("Plain text to put on the clipboard.")],

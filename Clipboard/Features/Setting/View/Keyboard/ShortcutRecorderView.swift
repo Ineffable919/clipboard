@@ -308,7 +308,11 @@ extension ShortcutRecorder {
 
     private func save() {
         if shortcut.isEmpty {
-            HotKeyManager.shared.deleteHotKey(key: hotKeyId)
+            if hotKeyId == "activate_stack" {
+                HotKeyManager.shared.updateHotKey(key: hotKeyId, shortcut: .empty, isEnabled: false)
+            } else {
+                HotKeyManager.shared.deleteHotKey(key: hotKeyId)
+            }
         } else {
             if HotKeyManager.shared.getHotKey(key: hotKeyId) != nil {
                 HotKeyManager.shared.updateHotKey(
@@ -320,7 +324,7 @@ extension ShortcutRecorder {
                 HotKeyManager.shared.addHotKey(
                     key: hotKeyId,
                     shortcut: shortcut,
-                    isGlobal: hotKeyId == "app_launch"
+                    isGlobal: hotKeyId == "app_launch" || hotKeyId == "activate_stack"
                 )
             }
             onShortcutChanged?()

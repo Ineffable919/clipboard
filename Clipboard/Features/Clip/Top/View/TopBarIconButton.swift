@@ -15,9 +15,8 @@ final class TopBarIconButton: NSView {
     private let backgroundLayer = CALayer()
     private let imageView = NSImageView()
     private let badgeDot = NSView()
-    private let compact: Bool
     private let style: HeaderStyle
-    private var isMainToolbarButton: Bool { style == .mainPanel && !compact }
+    private let isMainToolbarButton: Bool
     private var isPressed = false
     private var isHovering = false
 
@@ -36,11 +35,18 @@ final class TopBarIconButton: NSView {
 
     // MARK: - Init
 
-    init(symbolName: String, pointSize: CGFloat = 15, compact: Bool = false, style: HeaderStyle = .floating) {
-        self.compact = compact
+    init(
+        symbolName: String, pointSize: CGFloat = 15, compact: Bool = false,
+        style: HeaderStyle = .floating, diameter: CGFloat? = nil, weight: NSFont.Weight = .regular
+    ) {
         self.style = style
+        isMainToolbarButton = style == .mainPanel && diameter == nil && !compact
         super.init(frame: .zero)
-        setup(symbolName: symbolName, pointSize: pointSize)
+        setup(symbolName: symbolName, pointSize: pointSize, weight: weight)
+        let defaultDiameter: CGFloat = isMainToolbarButton ? 32 : 30
+        snp.makeConstraints { make in
+            make.size.equalTo(diameter ?? (compact ? 24 : defaultDiameter))
+        }
     }
 
     @available(*, unavailable)
@@ -50,7 +56,7 @@ final class TopBarIconButton: NSView {
 
     // MARK: - Setup
 
-    private func setup(symbolName: String, pointSize: CGFloat) {
+    private func setup(symbolName: String, pointSize: CGFloat, weight: NSFont.Weight) {
         wantsLayer = true
 
         backgroundLayer.masksToBounds = true
@@ -58,7 +64,7 @@ final class TopBarIconButton: NSView {
 
         let symConfig: NSImage.SymbolConfiguration = isMainToolbarButton
             ? .init(textStyle: .title2)
-            : .init(pointSize: pointSize, weight: .regular)
+            : .init(pointSize: pointSize, weight: weight)
         imageView.image = NSImage(
             systemSymbolName: symbolName,
             accessibilityDescription: nil
@@ -68,10 +74,6 @@ final class TopBarIconButton: NSView {
 
         imageView.snp.makeConstraints { make in
             make.center.equalToSuperview()
-        }
-        snp.makeConstraints { make in
-            let defaultDiameter = isMainToolbarButton ? 32 : 30
-            make.width.height.equalTo(compact ? 24 : defaultDiameter)
         }
 
         badgeDot.wantsLayer = true
@@ -163,10 +165,10 @@ final class TopBarIconButton: NSView {
     override func layout() {
         super.layout()
         backgroundLayer.frame = bounds
-        if #available(macOS 26.0, *) {
-            backgroundLayer.cornerRadius = compact || isMainToolbarButton ? bounds.height / 2 : Const.radius
+        if #unavailable(macOS 26.0), isMainToolbarButton {
+            backgroundLayer.cornerRadius = 6
         } else {
-            backgroundLayer.cornerRadius = isMainToolbarButton ? 6 : Const.radius
+            backgroundLayer.cornerRadius = min(bounds.width, bounds.height) / 2
         }
     }
 
@@ -184,6 +186,10 @@ final class TopBarIconButton: NSView {
     }
 
     // MARK: - Mouse
+
+    override func acceptsFirstMouse(for event: NSEvent?) -> Bool {
+        window is StackPanel || super.acceptsFirstMouse(for: event)
+    }
 
     override func mouseEntered(with _: NSEvent) {
         isHovering = true

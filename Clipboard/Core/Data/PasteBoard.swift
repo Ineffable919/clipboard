@@ -56,16 +56,26 @@ final class PasteBoard {
     func startListening() {
         stopListening()
 
-        timer = Timer.scheduledTimer(
+        scheduleTimer()
+        sourceTracker.start()
+        log.info("剪贴板监听启动，已处理 changeCount=\(changeCount)")
+    }
+
+    func capturePendingChanges() {
+        if timer != nil { checkForChangesInPasteboard() }
+    }
+
+    private func scheduleTimer() {
+        timer?.invalidate()
+        let next = Timer.scheduledTimer(
             timeInterval: timerInterval,
             target: self,
             selector: #selector(checkForChangesInPasteboard),
             userInfo: nil,
             repeats: true
         )
-        RunLoop.main.add(timer!, forMode: .common)
-        sourceTracker.start()
-        log.info("剪贴板监听启动，已处理 changeCount=\(changeCount)")
+        timer = next
+        RunLoop.main.add(next, forMode: .common)
     }
 
     func stopListening() {

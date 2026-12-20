@@ -30,6 +30,11 @@ extension CollectionViewItem: ClipItemMenuActionable {
         delegate?.pastePlain(model)
     }
 
+    func handleCreateStack() {
+        guard let model = item else { return }
+        StackKeys.activate(clicked: model)
+    }
+
     func handleClipCopy() {
         guard let model = item else { return }
         delegate?.copy(model)
