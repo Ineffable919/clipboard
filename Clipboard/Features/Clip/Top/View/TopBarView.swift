@@ -11,20 +11,11 @@ import SnapKit
 
 final class TopBarView: NSView {
     private let chipRowHeight: CGFloat = 44
-    let pauseBtn = TopBarIconButton(symbolName: "pause.circle", pointSize: 17, style: .mainPanel)
-
-    private let settingBtn = TopBarIconButton(
-        symbolName: "ellipsis",
-        pointSize: 17,
-        style: .mainPanel
-    )
+    let pauseBtn = TopBarIconButton(symbolName: "pause.circle", style: .mainPanel)
+    private let settingBtn = TopBarIconButton(symbolName: "ellipsis", style: .mainPanel)
 
     let defaultRow = NSStackView()
-    let searchIconBtn = TopBarIconButton(
-        symbolName: "magnifyingglass",
-        pointSize: 18,
-        style: .mainPanel
-    )
+    let searchIconBtn = TopBarIconButton(symbolName: "magnifyingglass", style: .mainPanel)
     let chipScrollView = ChipScrollView()
     let addChipBtn = TopBarIconButton(symbolName: "plus", style: .mainPanel)
 

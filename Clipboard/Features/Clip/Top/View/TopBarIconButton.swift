@@ -17,6 +17,7 @@ final class TopBarIconButton: NSView {
     private let badgeDot = NSView()
     private let compact: Bool
     private let style: HeaderStyle
+    private var isMainToolbarButton: Bool { style == .mainPanel && !compact }
     private var isPressed = false
     private var isHovering = false
 
@@ -55,10 +56,9 @@ final class TopBarIconButton: NSView {
         backgroundLayer.masksToBounds = true
         layer?.addSublayer(backgroundLayer)
 
-        let symConfig = NSImage.SymbolConfiguration(
-            pointSize: pointSize,
-            weight: .regular
-        )
+        let symConfig: NSImage.SymbolConfiguration = isMainToolbarButton
+            ? .init(textStyle: .title2)
+            : .init(pointSize: pointSize, weight: .regular)
         imageView.image = NSImage(
             systemSymbolName: symbolName,
             accessibilityDescription: nil
@@ -70,7 +70,8 @@ final class TopBarIconButton: NSView {
             make.center.equalToSuperview()
         }
         snp.makeConstraints { make in
-            make.width.height.equalTo(compact ? 24 : 30)
+            let defaultDiameter = isMainToolbarButton ? 32 : 30
+            make.width.height.equalTo(compact ? 24 : defaultDiameter)
         }
 
         badgeDot.wantsLayer = true
@@ -163,9 +164,9 @@ final class TopBarIconButton: NSView {
         super.layout()
         backgroundLayer.frame = bounds
         if #available(macOS 26.0, *) {
-            backgroundLayer.cornerRadius = compact ? bounds.height / 2 : Const.radius
+            backgroundLayer.cornerRadius = compact || isMainToolbarButton ? bounds.height / 2 : Const.radius
         } else {
-            backgroundLayer.cornerRadius = Const.radius
+            backgroundLayer.cornerRadius = isMainToolbarButton ? 6 : Const.radius
         }
     }
 
