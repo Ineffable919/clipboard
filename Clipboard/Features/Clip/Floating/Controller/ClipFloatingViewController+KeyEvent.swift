@@ -19,6 +19,8 @@ extension ClipFloatingViewController {
             return focusedKeyDown(event)
         }
 
+        if focusRegion == .collection, StackKeys.handle(event) { return nil }
+
         if let index = quickPasteIndex(for: event) {
             performQuickPaste(at: index)
             return nil

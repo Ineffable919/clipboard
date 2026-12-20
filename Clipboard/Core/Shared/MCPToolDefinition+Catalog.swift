@@ -36,6 +36,11 @@ nonisolated extension MCPToolDefinition {
             effect: .readOnly
         ),
         .init(
+            name: "list_stack_items",
+            description: "List Stack items in paste order as search_clipboard summaries. Empty when closed.",
+            effect: .readOnly
+        ),
+        .init(
             name: "list_tags",
             description: """
                 List the content types and the user's tags with their ids and item counts, \
@@ -46,6 +51,22 @@ nonisolated extension MCPToolDefinition {
     ]
 
     static let writeTools: [MCPToolDefinition] = [
+        .init(
+            name: "add_items_to_stack",
+            description: """
+                Open Stack if needed and add clipboard items in the given order, before existing items \
+                or after them in reverse mode. Unknown ids prevent any changes. Returns summaries in paste order.
+                """,
+            effect: .additive
+        ),
+        .init(
+            name: "remove_items_from_stack",
+            description: """
+                Remove items by id from list_stack_items, keeping clipboard history intact. An unknown id \
+                prevents any changes. Returns remaining summaries in paste order. An empty Stack closes.
+                """,
+            effect: .idempotent
+        ),
         .init(
             name: "write_clipboard",
             description: """

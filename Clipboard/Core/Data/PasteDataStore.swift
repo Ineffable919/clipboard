@@ -55,7 +55,7 @@ final class PasteDataStore {
     var repairingTagIds = Set<Int64>()
     let clearingHistory = CurrentValueSubject<Bool, Never>(false)
     private var orderRevision = 0
-    private var ingestionTask: Task<Void, Never>?
+    private(set) var ingestionTask: Task<Void, Never>?
 
     func setup() async -> Bool {
         guard await sqlManager.setup() else { return false }
@@ -245,25 +245,24 @@ extension PasteDataStore {
 
     func addNewItem(
         _ payload: PasteboardModel.Payload, sourceApp: NSRunningApplication?,
-        chipId: Int = -1, isDrop: Bool = false, onPrepared: (() -> Void)? = nil
+        chipId: Int = -1, isDrop: Bool = false, stackIndex: Int? = nil, onPrepared: (() -> Void)? = nil
     ) -> Bool {
+        let destination = isDrop ? nil : Stack.shared.session.map { Stack.Destination($0, stackIndex) }
         if payload.data.count > 1_048_576, isDrop ? payload.type == .string : payload.type.isText() {
             ingestionTask = ingestText(
-                payload, sourceApp: sourceApp, chipId: chipId, after: ingestionTask, onRichTextPrepared: onPrepared
+                payload, sourceApp: sourceApp, chipId: chipId, destination: destination, onRichTextPrepared: onPrepared
             )
             if payload.type == .string { onPrepared?() }
             return true
         }
         guard let model = PasteboardModel(with: payload, sourceApp: sourceApp) else { return false }
-
         if chipId != -1 { model.updateGroup(val: chipId) }
-
         PasteMetadataCache.shared.invalidateTagTypesCache(model)
 
         let previous = ingestionTask
         ingestionTask = Task {
             await previous?.value
-            await insertModel(model)
+            await insertModel(model, destination: destination)
             // 识别不放进入库队列：Vision 首次加载模型可能耗时十几秒，不能阻塞后续条目入库
             Task(priority: .utility) { await self.runOCRIfNeeded(model) }
         }
@@ -297,7 +296,7 @@ extension PasteDataStore {
         }
     }
 
-    func insertModel(_ model: PasteboardModel) async {
+    func insertModel(_ model: PasteboardModel, destination: Stack.Destination? = nil) async {
         guard await prepareApp(for: model) else { return }
         let sourceAppID = model.appID
         let result = await sqlManager.insert(
@@ -312,6 +311,7 @@ extension PasteDataStore {
         AppColorService.shared.updateColor(for: model)
         let count = await sqlManager.getTotalCount()
         model.id = result.id
+        if let drop = destination, drop.session == Stack.shared.session { Stack.shared.add([model], at: drop.index) }
         if let group = result.group {
             model.updateGroup(val: group)
         }

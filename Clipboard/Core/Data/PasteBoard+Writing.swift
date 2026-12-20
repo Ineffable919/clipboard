@@ -104,8 +104,7 @@ extension PasteBoard {
         guard !texts.isEmpty else { return false }
 
         let combined = texts.joined(separator: "\n")
-        NSPasteboard.general.setString(combined, forType: .string)
-        return true
+        return NSPasteboard.general.setString(combined, forType: .string)
     }
 
     /// 合并多个富文本
@@ -334,5 +333,51 @@ extension NSPasteboard {
     nonisolated static func copy(_ text: String) {
         general.clearContents()
         general.setString(text, forType: .string)
+    }
+}
+
+extension PasteBoard {
+    func writeStack(_ models: [PasteboardModel], plain: Bool) -> Bool {
+        defer {
+            changeCount = pasteboard.changeCount
+            pasteModel = nil
+        }
+        if models.allSatisfy({ $0.pasteboardType.isText() }) {
+            pasteboard.clearContents()
+            if plain || models.allSatisfy({ $0.pasteboardType == .string }) {
+                return writeMultiplePlainText(models)
+            }
+            let content = NSMutableAttributedString()
+            for model in models {
+                if content.length > 0 { content.append(NSAttributedString(string: "\n")) }
+                content.append(NSAttributedString(with: model.data, type: model.pasteboardType)
+                    ?? NSAttributedString(string: model.plainText))
+            }
+            let type: PasteboardType = models.contains { $0.pasteboardType == .rtfd } ? .rtfd : .rtf
+            guard let rich = content.toData(with: type) else { return writeMultiplePlainText(models) }
+            pasteboard.setString(content.string, forType: .string)
+            return pasteboard.setData(rich, forType: type)
+        }
+        var writers: [NSPasteboardWriting] = []
+        for model in models {
+            let entries = model.stackWriters(plain: plain)
+            guard !entries.isEmpty else { return false }
+            writers += entries
+        }
+        pasteboard.clearContents()
+        return pasteboard.writeObjects(writers)
+    }
+}
+
+extension PasteboardModel {
+    func stackWriters(plain: Bool) -> [NSPasteboardWriting] {
+        if type == .file {
+            return (cachedFilePaths ?? []).map { URL(filePath: $0) as NSURL }
+        }
+        if pasteboardType.isArchive(), let archive = PasteboardArchive(data: data) {
+            if plain, let text = archive.plainText { return [text as NSString] }
+            return archive.pasteboardItems()
+        }
+        return [dragWriter(plain: plain)]
     }
 }

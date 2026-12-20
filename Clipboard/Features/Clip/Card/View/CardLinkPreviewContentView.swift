@@ -313,7 +313,7 @@ final class CardLinkPreviewContentView: NSView, PassthroughMouseEvents {
 // MARK: - URL label
 
 extension CardLinkPreviewContentView {
-    private static func displayURL(_ url: URL) -> String {
+    static func displayURL(_ url: URL) -> String {
         guard let host = url.host(), let scheme = url.scheme?.lowercased() else {
             return url.absoluteString
         }

@@ -16,9 +16,18 @@ struct KeyboardSettingView: View {
     var body: some View {
         ScrollView(.vertical) {
             VStack(spacing: 20) {
-                StartupShortcutsView()
-                    .settingsStyle()
-                    .id(refreshID)
+                VStack(spacing: 0) {
+                    StartupShortcutsView()
+                    Divider()
+                    HStack {
+                        Text(.activateStack)
+                        Spacer()
+                        ShortcutRecorder("activate_stack")
+                    }
+                    .padding(.vertical, Const.space4)
+                }
+                .settingsStyle()
+                .id(refreshID)
 
                 VStack(spacing: 0) {
                     PreviousTabView()

@@ -125,15 +125,11 @@ extension ClipMainViewController: CollectionViewItemDelegate {
     }
 
     func itemDidRequestSelect(_ item: CollectionViewItem) {
-        guard let indexPath = collectionView.indexPath(for: item),
-            indexPath != selectIndexPath
-        else {
-            if focusRegion != .collection {
-                setFocusRegion(.collection)
-            }
-            return
+        if let indexPath = collectionView.indexPath(for: item),
+            !collectionView.selectionIndexPaths.contains(indexPath)
+        {
+            resetSelectIndex(indexPath)
         }
-        resetSelectIndex(indexPath)
         if focusRegion != .collection {
             setFocusRegion(.collection)
         }

@@ -43,6 +43,8 @@ extension ClipMainViewController {
             return handleFocusedKeyEvent(event)
         }
 
+        if focusRegion == .collection, StackKeys.handle(event) { return nil }
+
         if focusRegion == .collection, let index = handleQuickPasteShortcut(event) {
             performQuickPaste(at: index)
             return nil

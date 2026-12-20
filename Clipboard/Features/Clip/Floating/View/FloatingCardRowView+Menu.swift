@@ -18,6 +18,11 @@ extension FloatingCardRowView: ClipItemMenuActionable {
         onPastePlainText?()
     }
 
+    func handleCreateStack() {
+        guard let model = currentModel else { return }
+        StackKeys.activate(clicked: model)
+    }
+
     func handleClipCopy() {
         onCopy?()
     }

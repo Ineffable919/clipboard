@@ -9,24 +9,31 @@ import AppKit
 import Carbon
 import Foundation
 
+@MainActor
 enum KeyboardShortcuts {
     static func postCmdVEvent() {
+        postCommand(KeyCode.keyV)
+    }
+
+    @discardableResult
+    static func postCommand(_ key: CGKeyCode) -> Bool {
         let source = CGEventSource(stateID: .combinedSessionState)
 
-        let keyDown = CGEvent(
-            keyboardEventSource: source,
-            virtualKey: CGKeyCode(kVK_ANSI_V),
-            keyDown: true
-        )
-        keyDown?.flags = .maskCommand
-        keyDown?.post(tap: .cghidEventTap)
+        guard let keyDown = CGEvent(keyboardEventSource: source, virtualKey: key, keyDown: true),
+            let keyUp = CGEvent(keyboardEventSource: source, virtualKey: key, keyDown: false)
+        else { return false }
 
-        let keyUp = CGEvent(
-            keyboardEventSource: source,
-            virtualKey: CGKeyCode(kVK_ANSI_V),
-            keyDown: false
-        )
-        keyUp?.flags = .maskCommand
-        keyUp?.post(tap: .cghidEventTap)
+        // Send paste directly to the destination so Stack cannot capture its own shortcut.
+        keyDown.flags = .maskCommand
+        keyUp.flags = .maskCommand
+        if key == KeyCode.keyV, !Stack.shared.items.isEmpty {
+            guard let target = NSWorkspace.shared.frontmostApplication?.processIdentifier else { return false }
+            keyDown.postToPid(target)
+            keyUp.postToPid(target)
+        } else {
+            keyDown.post(tap: .cghidEventTap)
+            keyUp.post(tap: .cghidEventTap)
+        }
+        return true
     }
 }

@@ -133,6 +133,12 @@ final class ClipActionService {
         isAttribute: Bool = true,
         showTip: Bool = false
     ) {
+        requestAccessibilityPermission {
+            pasteBoard.pasteMultipleData(items, isAttribute: isAttribute, showTip: showTip, copy: true)
+        }
+    }
+
+    func requestAccessibilityPermission(onCopy: () -> Void) {
         let permissionText = DirectPastePermissionText.current
         let alert = NSAlert.appAlert()
         alert.messageText = String(localized: permissionText.alertTitle)
@@ -152,11 +158,7 @@ final class ClipActionService {
                 NSWorkspace.shared.open(url)
             }
         case .alertSecondButtonReturn:
-            pasteBoard.pasteMultipleData(
-                items,
-                isAttribute: isAttribute,
-                showTip: showTip
-            )
+            onCopy()
         default:
             break
         }

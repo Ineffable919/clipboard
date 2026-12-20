@@ -29,6 +29,7 @@ private final class ClipShareAction: NSObject {
     func handleClipPaste()
     func handleClipPastePlain()
     func handleClipCopy()
+    func handleCreateStack()
     func handleClipEdit()
     func handleClipDelete()
     func handleClipAssignToChip(_ sender: NSMenuItem)
@@ -48,6 +49,15 @@ extension ClipItemMenuActionable where Self: NSObject {
 
         addOpenItems(to: menu, for: model)
         addPasteItems(to: menu, title: pasteTitle)
+        let shortcut = HotKeyManager.shared.getHotKey(key: "activate_stack")?.shortcut
+        menu.addItem(
+            makeMenuItem(
+                title: String(localized: .createStack),
+                symbol: "square.stack",
+                action: #selector(ClipItemMenuActionable.handleCreateStack),
+                keyEquivalent: shortcut?.displayKey.lowercased() ?? "",
+                modifiers: shortcut?.modifiers ?? []
+            ))
 
         if model.pasteboardType.isText() {
             menu.addItem(

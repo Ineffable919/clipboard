@@ -110,7 +110,7 @@ final class CardDragView: NSView, NSDraggingSource {
         _: NSDraggingSession,
         sourceOperationMaskFor context: NSDraggingContext
     ) -> NSDragOperation {
-        context == .withinApplication ? .move : .copy
+        context == .withinApplication ? [.move, .copy] : .copy
     }
 
     func draggingSession(_ session: NSDraggingSession, movedTo point: NSPoint) {

@@ -31,12 +31,14 @@ nonisolated extension MCPTools {
         }
     }
 
-    /// 按 id 取摘要，任一 id 不存在即报错；结果顺序与传入顺序一致
-    func summaries(forIds ids: [Int64]) throws(MCPArgumentError) -> [[String: Any]] {
+    /// 按 id 取摘要，默认任一 id 不存在即报错，Stack 跳过已从历史清除的条目；结果顺序与传入顺序一致
+    func summaries(forIds ids: [Int64], skipMissing: Bool = false) throws(MCPArgumentError) -> [[String: Any]] {
+        guard !ids.isEmpty else { return [] }
         var filter = MCPSearchFilter()
         filter.addIds(ids)
         let items = try fetchSummaries(filter, limit: ids.count)
         let byId = Dictionary(items.map { ($0["id"] as? String ?? "", $0) }, uniquingKeysWith: { first, _ in first })
+        if skipMissing { return ids.compactMap { byId[String($0)] } }
         return try ids.map { id throws(MCPArgumentError) in
             guard let item = byId[String(id)] else {
                 throw MCPArgumentError(

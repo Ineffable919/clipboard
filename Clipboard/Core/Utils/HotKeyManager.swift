@@ -44,6 +44,8 @@ class HotKeyManager {
     }
 
     func registerBuiltInHandlers() {
+        handlers["activate_stack"] = { StackKeys.activate() }
+        handlers["stack_all"] = { Stack.shared.pasteAll() }
         handlers["app_launch"] = {
             WindowManager.shared.toggleWindow(frame: NSScreen.main?.frame)
         }
@@ -61,6 +63,15 @@ class HotKeyManager {
     func migrateHotKeysIfNeeded() {
         var hotKeyList = getAllHotKeys()
         var needsSave = false
+        if !hotKeyList.contains(where: { $0.key == "activate_stack" }) {
+            let binding = HotKeyInfo.stack
+            if hotKeyList.contains(where: { $0.shortcut == binding.shortcut }) {
+                hotKeyList.append(HotKeyInfo(key: binding.key, shortcut: .empty, isEnabled: false))
+            } else {
+                hotKeyList.append(binding)
+            }
+            needsSave = true
+        }
 
         if !hotKeyList.contains(where: { $0.key == "previous_tab" }) {
             hotKeyList.append(
@@ -109,6 +120,18 @@ class HotKeyManager {
     }
 
     func loadHotKeys() {
+        StackKeys.setActive(!Stack.shared.items.isEmpty)
+        let pasteAll = HotKeyInfo(
+            key: "stack_all",
+            shortcut: KeyboardShortcut(
+                modifiersRawValue: NSEvent.ModifierFlags([.control, .option, .command]).rawValue,
+                keyCode: KeyCode.keyV,
+                displayKey: "V"
+            )
+        )
+        if let handler = handlers[pasteAll.key] {
+            registerSystemHotKey(info: pasteAll, handler: handler)
+        }
         for info in getAllHotKeys() where info.isEnabled && info.isGlobal {
             if let handler = handlers[info.key] {
                 registerSystemHotKey(info: info, handler: handler)
@@ -175,7 +198,7 @@ class HotKeyManager {
         let oldInfo = hotKeyList[index]
         let newShortcut = shortcut ?? oldInfo.shortcut
 
-        if let shortcut, shortcut.isEmpty {
+        if let shortcut, shortcut.isEmpty, isEnabled != false {
             return nil
         }
 
@@ -235,6 +258,7 @@ class HotKeyManager {
         unregisterAllHotKeys()
 
         let defaultHotKeys = [
+            HotKeyInfo.stack,
             HotKeyInfo(
                 key: "app_launch",
                 shortcut: KeyboardShortcut(
@@ -269,11 +293,7 @@ class HotKeyManager {
 
         saveHotKeys(defaultHotKeys)
 
-        for info in defaultHotKeys where info.isEnabled && info.isGlobal {
-            if let handler = handlers[info.key] {
-                registerSystemHotKey(info: info, handler: handler)
-            }
-        }
+        loadHotKeys()
 
         PasteUserDefaults.quickPasteModifier = 0
         PasteUserDefaults.plainTextModifier = 3
