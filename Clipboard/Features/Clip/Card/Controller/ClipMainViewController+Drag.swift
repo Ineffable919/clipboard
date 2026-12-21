@@ -33,15 +33,21 @@ extension ClipMainViewController {
             window.isVisible, window.frame.contains(point)
         else { return }
 
-        // 旧系统拖拽后需要重新获取键盘焦点，避免主动 resignKey 触发面板收起
-        let environment = AppEnvironment.shared
-        let suppressed = environment.suppressResignKey
-        environment.suppressResignKey = true
-        defer { environment.suppressResignKey = suppressed }
+        func restoreFocus() {
+            window.makeKey()
+            window.makeFirstResponder(collectionView)
+        }
 
-        window.resignKey()
-        window.makeKey()
-        window.makeFirstResponder(collectionView)
+        if #available(macOS 15.0, *) {
+            let wasSuppressed = env.suppressResignKey
+            env.suppressResignKey = true
+            defer { env.suppressResignKey = wasSuppressed }
+
+            window.resignKey()
+            restoreFocus()
+        } else {
+            restoreFocus()
+        }
     }
 }
 
