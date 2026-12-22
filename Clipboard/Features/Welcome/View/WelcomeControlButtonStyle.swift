@@ -24,7 +24,7 @@ struct WelcomeControlButtonStyle: ButtonStyle {
 }
 
 #Preview {
-    Button(.permissionOpenSettings) {}
+    Button(DirectPastePermissionText.current.button) {}
         .buttonStyle(WelcomeControlButtonStyle())
         .lineLimit(1)
         .fixedSize(horizontal: true, vertical: false)

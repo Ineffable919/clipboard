@@ -28,7 +28,6 @@ final class WelcomeWindowController: NSWindowController {
             defer: false
         )
 
-        window.title = "Clip"
         window.titleVisibility = .hidden
         window.titlebarAppearsTransparent = true
         window.titlebarSeparatorStyle = .none
@@ -68,9 +67,9 @@ final class WelcomeWindowController: NSWindowController {
     }
 
     func showIfNeeded() {
-        // #if !DEBUG
+         #if !DEBUG
         guard !PasteUserDefaults.welcomeDone else { return }
-        // #endif
+         #endif
 
         NSApp.activate(ignoringOtherApps: true)
         window?.center()
