@@ -11,7 +11,6 @@ import SwiftUI
 
 struct KeyboardSettingView: View {
     @State private var resetIsPresented = false
-    @State private var refreshID = UUID()
 
     var body: some View {
         ScrollView(.vertical) {
@@ -27,7 +26,6 @@ struct KeyboardSettingView: View {
                     .padding(.vertical, Const.space4)
                 }
                 .settingsStyle()
-                .id(refreshID)
 
                 VStack(spacing: 0) {
                     PreviousTabView()
@@ -35,13 +33,12 @@ struct KeyboardSettingView: View {
                     NextTabView()
                 }
                 .settingsStyle()
-                .id(refreshID)
 
                 VStack(spacing: 0) {
-                    QuickPasteModifierView(refreshID: $refreshID)
+                    QuickPasteModifierView()
                     Divider()
                         .padding(.vertical, Const.space8)
-                    PlainTextModifierView(refreshID: $refreshID)
+                    PlainTextModifierView()
                 }
                 .padding(.vertical, Const.space8)
                 .settingsStyle()
@@ -61,7 +58,6 @@ struct KeyboardSettingView: View {
                     ) {
                         Button(.keyboardResetButton) {
                             HotKeyManager.shared.resetToDefaults()
-                            refreshID = UUID()
                         }
                         Button(.commonCancel, role: .cancel) {
                             resetIsPresented = false
@@ -77,23 +73,9 @@ struct KeyboardSettingView: View {
 }
 
 struct StartupShortcutsView: View {
-    private var appName: String {
-        Bundle.main.object(forInfoDictionaryKey: "CFBundleName") as? String
-            ?? "Clipboard"
-    }
-
     var body: some View {
         HStack {
-            Text(
-                String.localizedStringWithFormat(
-                    String(
-                        localized: "keyboardLaunchApp",
-                        defaultValue: "Launch %@",
-                        table: "Localizable"
-                    ),
-                    appName
-                )
-            )
+            Text(.keyboardLaunchApp)
             Spacer()
             ShortcutRecorder("app_launch") {
                 WindowManager.shared.toggleWindow()
@@ -128,9 +110,8 @@ struct NextTabView: View {
 // MARK: - 快速粘贴修饰键视图
 
 struct QuickPasteModifierView: View {
-    @State private var selectedModifier: Int = PasteUserDefaults
-        .quickPasteModifier
-    @Binding var refreshID: UUID
+    @AppStorage(PrefKey.quickPasteModifier.rawValue)
+    private var selectedModifier = 0
 
     private let modifiers = [
         (id: 0, symbol: "⌘", name: "Command"),
@@ -151,12 +132,6 @@ struct QuickPasteModifierView: View {
                 }
                 .pickerStyle(.menu)
                 .buttonStyle(.borderless)
-                .onChange(of: selectedModifier) { _, _ in
-                    PasteUserDefaults.quickPasteModifier = selectedModifier
-                }
-                .onChange(of: refreshID) { _, _ in
-                    selectedModifier = PasteUserDefaults.quickPasteModifier
-                }
 
                 Text(.keyboardQuickSuffix)
                     .foregroundStyle(.primary)
@@ -168,9 +143,8 @@ struct QuickPasteModifierView: View {
 // MARK: - 纯文本粘贴修饰键视图
 
 struct PlainTextModifierView: View {
-    @State private var selectedModifier: Int = PasteUserDefaults
-        .plainTextModifier
-    @Binding var refreshID: UUID
+    @AppStorage(PrefKey.plainTextModifier.rawValue)
+    private var selectedModifier = 3
 
     private let modifiers = [
         (id: 0, symbol: "⌘", name: "Command"),
@@ -191,12 +165,6 @@ struct PlainTextModifierView: View {
             }
             .pickerStyle(.menu)
             .buttonStyle(.borderless)
-            .onChange(of: selectedModifier) { _, _ in
-                PasteUserDefaults.plainTextModifier = selectedModifier
-            }
-            .onChange(of: refreshID) { _, _ in
-                selectedModifier = PasteUserDefaults.plainTextModifier
-            }
         }
     }
 }

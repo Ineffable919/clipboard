@@ -121,6 +121,12 @@ struct ShortcutRecorder: View {
         .onChange(of: shortcut) { _, _ in
             value = shortcut
         }
+        .onChange(of: HotKeyManager.shared.getHotKey(key: hotKeyId)?.shortcut ?? .empty) { _, stored in
+            // 外部修改(如重置默认)后同步本地状态
+            guard stored != shortcut else { return }
+            shortcut = stored
+            stopRecording()
+        }
         .onChange(of: value) { _, newValue in
             guard newValue != shortcut else { return }
             shortcut = newValue

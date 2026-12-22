@@ -13,6 +13,7 @@ import SwiftUI
 // MARK: - 快捷键管理器
 
 @MainActor
+@Observable
 class HotKeyManager {
     static let shared = HotKeyManager()
 
@@ -28,6 +29,9 @@ class HotKeyManager {
     var registrationsByID: [UInt32: Registration] = [:]
     var registrationsByKey: [String: Registration] = [:]
     var nextHotKeyID: UInt32 = 1
+
+    /// 快捷键配置的内存副本,视图读取它即可自动随变更刷新
+    private(set) var hotKeys: [HotKeyInfo] = PasteUserDefaults.globalHotKeys
 
     var handlers: [String: () -> Void] = [:]
 
@@ -140,10 +144,11 @@ class HotKeyManager {
     }
 
     func getAllHotKeys() -> [HotKeyInfo] {
-        PasteUserDefaults.globalHotKeys
+        hotKeys
     }
 
     func saveHotKeys(_ hotKeys: [HotKeyInfo]) {
+        self.hotKeys = hotKeys
         PasteUserDefaults.globalHotKeys = hotKeys
     }
 
