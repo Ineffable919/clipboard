@@ -7,14 +7,9 @@
 
 import SwiftUI
 
-#Preview {
-    WelcomePermissionCardView(viewModel: WelcomeViewModel(currentPage: .permission))
-        .frame(width: 360)
-        .padding(24)
-}
-
 struct WelcomePermissionCardView: View {
     let viewModel: WelcomeViewModel
+    var permissionText: DirectPastePermissionText = .current
 
     @Environment(\.colorScheme) private var colorScheme
 
@@ -28,7 +23,7 @@ struct WelcomePermissionCardView: View {
                     .background(WelcomeStyle.accent, in: .rect(cornerRadius: 10))
 
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(DirectPastePermissionText.current.title)
+                    Text(permissionText.title)
                         .font(.headline)
                         .fontWeight(.semibold)
                         .lineLimit(1)
@@ -70,15 +65,21 @@ struct WelcomePermissionCardView: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
 
                 if !viewModel.hasAccessibilityPermission {
-                    Button(.permissionOpenSettings) {
+                    Button {
                         viewModel.openAccessibilitySettings()
+                    } label: {
+                        Text(permissionText.button)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.85)
+                            .truncationMode(.tail)
+                            .frame(maxWidth: 200)
                     }
                     .buttonStyle(WelcomeControlButtonStyle())
-                    .lineLimit(1)
                     .fixedSize(horizontal: true, vertical: false)
+                    .help(Text(permissionText.button))
                 }
             }
-            .frame(height: 48)
+            .frame(minHeight: 48)
 
             Divider()
                 .overlay(WelcomeStyle.border)
@@ -98,4 +99,31 @@ struct WelcomePermissionCardView: View {
             y: 5
         )
     }
+}
+
+#Preview("27.3+") {
+    WelcomePermissionCardView(
+        viewModel: WelcomeViewModel(currentPage: .permission),
+        permissionText: .directPaste
+    )
+    .frame(width: 360)
+    .padding(24)
+}
+
+#Preview("27.0") {
+    WelcomePermissionCardView(
+        viewModel: WelcomeViewModel(currentPage: .permission),
+        permissionText: .deviceControl
+    )
+    .frame(width: 360)
+    .padding(24)
+}
+
+#Preview("Accessibility") {
+    WelcomePermissionCardView(
+        viewModel: WelcomeViewModel(currentPage: .permission),
+        permissionText: .accessibility
+    )
+    .frame(width: 360)
+    .padding(24)
 }
