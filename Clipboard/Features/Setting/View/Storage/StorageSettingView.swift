@@ -41,7 +41,7 @@ struct StorageSettingView: View {
 
                 VStack(alignment: .leading, spacing: Const.space12) {
                     Text(.storageBackupTitle)
-                        .font(.headline)
+                        .font(.settingSection)
                         .fontWeight(.semibold)
                         .padding(.leading, Const.space10)
 
@@ -223,14 +223,10 @@ struct DataStatRow: View {
     let value: String
 
     var body: some View {
-        HStack {
-            Text(title)
-                .font(.callout)
-            Spacer()
-            Text(value)
-                .font(.callout)
+        SettingRow(title: Text(verbatim: title)) {
+            Text(verbatim: value)
+                .font(.settingTitle)
         }
-        .padding(.vertical, Const.space12)
     }
 }
 
@@ -244,18 +240,10 @@ struct DataActionRow: View {
     let action: () -> Void
 
     var body: some View {
-        HStack(alignment: .center, spacing: Const.space12) {
-            VStack(alignment: .leading, spacing: Const.space4) {
-                Text(title)
-                    .font(.callout)
-                Text(subtitle)
-                    .font(.caption2)
-                    .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-
-            Spacer()
-
+        SettingRow(
+            title: Text(verbatim: title),
+            subtitle: Text(verbatim: subtitle)
+        ) {
             if isLoading {
                 ProgressView()
                     .controlSize(.small)
@@ -263,7 +251,6 @@ struct DataActionRow: View {
                 SystemButton(title: buttonTitle, action: action)
             }
         }
-        .padding(.vertical, Const.space12)
     }
 }
 
