@@ -22,7 +22,7 @@ struct PasteItemsSettingsSection: View {
     var body: some View {
         VStack(alignment: .leading, spacing: Const.space12) {
             Text(.generalPasteItemsTitle)
-                .font(.headline)
+                .font(.settingSection)
                 .fontWeight(.semibold)
                 .padding(.leading, Const.space10)
 

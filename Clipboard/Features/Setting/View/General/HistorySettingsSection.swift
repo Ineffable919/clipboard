@@ -33,7 +33,7 @@ struct HistorySettingsSection: View {
         VStack(alignment: .leading, spacing: Const.space12) {
             HStack {
                 Text(.generalHistoryTitle)
-                    .font(.headline)
+                    .font(.settingSection)
                     .fontWeight(.semibold)
 
                 Image(systemName: "exclamationmark.circle")

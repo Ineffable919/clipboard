@@ -109,18 +109,20 @@ struct SettingSidebarView: View {
 
 struct SettingToggleRow: View {
     let title: LocalizedStringResource
+    var subtitle: LocalizedStringResource?
     @Binding var isOn: Bool
 
     var body: some View {
-        HStack {
-            Text(title)
-            Spacer()
-            Toggle("", isOn: $isOn)
+        SettingRow(
+            title: Text(title),
+            subtitle: subtitle.map { Text($0) },
+            verticalPadding: subtitle == nil ? Const.space8 : Const.space12
+        ) {
+            Toggle(title, isOn: $isOn)
                 .toggleStyle(.switch)
                 .controlSize(.mini)
                 .labelsHidden()
         }
-        .padding(.vertical, Const.space8)
     }
 }
 

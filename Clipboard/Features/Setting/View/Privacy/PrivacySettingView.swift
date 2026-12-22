@@ -42,13 +42,13 @@ struct PrivacySettingView: View {
             ScrollView {
                 VStack(spacing: Const.space20) {
                     VStack(spacing: 0) {
-                        PrivacyToggleRow(
+                        SettingToggleRow(
                             title: .privacyShowScreenShare,
                             subtitle: .privacyShowScreenShareDesc,
                             isOn: $showDuringScreenShare
                         )
                         Divider()
-                        PrivacyToggleRow(
+                        SettingToggleRow(
                             title: .privacyLinkPreview,
                             subtitle: .privacyLinkPreviewDesc,
                             isOn: $enableLinkPreview
@@ -57,13 +57,13 @@ struct PrivacySettingView: View {
                     .settingsStyle()
 
                     VStack(spacing: 0) {
-                        PrivacyToggleRow(
+                        SettingToggleRow(
                             title: .privacySensitive,
                             subtitle: .privacySensitiveDesc,
                             isOn: $ignoreSensitiveContent
                         )
                         Divider()
-                        PrivacyToggleRow(
+                        SettingToggleRow(
                             title: .privacyEphemeral,
                             subtitle: .privacyEphemeralDesc,
                             isOn: $ignoreEphemeralContent
@@ -71,7 +71,7 @@ struct PrivacySettingView: View {
                     }
                     .settingsStyle()
 
-                    PrivacyToggleRow(
+                    SettingToggleRow(
                         title: .privacyDeleteConfirm,
                         subtitle: .privacyDeleteConfirmDesc,
                         isOn: $delConfirm
@@ -81,11 +81,11 @@ struct PrivacySettingView: View {
                     VStack(alignment: .leading, spacing: Const.space12) {
                         VStack(alignment: .leading, spacing: Const.space4) {
                             Text(.privacyIgnoredAppsTitle)
-                                .font(.headline)
+                                .font(.settingSection)
                                 .fontWeight(.semibold)
 
                             Text(.privacyIgnoredAppsDesc)
-                                .font(.caption2)
+                                .font(.settingSubtitle)
                                 .foregroundStyle(.secondary)
                         }
                         .padding(.leading, Const.space10)
@@ -94,6 +94,10 @@ struct PrivacySettingView: View {
                         VStack(alignment: .leading, spacing: 0) {
                             VStack(spacing: 0) {
                                 ForEach(ignoredApps) { app in
+                                    if app.id != ignoredApps.first?.id {
+                                        Divider()
+                                            .padding(.leading, Const.space20 + Const.space32)
+                                    }
                                     IgnoredAppRow(
                                         appInfo: app,
                                         isSelected: selectedApp == app.id,
@@ -114,10 +118,6 @@ struct PrivacySettingView: View {
                                             ? Const.lightBackground
                                             : Const.darkBackground
                                     )
-                            )
-                            .overlay(
-                                Const.headShape
-                                    .stroke(Color.gray.opacity(0.2), lineWidth: 1)
                             )
                             .clipShape(Const.headShape)
 
@@ -149,10 +149,6 @@ struct PrivacySettingView: View {
                                             ? Const.lightToolColor
                                             : Const.darkToolColor
                                     )
-                            )
-                            .overlay(
-                                Const.contentShape
-                                    .stroke(Color.gray.opacity(0.2), lineWidth: 1)
                             )
                             .clipShape(Const.contentShape)
                         }
@@ -215,33 +211,6 @@ struct PrivacySettingView: View {
         }
     }
 
-}
-
-// MARK: - 单行开关组件
-
-struct PrivacyToggleRow: View {
-    let title: LocalizedStringResource
-    let subtitle: LocalizedStringResource
-    @Binding var isOn: Bool
-
-    var body: some View {
-        HStack(alignment: .top, spacing: Const.space12) {
-            VStack(alignment: .leading, spacing: Const.space4) {
-                Text(title)
-                    .font(.callout)
-                Text(subtitle)
-                    .font(.caption2)
-                    .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            Spacer()
-            Toggle(title, isOn: $isOn)
-                .toggleStyle(.switch)
-                .controlSize(.mini)
-                .labelsHidden()
-        }
-        .padding(.vertical, Const.space12)
-    }
 }
 
 // MARK: - 忽略应用单行组件

@@ -30,7 +30,7 @@ struct AISettingsView: View {
         ScrollView(.vertical) {
             VStack(alignment: .leading, spacing: Const.space16) {
                 Text(.mcpSectionTitle)
-                    .font(.headline)
+                    .font(.settingSection)
                     .fontWeight(.semibold)
                     .padding(.leading, Const.space10)
                 MCPHeaderCard(isEnabled: $isEnabled, server: server)

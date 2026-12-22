@@ -99,10 +99,10 @@ enum Const {
     static let settingWidth: CGFloat = 640.0
     static let settingHeight: CGFloat = 595.0
 
-    static let darkBackground: Color = .init(hex: "#363842")
-    static let lightBackground: Color = .init(hex: "#f5f5f5")
-    static let lightToolColor: Color = .init(hex: "#eeeeef")
-    static let darkToolColor: Color = .init(hex: "#2e2e39")
+    static let darkBackground: Color = .init(hex: "#272727")
+    static let lightBackground: Color = .init(hex: "#F8F8F8")
+    static let lightToolColor: Color = .init(hex: "#EEEEEF")
+    static let darkToolColor: Color = .init(hex: "#343434")
     static let darkImageShallowColor: NSColor = .init(hex: "#383838")
     static let darkImageDeepColor: NSColor = .init(hex: "#424242")
     static let lightImageShallowColor: NSColor = .init(hex: "#ffffff")
