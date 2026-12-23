@@ -15,8 +15,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/sparkle-project/Sparkle",
       "state" : {
-        "revision" : "bef2743ccad93e1c04e70c44cd80252d90d2637f",
-        "version" : "2.11.0"
+        "revision" : "7653e0fd5fedeac1951de8059ca891396f8b808c",
+        "version" : "2.11.1"
       }
     },
     {
@@ -24,8 +24,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/stephencelis/SQLite.swift",
       "state" : {
-        "revision" : "4114679379eeb4538638f49ec14e1854dd9cf73c",
-        "version" : "0.17.0"
+        "revision" : "d89a552d616700b566a6d237a41f2895b80eed5a",
+        "version" : "0.18.0"
       }
     },
     {
