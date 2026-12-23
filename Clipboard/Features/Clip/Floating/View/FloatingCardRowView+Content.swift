@@ -18,13 +18,8 @@ extension FloatingCardRowView {
         case .file:
             return FloatingFileContentView(model: model)
         case .rich:
-            if model.hasBgColor {
-                return FloatingRichContentView(
-                    model: model, keyword: keyword, maximumLines: displayMode == .standard ? 2 : 1
-                )
-            }
-            return FloatingTextContentView(
-                model: model, keyword: keyword, displayMode: displayMode
+            return FloatingRichContentView(
+                model: model, keyword: keyword, maximumLines: displayMode == .standard ? 2 : 1
             )
         case .link:
             if PasteUserDefaults.enableLinkPreview {

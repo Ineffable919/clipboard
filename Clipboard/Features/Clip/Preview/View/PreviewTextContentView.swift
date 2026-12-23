@@ -96,17 +96,7 @@ final class PreviewTextContentView: NSView {
             NSAttributedString(with: model.data, type: model.pasteboardType)
             ?? model.attributeString
 
-        if model.hasBgColor {
-            textView.textStorage?.setAttributedString(model.displayRichText(base))
-        } else {
-            let mutable = NSMutableAttributedString(attributedString: base)
-            mutable.addAttribute(
-                .foregroundColor,
-                value: NSColor.labelColor,
-                range: NSRange(location: 0, length: mutable.length)
-            )
-            textView.textStorage?.setAttributedString(mutable)
-        }
+        textView.textStorage?.setAttributedString(model.displayRichText(base))
         if let content = textView.textStorage {
             model.cachePreviewColors(content)
         }

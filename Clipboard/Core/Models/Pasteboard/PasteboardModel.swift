@@ -52,10 +52,6 @@ final class PasteboardModel: Identifiable, Codable {
     private(set) var hidden: Bool
     var runtimeCache = PasteboardModelRuntimeCache()
 
-    var hasBgColor: Bool {
-        cachedHasBackgroundColor
-    }
-
     var isLink: Bool {
         attributeString.string.isLink()
     }
@@ -115,7 +111,6 @@ final class PasteboardModel: Identifiable, Codable {
         let colors = computeColors()
         cachedBackgroundColor = colors.background
         cachedForegroundColor = colors.foreground
-        cachedHasBackgroundColor = colors.hasBackground
         if type == .rich, needsContrastCheck {
             cachedRichForegrounds = Self.richForegrounds(in: displayRichText(attributeString))
         }

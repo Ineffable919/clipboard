@@ -65,13 +65,11 @@ extension EditWindowController {
                 } else {
                     attributedText.toData(with: type) ?? Data()
                 }
-            let preview =
-                length > 250
-                ? attributedText.attributedSubstring(
-                    from: NSRange(location: 0, length: 250)
-                )
-                : attributedText
-            showData = preview.toData(with: type)
+            showData =
+                length > 300
+                ? attributedText.attributedSubstring(from: NSRange(location: 0, length: 300))
+                    .toData(with: type)
+                : data
         }
 
         return PasteContent(

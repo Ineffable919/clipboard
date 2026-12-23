@@ -176,17 +176,7 @@ final class PreviewMarkdownView: NSView, WKNavigationDelegate, WKUIDelegate {
             NSAttributedString(with: model.data, type: model.pasteboardType)
             ?? model.attributeString
 
-        if model.hasBgColor {
-            sourceTextView.textStorage?.setAttributedString(model.displayRichText(base))
-        } else {
-            let mutable = NSMutableAttributedString(attributedString: base)
-            mutable.addAttribute(
-                .foregroundColor,
-                value: NSColor.labelColor,
-                range: NSRange(location: 0, length: mutable.length)
-            )
-            sourceTextView.textStorage?.setAttributedString(mutable)
-        }
+        sourceTextView.textStorage?.setAttributedString(model.displayRichText(base))
         if let content = sourceTextView.textStorage {
             model.cachePreviewColors(content)
         }
