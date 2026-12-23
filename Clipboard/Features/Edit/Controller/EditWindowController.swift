@@ -106,7 +106,6 @@ final class EditWindowController: NSWindowController, NSWindowDelegate {
 
     func openWindow(with model: PasteboardModel) {
         guard model.pasteboardType.isText() else {
-            log.warn("Cannot edit non-text model")
             return
         }
 
