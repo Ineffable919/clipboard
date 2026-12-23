@@ -9,7 +9,7 @@ import AppKit
 
 extension ClipFloatingViewController {
     func togglePreview(at index: Int) {
-        if previewPopover != nil {
+        if previewPopover != nil || previewLoad != nil {
             closePreview()
         } else {
             openPreview(at: index)
@@ -26,6 +26,18 @@ extension ClipFloatingViewController {
         let (edge, size) = previewPlacement(for: rect)
 
         closePreview()
+        if RichTextCache.needsLoad(model) {
+            previewLoad = Task { [weak self] in
+                await RichTextCache.load(model)
+                guard !Task.isCancelled, let self else { return }
+                previewLoad = nil
+                // 列表在解析期间可能已变化，只打开原条目
+                let list = floatingContentView.historyView.dataList
+                guard list.indices.contains(index), list[index].uniqueId == model.uniqueId else { return }
+                openPreview(at: index)
+            }
+            return
+        }
         let popover = previewPool.dequeue()
         popover.onContentInteraction = { [weak self] in
             self?.focusRegion = .popover
@@ -53,10 +65,22 @@ extension ClipFloatingViewController {
             historyView.dataList.indices.contains(index),
             let rect = collection.layoutAttributesForItem(at: IndexPath(item: index, section: 0))?.frame
         else { return }
+        previewLoad?.cancel()
+        let model = historyView.dataList[index]
+        if RichTextCache.needsLoad(model) {
+            // 解析期间保留当前预览，完成后按最新选中项重新定位
+            previewLoad = Task { [weak self] in
+                await RichTextCache.load(model)
+                guard !Task.isCancelled, let self else { return }
+                previewLoad = nil
+                retargetPreview(at: floatingContentView.historyView.selectedIndex)
+            }
+            return
+        }
 
         let (edge, size) = previewPlacement(for: rect)
         popover.retarget(
-            to: historyView.dataList[index], relativeTo: rect, of: collection,
+            to: model, relativeTo: rect, of: collection,
             preferredEdge: edge, maxHeight: size.height, maxWidth: size.width
         )
         if focusRegion == .popover {
@@ -80,6 +104,8 @@ extension ClipFloatingViewController {
     }
 
     func closePreview() {
+        previewLoad?.cancel()
+        previewLoad = nil
         guard let popover = previewPopover else { return }
         previewPopover = nil
         popover.close()

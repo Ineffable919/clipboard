@@ -127,6 +127,7 @@ final class ClipPreviewController: NSViewController {
     }
 
     func cleanup() {
+        RichTextCache.scheduleClear()
         metadataTask?.cancel()
         metadataTask = nil
         model = nil

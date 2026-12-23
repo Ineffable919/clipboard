@@ -16,6 +16,15 @@ extension ClipMainViewController {
         let rect = collectionView.convert(view.bounds, from: view)
 
         closePreviewPopover()
+        if RichTextCache.needsLoad(model) {
+            previewLoad = Task { [weak self, weak view] in
+                await RichTextCache.load(model)
+                guard !Task.isCancelled, let self, let view else { return }
+                previewLoad = nil
+                showPreviewPopover(for: model, relativeTo: view)
+            }
+            return
+        }
         let popover = previewPool.dequeue()
         popover.onContentInteraction = { [weak self] in
             self?.setFocusRegion(.popover)
@@ -41,6 +50,17 @@ extension ClipMainViewController {
             let model = displayedModel(at: selectIndexPath),
             let rect = collectionView.layoutAttributesForItem(at: selectIndexPath)?.frame
         else { return }
+        previewLoad?.cancel()
+        if RichTextCache.needsLoad(model) {
+            // 解析期间保留当前预览，完成后按最新选中项重新定位
+            previewLoad = Task { [weak self] in
+                await RichTextCache.load(model)
+                guard !Task.isCancelled, let self else { return }
+                previewLoad = nil
+                retargetPreviewToSelection()
+            }
+            return
+        }
 
         popover.retarget(
             to: model, relativeTo: rect, of: collectionView,
@@ -60,6 +80,8 @@ extension ClipMainViewController {
     }
 
     func closePreviewPopover() {
+        previewLoad?.cancel()
+        previewLoad = nil
         guard let popover = previewPopover else { return }
         previewPopover = nil
         popover.close()

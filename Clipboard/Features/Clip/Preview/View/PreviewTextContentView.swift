@@ -92,11 +92,8 @@ final class PreviewTextContentView: NSView {
     }
 
     private func applyRichContent(for model: PasteboardModel) {
-        let base =
-            NSAttributedString(with: model.data, type: model.pasteboardType)
-            ?? model.attributeString
-
-        textView.textStorage?.setAttributedString(model.displayRichText(base))
+        let content = RichTextCache.displayText(for: model) ?? model.displayRichText(model.attributeString)
+        textView.textStorage?.setAttributedString(content)
         if let content = textView.textStorage {
             model.cachePreviewColors(content)
         }

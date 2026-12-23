@@ -81,16 +81,24 @@ final class ClipPreviewContentView: NSView {
             ? MarkdownHTMLRenderer.bodyPadding
             : NSSize(width: inset.width * 2, height: inset.height * 2)
         let text = markdownSource ?? measuringText(for: model, rendersMarkdown: rendersMarkdown)
-        let storage = NSTextStorage(attributedString: text)
-        let layout = NSLayoutManager()
-        let container = NSTextContainer(size: NSSize(
+        let containerSize = NSSize(
             width: max(maxSize.width - padding.width, 1),
             height: max(maxSize.height - padding.height, 1)
-        ))
-        if rendersMarkdown { container.lineFragmentPadding = 0 }
-        storage.addLayoutManager(layout)
-        layout.addTextContainer(container)
-        layout.ensureLayout(for: container)
+        )
+        // 独立排版器会连续排版全文，长文本先用前缀测量；前缀装不满容器时再测全文
+        var storage = measuringStorage(
+            text.length > 16384 ? text.attributedSubstring(from: NSRange(location: 0, length: 16384)) : text,
+            size: containerSize, rendersMarkdown: rendersMarkdown
+        )
+        if storage.length < text.length, let layout = storage.layoutManagers.first,
+            let container = layout.textContainers.first,
+            NSMaxRange(layout.glyphRange(for: container)) >= layout.numberOfGlyphs
+        {
+            storage = measuringStorage(text, size: containerSize, rendersMarkdown: rendersMarkdown)
+        }
+        guard let layout = storage.layoutManagers.first, let container = layout.textContainers.first else {
+            return maxSize
+        }
 
         let naturalWidth = ceil(layout.usedRect(for: container).maxX) + padding.width
         let width = hasWrappedLineOutsideTable(in: container, layout: layout, storage: storage)
@@ -108,12 +116,26 @@ final class ClipPreviewContentView: NSView {
         return NSSize(width: width, height: height)
     }
 
+    /// 文本存储持有排版器和容器，返回存储即可保证三者存活
+    private static func measuringStorage(
+        _ text: NSAttributedString, size: NSSize, rendersMarkdown: Bool
+    ) -> NSTextStorage {
+        let storage = NSTextStorage(attributedString: text)
+        let layout = NSLayoutManager()
+        let container = NSTextContainer(size: size)
+        if rendersMarkdown { container.lineFragmentPadding = 0 }
+        storage.addLayoutManager(layout)
+        layout.addTextContainer(container)
+        layout.ensureLayout(for: container)
+        return storage
+    }
+
     private static func measuringText(for model: PasteboardModel, rendersMarkdown: Bool) -> NSAttributedString {
         if rendersMarkdown, model.length <= Const.maxTextSize {
             return MarkdownAttributedRenderer.renderSync(model.markdownSource)
         }
         if model.type == .rich {
-            return NSAttributedString(with: model.data, type: model.pasteboardType)
+            return RichTextCache.text(for: model)
                 ?? model.attributeString
         }
         return NSAttributedString(
