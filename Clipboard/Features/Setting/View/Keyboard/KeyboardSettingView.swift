@@ -107,35 +107,29 @@ struct NextTabView: View {
     }
 }
 
+// 顺序与偏好设置中保存的修饰键编号一致。
+private let modifierTitles: [LocalizedStringResource] = [
+    .keyboardModifierCommand, .keyboardModifierOption, .keyboardModifierControl, .keyboardModifierShift
+]
+
 // MARK: - 快速粘贴修饰键视图
 
 struct QuickPasteModifierView: View {
     @AppStorage(PrefKey.quickPasteModifier.rawValue)
     private var selectedModifier = 0
 
-    private let modifiers = [
-        (id: 0, symbol: "⌘", name: "Command"),
-        (id: 1, symbol: "⌥", name: "Option"),
-        (id: 2, symbol: "⌃", name: "Control")
-    ]
-
     var body: some View {
         HStack {
             Text(.keyboardQuick)
             Spacer()
-            HStack(spacing: Const.space4) {
-                Picker("", selection: $selectedModifier) {
-                    ForEach(modifiers, id: \.id) { modifier in
-                        Text("\(modifier.symbol) \(modifier.name)")
-                            .tag(modifier.id)
-                    }
-                }
-                .pickerStyle(.menu)
-                .buttonStyle(.borderless)
-
-                Text(.keyboardQuickSuffix)
-                    .foregroundStyle(.primary)
-            }
+            SettingMenu(
+                label: .keyboardQuick,
+                options: Array(0..<3),
+                title: { modifierTitles[$0] },
+                suffix: .keyboardQuickSuffix,
+                selection: $selectedModifier
+            )
+            .fixedSize()
         }
     }
 }
@@ -146,25 +140,17 @@ struct PlainTextModifierView: View {
     @AppStorage(PrefKey.plainTextModifier.rawValue)
     private var selectedModifier = 3
 
-    private let modifiers = [
-        (id: 0, symbol: "⌘", name: "Command"),
-        (id: 1, symbol: "⌥", name: "Option"),
-        (id: 2, symbol: "⌃", name: "Control"),
-        (id: 3, symbol: "⇧", name: "Shift")
-    ]
-
     var body: some View {
         HStack {
             Text(.keyboardPastePlain)
             Spacer()
-            Picker("", selection: $selectedModifier) {
-                ForEach(modifiers, id: \.id) { modifier in
-                    Text("\(modifier.symbol) \(modifier.name)")
-                        .tag(modifier.id)
-                }
-            }
-            .pickerStyle(.menu)
-            .buttonStyle(.borderless)
+            SettingMenu(
+                label: .keyboardPastePlain,
+                options: Array(0..<4),
+                title: { modifierTitles[$0] },
+                selection: $selectedModifier
+            )
+            .fixedSize()
         }
     }
 }
