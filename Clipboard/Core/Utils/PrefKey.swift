@@ -45,6 +45,7 @@ enum PrefKey: String, CaseIterable {
     case plainTextModifier
     /// 外观设置
     case appearance
+    case clipGlassStyle
     /// 快捷键
     case globalHotKeys
     /// 粘贴时去掉末尾换行符
