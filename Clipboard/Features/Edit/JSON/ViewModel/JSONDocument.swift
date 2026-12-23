@@ -18,9 +18,28 @@ nonisolated struct JSONDocument: Sendable {
         self.text = text
         self.isValid = isValid
         index = prepare && !Task.isCancelled ? JSONFoldIndex.document(for: text) : nil
-        preparedText =
-            (prepare || paging) && !Task.isCancelled && text.utf8.count >= 1_048_576
-            ? JSONPreparedText(text, width: width, lineStarts: index?.lineStarts) : nil
+        let size = text.utf8.count
+        if Task.isCancelled || size < 1_048_576 {
+            preparedText = nil
+        } else if prepare {
+            preparedText = JSONPreparedText(text, width: width, lineStarts: index?.lineStarts)
+        } else if paging {
+            // 短行文本交给 TextKit 非连续排版即可流畅滚动，仅超长行或超大文本需要分页
+            let starts = JSONLineIndex.build(for: text)
+            let needsPaging = size >= 16_777_216 || Self.longestLine(starts, length: text.utf16.count) > 10000
+            preparedText = needsPaging ? JSONPreparedText(text, width: width, lineStarts: starts) : nil
+        } else {
+            preparedText = nil
+        }
+    }
+
+    private static func longestLine(_ starts: [Int], length: Int) -> Int {
+        var longest = 0
+        for (index, start) in starts.enumerated() {
+            let end = index + 1 < starts.count ? starts[index + 1] : length
+            longest = max(longest, end - start)
+        }
+        return longest
     }
 
     static func load(
