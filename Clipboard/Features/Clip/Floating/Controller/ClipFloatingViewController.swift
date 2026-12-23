@@ -18,6 +18,8 @@ final class ClipFloatingViewController: NSViewController {
     // MARK: - Preview
 
     var previewPopover: ClipPreviewPopover?
+    /// 大富文本后台解析期间的待显示预览
+    var previewLoad: Task<Void, Never>?
     let previewPool = ClipPreviewPopoverPool()
 
     // MARK: - Focus

@@ -196,7 +196,7 @@ extension ClipMainViewController: CollectionViewItemDelegate {
     }
 
     func preview(_ item: PasteboardModel) {
-        if previewPopover != nil {
+        if previewPopover != nil || previewLoad != nil {
             closePreviewPopover()
         } else {
             guard let itemView = collectionView.item(at: selectIndexPath)?.view

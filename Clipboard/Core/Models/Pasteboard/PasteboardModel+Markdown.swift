@@ -20,7 +20,7 @@ extension PasteboardModel {
 
     var markdownSource: String {
         if pasteboardType == .rtf || pasteboardType == .rtfd {
-            return NSAttributedString(with: data, type: pasteboardType)?.string ?? ""
+            return RichTextCache.text(for: self)?.string ?? ""
         }
         return String(data: data, encoding: .utf8) ?? attributeString.string
     }
@@ -65,7 +65,7 @@ extension PasteboardModel {
     /// 保守启发式：高置信特征直接命中；普通特征按权重累计
     /// 目标是覆盖完整预览需要的图片、列表、标题等场景，同时避免普通文本误判
     private static func detectMarkdown(in raw: String) -> Bool {
-        let text = raw.count > 8000 ? String(raw.prefix(8000)) : raw
+        let text = String(raw.prefix(8000))
         guard text.contains(where: { !$0.isWhitespace }) else { return false }
 
         for pattern in strongPatterns where text.contains(pattern) {
