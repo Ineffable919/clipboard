@@ -9,7 +9,7 @@ import AppKit
 import SwiftUI
 
 struct AppearanceSettingsView: View {
-    @Environment(\.colorScheme) private var colorScheme
+    @AppStorage(PrefKey.appearance.rawValue) private var appearanceRaw = AppearanceMode.system.rawValue
 
     @AppStorage(PrefKey.displayMode.rawValue) private var displayModeRaw: Int = 0
     @AppStorage(PrefKey.windowPosition.rawValue) private var windowPositionRaw: Int = 0
@@ -34,7 +34,41 @@ struct AppearanceSettingsView: View {
 
     var body: some View {
         ScrollView(.vertical) {
-            VStack(alignment: .leading, spacing: 20) {
+            VStack(alignment: .leading, spacing: Const.space16) {
+                VStack(spacing: Const.space4) {
+                    AppearanceOptionsRow.theme(selection: $appearanceRaw)
+                        .frame(height: 92)
+
+                    Divider()
+                    LanguageSettingsRow()
+                }
+                .settingsStyle()
+
+                if #available(macOS 26.0, *) {
+                    VStack(spacing: Const.space4) {
+                        DisplayModeRow(displayMode: Binding(
+                            get: { displayMode },
+                            set: { displayMode = $0 }
+                        ))
+
+                        if displayMode == .floating {
+                            Divider()
+                            positionRow
+                        }
+
+                        #if DIRECT_DISTRIBUTION
+                        if ClipGlassStyle.available.count > 1 {
+                            Divider()
+                            AppearanceOptionsRow.glass()
+                                .frame(height: 92)
+                        }
+                        #endif
+                    }
+                    .settingsStyle()
+                } else if displayMode == .floating {
+                    positionRow.settingsStyle()
+                }
+
                 VStack(spacing: Const.space4) {
                     SettingToggleRow(
                         title: .generalMenuBarIcon,
@@ -56,37 +90,41 @@ struct AppearanceSettingsView: View {
                     .onChange(of: showDockIcon) { _, newValue in
                         scheduleDockIconUpdate(visible: newValue)
                     }
-
-                    Divider()
-
-                    AppearanceSettingsRow()
-
-                    Divider()
-
-                    DisplayModeRow(
-                        displayMode: Binding(
-                            get: { displayMode },
-                            set: { displayMode = $0 }
-                        )
-                    )
-
-                    if displayMode == .floating {
-                        Divider()
-
-                        WindowPositionRow(
-                            windowPosition: Binding(
-                                get: { windowPosition },
-                                set: { windowPosition = $0 }
-                            )
-                        )
-                    }
                 }
                 .settingsStyle()
             }
             .padding([.horizontal, .bottom], Const.space20)
         }
-        .scrollIndicators(.hidden)
+        .scrollIndicators(.automatic)
+        .onChange(of: appearanceRaw, initial: true) { _, value in
+            applyAppearance(AppearanceMode(rawValue: value) ?? .system)
+        }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+
+    private var positionRow: some View {
+        WindowPositionRow(windowPosition: Binding(
+            get: { windowPosition },
+            set: { windowPosition = $0 }
+        ))
+    }
+
+    private func applyAppearance(_ mode: AppearanceMode) {
+        Task { @MainActor in
+            let targetAppearance: NSAppearance? =
+                switch mode {
+                case .system:
+                    nil
+                case .light:
+                    NSAppearance(named: .aqua)
+                case .dark:
+                    NSAppearance(named: .darkAqua)
+                }
+
+            if NSApp.appearance != targetAppearance {
+                NSApp.appearance = targetAppearance
+            }
+        }
     }
 
     // MARK: - Dock 图标显隐
@@ -109,85 +147,32 @@ struct AppearanceSettingsView: View {
     }
 }
 
-// MARK: - 语言与外观设置行
+// MARK: - 语言
 
-struct AppearanceSettingsRow: View {
-    @AppStorage(PrefKey.appearance.rawValue) private var appearanceRaw: Int = 0
+private struct LanguageSettingsRow: View {
     @AppStorage(PrefKey.appLanguage.rawValue) private var languageRaw: String =
         AppLanguage.system.rawValue
     @State private var pendingLanguage: AppLanguage?
-
-    private var selectedAppearance: AppearanceMode {
-        get { .init(rawValue: appearanceRaw) ?? .system }
-        nonmutating set { appearanceRaw = newValue.rawValue }
-    }
 
     private var selectedLanguage: AppLanguage {
         AppLanguage(rawValue: languageRaw) ?? .system
     }
 
-    private let options: [(mode: AppearanceMode, icon: String)] = [
-        (.system, "circle.lefthalf.filled.righthalf.striped.horizontal"),
-        (.light, "sun.max"),
-        (.dark, "moon")
-    ]
-
     var body: some View {
-        VStack(spacing: Const.space4) {
-            // 语言
-            HStack {
-                Text(.language)
-                Spacer()
-                Picker(
-                    selection: Binding(
-                        get: { selectedLanguage },
-                        set: { newValue in
-                            guard newValue != selectedLanguage else { return }
-                            pendingLanguage = newValue
-                        }
-                    ),
-                    label: EmptyView()
-                ) {
-                    ForEach(AppLanguage.allCases) { lang in
-                        Text(lang.title).tag(lang)
+        SettingRow(title: Text(.language), verticalPadding: Const.space8) {
+            SettingMenu(
+                label: .language,
+                options: AppLanguage.allCases,
+                title: \.title,
+                selection: Binding(
+                    get: { selectedLanguage },
+                    set: { newValue in
+                        guard newValue != selectedLanguage else { return }
+                        pendingLanguage = newValue
                     }
-                }
-                .pickerStyle(.menu)
-                .buttonStyle(.borderless)
-            }
-            .padding(.vertical, Const.space8)
-
-            Divider()
-
-            // 外观
-            HStack {
-                Text(.appearanceModeLabel)
-                Spacer()
-                Picker(
-                    "",
-                    selection: Binding(
-                        get: { selectedAppearance },
-                        set: { newValue in
-                            selectedAppearance = newValue
-                            applyAppearance(newValue)
-                        }
-                    )
-                ) {
-                    ForEach(options, id: \.mode) { option in
-                        HStack {
-                            Image(systemName: option.icon)
-                            Text(option.mode.title)
-                        }
-                        .tag(option.mode)
-                    }
-                }
-                .pickerStyle(.menu)
-                .buttonStyle(.borderless)
-            }
-            .padding(.vertical, Const.space8)
-        }
-        .onAppear {
-            applyAppearance(selectedAppearance)
+                )
+            )
+            .fixedSize()
         }
         .alert(
             Text(.languageRestartConfirmTitle),
@@ -213,47 +198,20 @@ struct AppearanceSettingsRow: View {
             Text(.languageRestartConfirmMessage)
         }
     }
-
-    private func applyAppearance(_ mode: AppearanceMode) {
-        Task { @MainActor in
-            let targetAppearance: NSAppearance? =
-                switch mode {
-                case .system:
-                    nil
-                case .light:
-                    NSAppearance(named: .aqua)
-                case .dark:
-                    NSAppearance(named: .darkAqua)
-                }
-
-            if NSApp.appearance != targetAppearance {
-                NSApp.appearance = targetAppearance
-            }
-        }
-    }
 }
 
 // MARK: - 显示模式行
 
-struct DisplayModeRow: View {
+@available(macOS 26.0, *)
+private struct DisplayModeRow: View {
     @Binding var displayMode: DisplayMode
 
     var body: some View {
-        HStack {
-            Text(.appearanceDisplayLabel)
-            Spacer()
-            HStack(spacing: Const.space16) {
-                ForEach(DisplayMode.allCases, id: \.self) { mode in
-                    BackgroundTypeOptionButton(
-                        title: mode.title,
-                        isSelected: displayMode == mode
-                    ) {
-                        displayMode = mode
-                    }
-                }
-            }
+        SettingRow(title: Text(.appearanceDisplayLabel), verticalPadding: Const.space8) {
+            DisplayModePicker(selection: $displayMode)
+                .accessibilityLabel(Text(.appearanceDisplayLabel))
+                .fixedSize()
         }
-        .padding(.vertical, Const.space8)
     }
 }
 
@@ -263,41 +221,15 @@ struct WindowPositionRow: View {
     @Binding var windowPosition: WindowPositionMode
 
     var body: some View {
-        HStack {
-            Text(.appearancePositionLabel)
-            Spacer()
-            Picker(
-                "",
+        SettingRow(title: Text(.appearancePositionLabel), verticalPadding: Const.space8) {
+            SettingMenu(
+                label: .appearancePositionLabel,
+                options: WindowPositionMode.allCases,
+                title: \.title,
                 selection: $windowPosition
-            ) {
-                ForEach(WindowPositionMode.allCases, id: \.self) { mode in
-                    Text(mode.title).tag(mode)
-                }
-            }
-            .pickerStyle(.menu)
-            .buttonStyle(.borderless)
+            )
+            .fixedSize()
         }
-        .padding(.vertical, Const.space8)
-    }
-}
-
-struct BackgroundTypeOptionButton: View {
-    let title: LocalizedStringResource
-    let isSelected: Bool
-    let action: () -> Void
-
-    var body: some View {
-        Button(action: action) {
-            HStack(alignment: .top, spacing: Const.space4) {
-                Image(systemName: isSelected ? "record.circle.fill" : "circle")
-                    .foregroundStyle(
-                        isSelected ? Color.accentColor : .secondary
-                    )
-                    .font(.system(size: Const.space16))
-                Text(title)
-            }
-        }
-        .buttonStyle(.plain)
     }
 }
 
