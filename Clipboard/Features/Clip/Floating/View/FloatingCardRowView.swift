@@ -139,19 +139,13 @@ final class FloatingCardRowView: NSView {
         currentModel = model
         currentKeyword = keyword
 
-        let (bgColor, fgColor) = model.colors()
-        let resolvedBg: NSColor =
-            if model.cachedBackgroundColor != nil {
-                bgColor
-            } else {
-                .controlBackgroundColor
-            }
-        backgroundView.layer?.backgroundColor = resolvedBg.cgColor
+        effectiveAppearance.performAsCurrentDrawingAppearance {
+            updateColors(for: model)
+        }
 
         timestampLabel.stringValue = model.timestamp.timeAgo(
             relativeTo: TimeManager.shared.currentTime
         )
-        timestampLabel.textColor = fgColor
         if displayMode == .standard, modelChanged || modeChanged {
             appIconView.configure(appID: model.appID, appPath: model.appPath)
         }
@@ -168,8 +162,6 @@ final class FloatingCardRowView: NSView {
         } else {
             updateKeywordInContentSubview(keyword: keyword, model: model)
         }
-
-        updateBadgeAppearance(for: model)
 
         self.quickPasteIndex = quickPasteIndex
 
@@ -218,8 +210,14 @@ final class FloatingCardRowView: NSView {
         badgeBgView.isHidden = plainTextIcon.isHidden && quickPasteBadge.isHidden
     }
 
-    private func updateBadgeAppearance(for model: PasteboardModel) {
+    private func updateColors(for model: PasteboardModel) {
         let (bgColor, tintColor) = model.colors()
+        // 无需适配底色时与纯文本卡片保持一致。
+        let hasBackground = model.type == .rich
+            ? model.richBackground(on: .textBackgroundColor) != nil
+            : model.cachedBackgroundColor != nil
+        backgroundView.layer?.backgroundColor = (hasBackground ? bgColor : .controlBackgroundColor).cgColor
+        timestampLabel.textColor = tintColor
         badgeBgView.dynamicBackgroundColor = bgColor
         plainTextIcon.contentTintColor = tintColor
         quickPasteBadge.textColor = tintColor
@@ -244,11 +242,7 @@ final class FloatingCardRowView: NSView {
             applySelectionBorder()
             updateShadow()
             guard let model = currentModel else { return }
-            let (bgColor, _) = model.colors()
-            let resolvedBg: NSColor =
-                model.cachedBackgroundColor != nil
-                ? bgColor : .controlBackgroundColor
-            backgroundView.layer?.backgroundColor = resolvedBg.cgColor
+            updateColors(for: model)
         }
     }
 

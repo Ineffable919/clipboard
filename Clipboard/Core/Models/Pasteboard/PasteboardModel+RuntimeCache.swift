@@ -16,7 +16,6 @@ struct PasteboardModelRuntimeCache {
     var richForegrounds: [NSColor] = []
     var previewForegrounds: [NSColor]?
     var filePaths: [String]?
-    var hasBackgroundColor = false
     var needsBottomMask: Bool?
     var isMarkdown: Bool?
 }
@@ -50,11 +49,6 @@ extension PasteboardModel {
     var cachedFilePaths: [String]? {
         get { runtimeCache.filePaths }
         set { runtimeCache.filePaths = newValue }
-    }
-
-    var cachedHasBackgroundColor: Bool {
-        get { runtimeCache.hasBackgroundColor }
-        set { runtimeCache.hasBackgroundColor = newValue }
     }
 
     var cachedNeedsBottomMask: Bool? {

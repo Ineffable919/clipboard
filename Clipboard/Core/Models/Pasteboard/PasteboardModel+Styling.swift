@@ -29,26 +29,64 @@ extension PasteboardModel {
     }
 
     var needsContrastCheck: Bool {
-        hasBgColor && (safeBgColor?.alphaComponent ?? 0) < 1
+        (safeBgColor?.alphaComponent ?? 0) < 1
     }
 
-    /// 移除已混入整块底色的同色文字背景，避免重复叠加
     func displayRichText(_ content: NSAttributedString) -> NSAttributedString {
-        guard let base = cachedBackgroundColor, translucentBgColor != nil else { return content }
+        let fullRange = NSRange(location: 0, length: content.length)
         let mutable = NSMutableAttributedString(attributedString: content)
-        content.enumerateAttribute(
-            .backgroundColor, in: NSRange(location: 0, length: content.length)
-        ) { value, range, _ in
-            if let color = value as? NSColor, color == base {
-                mutable.removeAttribute(.backgroundColor, range: range)
+        if safeBgColor == nil, Self.usesSystemTextColor(content) {
+            mutable.addAttribute(.foregroundColor, value: NSColor.labelColor, range: fullRange)
+            return mutable
+        }
+        // NSTextField 会让缺省前景色跟随外观，统一为 TextKit 默认的黑色，与对比度计算一致。
+        content.enumerateAttribute(.foregroundColor, in: fullRange) { value, range, _ in
+            if value == nil {
+                mutable.addAttribute(.foregroundColor, value: NSColor.black, range: range)
+            }
+        }
+        // 移除已混入整块底色的同色文字背景，避免重复叠加。
+        if let base = cachedBackgroundColor, translucentBgColor != nil {
+            content.enumerateAttribute(.backgroundColor, in: fullRange) { value, range, _ in
+                if let color = value as? NSColor, color == base {
+                    mutable.removeAttribute(.backgroundColor, range: range)
+                }
             }
         }
         return mutable
     }
 
+    private static func usesSystemTextColor(_ content: NSAttributedString) -> Bool {
+        let source = content.string as NSString
+        let visible = CharacterSet.whitespacesAndNewlines.inverted
+        var monochrome: NSColor?
+        content.enumerateAttributes(in: NSRange(location: 0, length: content.length)) { attributes, range, stop in
+            if let background = attributes[.backgroundColor] as? NSColor, background.alphaComponent > 0.01 {
+                monochrome = nil
+                stop.pointee = true
+                return
+            }
+            guard attributes[.attachment] == nil,
+                source.rangeOfCharacter(from: visible, options: [], range: range).location != NSNotFound
+            else { return }
+            let foreground = attributes[.foregroundColor] as? NSColor ?? .black
+            guard let color = foreground.usingColorSpace(.sRGB), color.alphaComponent > 0,
+                monochrome == nil || monochrome == color
+            else {
+                monochrome = nil
+                stop.pointee = true
+                return
+            }
+            monochrome = color
+        }
+        guard let color = monochrome else { return false }
+        // 色彩空间转换后，纯白的分量可能略小于 1。
+        let components = [color.redComponent, color.greenComponent, color.blueComponent]
+        return components.allSatisfy { abs($0) < 0.000001 } || components.allSatisfy { abs($0 - 1) < 0.000001 }
+    }
+
     /// 统一显示底色，并为没有有效背景的文字补底色，不修改富文本本身
     func richBackground(on background: NSColor, forPreview: Bool = false) -> NSColor? {
-        guard hasBgColor else { return nil }
         if let safeBgColor, safeBgColor.alphaComponent >= 1 { return safeBgColor }
 
         let foregrounds = (forPreview ? cachedPreviewForegrounds ?? [] : cachedRichForegrounds)
@@ -94,7 +132,8 @@ extension PasteboardModel {
                 return
             }
             guard attributes[.attachment] == nil else { return }
-            let foreground = attributes[.foregroundColor] as? NSColor ?? .textColor
+            // TextKit 对未指定前景色的文字默认绘制黑色。
+            let foreground = attributes[.foregroundColor] as? NSColor ?? .black
             guard !colors.contains(foreground),
                 source.rangeOfCharacter(from: visibleCharacters, options: [], range: range).location != NSNotFound
             else { return }
@@ -120,7 +159,6 @@ extension PasteboardModel {
     struct Colors {
         var background: NSColor?
         var foreground: NSColor?
-        var hasBackground = false
     }
 
     func computeColors() -> Colors {
@@ -130,7 +168,7 @@ extension PasteboardModel {
 
         if type == .color {
             let background = NSColor(hex: attributeString.string)
-            return Colors(background: background, foreground: contrastingNSColor(for: background), hasBackground: true)
+            return Colors(background: background, foreground: contrastingNSColor(for: background))
         }
 
         if pasteboardType == .string || type == .link {
@@ -140,7 +178,7 @@ extension PasteboardModel {
         if attributeString.length > 0,
             let background = attributeString.attribute(.backgroundColor, at: 0, effectiveRange: nil) as? NSColor
         {
-            return Colors(background: background, foreground: contrastingNSColor(for: background), hasBackground: true)
+            return Colors(background: background, foreground: contrastingNSColor(for: background))
         }
         return Colors()
     }

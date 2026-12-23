@@ -43,12 +43,17 @@ enum PasteboardTextPreparation {
                 preview = richText
             }
             guard !text.allSatisfy(\.isWhitespace) else { return nil }
-            let showText = preview.length > 300
-                ? preview.attributedSubstring(from: NSRange(location: 0, length: 300)) : preview
+            let showData: Data?
+            if preview.length > 300 {
+                showData = preview.attributedSubstring(from: NSRange(location: 0, length: 300))
+                    .toData(with: type)
+            } else {
+                showData = type == .string ? preview.toData(with: type) : data
+            }
             // 富文本按正文去重，与 generateUniqueId 的规则一致
             let identity = type == .string ? data : text.data(using: .utf8) ?? data
             return Content(
-                showData: showText.toData(with: type),
+                showData: showData,
                 tag: PasteboardModel.calculateTextTag(text, fallback: type == .string ? "string" : "rich"),
                 searchText: PasteboardModel.normalizeSearchText(text),
                 length: text.utf16.count,
