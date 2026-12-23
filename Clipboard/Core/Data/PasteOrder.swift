@@ -32,8 +32,8 @@ enum PasteOrder {
     }
 
     nonisolated static func orderedIDs(on database: Connection) throws -> [Int64] {
-        try database.prepare(Table("clip").select(Col.id).order(Col.sortOrder.desc, Col.id.desc))
-            .map { $0[Col.id] }
+        try database.prepareRowIterator(Table("clip").select(Col.id).order(Col.sortOrder.desc, Col.id.desc))
+            .map { try $0.get(Col.id) }
     }
 
     nonisolated static func promote(_ ids: [Int64], on database: Connection) throws {
@@ -55,11 +55,11 @@ enum PasteOrder {
         var result: [Int64] = []
         try database.transaction(.immediate) {
             let table = Table("clip")
-            let rows = try Array(
-                database.prepare(
-                    table.select(Col.id, Col.sortOrder).order(Col.sortOrder.desc, Col.id.desc)
-                ))
-            let previous = rows.map { $0[Col.id] }
+            let query = table.select(Col.id, Col.sortOrder).order(Col.sortOrder.desc, Col.id.desc)
+            let rows = try database.prepareRowIterator(query).map { row in
+                (id: try row.get(Col.id), order: try row.get(Col.sortOrder))
+            }
+            let previous = rows.map(\.id)
             let moved = Set(ids)
             guard !ids.isEmpty, moved.count == ids.count,
                 moved.isSubset(of: Set(previous))
@@ -79,7 +79,7 @@ enum PasteOrder {
             for index in reordered.indices where reordered[index] != previous[index] {
                 try database.run(
                     table.filter(Col.id == reordered[index]).update(
-                        Col.sortOrder <- rows[index][Col.sortOrder]
+                        Col.sortOrder <- rows[index].order
                     ))
             }
             result = reordered

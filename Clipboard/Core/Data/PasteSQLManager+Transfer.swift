@@ -132,7 +132,7 @@ extension PasteSQLManager {
             let columns = try sourceDb.prepare("PRAGMA table_info(clip)")
                 .compactMap { $0[1] as? String }
             let sourceOrder = columns.contains("sort_order") ? Col.sortOrder : Col.timestamp
-            let rows = try sourceDb.prepare(Table("clip").order(sourceOrder.desc, Col.id.desc))
+            let rows = try sourceDb.prepareRowIterator(Table("clip").order(sourceOrder.desc, Col.id.desc))
 
             var importedCount = 0
             var skippedCount = 0
@@ -143,7 +143,7 @@ extension PasteSQLManager {
                 let appIDs = try SourceAppSQL.importIDs(
                     from: sourceDb, into: destDb, normalized: columns.contains("app_id")
                 )
-                for row in rows {
+                while let row = try rows.failableNext() {
                     guard !Task.isCancelled else {
                         throw NSError(
                             domain: "ImportCancelled", code: -1,

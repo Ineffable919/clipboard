@@ -74,7 +74,8 @@ extension PasteSQLManager {
         guard let connection else { return [] }
         var infos: [PasteIdentity] = []
         let query = table.select(Col.id, Col.uniqueId, Col.type, Col.data, Col.timestamp, Col.group)
-        for row in try connection.prepare(query) {
+        let rows = try connection.prepareRowIterator(query)
+        while let row = try rows.failableNext() {
             let type = PasteboardType(row[Col.type])
             let correct = await PasteboardModel.generateUniqueId(for: type, data: row[Col.data])
             infos.append(

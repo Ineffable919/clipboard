@@ -52,10 +52,7 @@ extension PasteSQLManager {
         }
 
         do {
-            if let result = try connection?.prepare(query) {
-                return Array(result)
-            }
-            return []
+            return try connection?.prepareRowIterator(query).map { $0 } ?? []
         } catch {
             log.error("查询失败：\(error)")
             return []
@@ -112,13 +109,10 @@ extension PasteSQLManager {
             let query = table.select(distinct: Col.tag)
                 .filter(Col.tag != nil)
 
-            if let result = try connection?.prepare(query) {
-                for row in result {
-                    if let tag = try? row.get(Col.tag),
-                        !tag.isEmpty
-                    {
-                        tags.insert(tag)
-                    }
+            guard let rows = try connection?.prepareRowIterator(query) else { return [] }
+            while let row = try rows.failableNext() {
+                if let tag = try row.get(Col.tag), !tag.isEmpty {
+                    tags.insert(tag)
                 }
             }
             return Array(tags).sorted()
