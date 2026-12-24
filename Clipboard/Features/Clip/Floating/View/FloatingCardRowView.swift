@@ -211,11 +211,12 @@ final class FloatingCardRowView: NSView {
     }
 
     private func updateColors(for model: PasteboardModel) {
-        let (bgColor, tintColor) = model.colors()
+        let (bgColor, color) = model.colors()
         // 无需适配底色时与纯文本卡片保持一致。
         let hasBackground = model.type == .rich
             ? model.richBackground(on: .textBackgroundColor) != nil
             : model.cachedBackgroundColor != nil
+        let tintColor = hasBackground ? color : NSColor.labelColor.withAlphaComponent(0.7)
         backgroundView.layer?.backgroundColor = (hasBackground ? bgColor : .controlBackgroundColor).cgColor
         timestampLabel.textColor = tintColor
         badgeBgView.dynamicBackgroundColor = bgColor
