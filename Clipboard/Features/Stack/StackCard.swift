@@ -271,27 +271,42 @@ extension StackCard {
         CATransaction.setDisableActions(true)
         removeButton.isHidden = true
         layer.shadowOpacity = 0
+        let radius = layer.cornerRadius
+        let stripLayer = thumbnailStrip?.layer
+        layer.cornerRadius = 0
+        stripLayer?.cornerRadius = 0
         cacheDisplay(in: bounds, to: bitmap)
-        // cacheDisplay 忽略 maskedCorners，单独补绘缩略图左侧的直角。
-        if let strip = thumbnailStrip, let stripLayer = strip.layer,
-           let square = bitmapImageRepForCachingDisplay(in: bounds),
-           let context = NSGraphicsContext(bitmapImageRep: bitmap)?.cgContext {
-            let radius = stripLayer.cornerRadius
-            stripLayer.cornerRadius = 0
-            cacheDisplay(in: bounds, to: square)
-            stripLayer.cornerRadius = radius
-            if let image = square.cgImage {
-                context.clip(to: strip.frame.divided(atDistance: radius, from: .minXEdge).slice)
-                context.setBlendMode(.copy)
-                context.draw(image, in: bounds)
-            }
-        }
+        layer.cornerRadius = radius
+        stripLayer?.cornerRadius = radius
         layer.shadowOpacity = shadowOpacity
         removeButton.isHidden = wasHidden
         CATransaction.commit()
+        if let mask = roundedMask(pixels: NSSize(width: bitmap.pixelsWide, height: bitmap.pixelsHigh), radius: radius),
+           let context = NSGraphicsContext(bitmapImageRep: bitmap)?.cgContext {
+            context.setBlendMode(.destinationIn)
+            context.draw(mask, in: bounds)
+        }
         let image = NSImage(size: bounds.size)
         image.addRepresentation(bitmap)
         return image
+    }
+
+    private func roundedMask(pixels: NSSize, radius: CGFloat) -> CGImage? {
+        guard bounds.width > 0,
+              let context = CGContext(
+                  data: nil, width: Int(pixels.width), height: Int(pixels.height),
+                  bitsPerComponent: 8, bytesPerRow: 0, space: CGColorSpaceCreateDeviceRGB(),
+                  bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+              ) else { return nil }
+        let scale = pixels.width / bounds.width
+        context.scaleBy(x: scale, y: scale)
+        let shape = CALayer()
+        shape.frame = bounds
+        shape.cornerRadius = radius
+        shape.cornerCurve = .continuous
+        shape.backgroundColor = NSColor.black.cgColor
+        shape.render(in: context)
+        return context.makeImage()
     }
 }
 
