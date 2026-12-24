@@ -43,6 +43,10 @@ struct GeneralPreferencesCard: View {
                 title: .generalSound,
                 isOn: $soundEnabled
             )
+
+            Divider()
+
+            LanguageSettingsRow()
         }
         .settingsStyle()
         .onAppear {

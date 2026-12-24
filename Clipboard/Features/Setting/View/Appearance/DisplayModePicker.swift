@@ -7,7 +7,7 @@
 import AppKit
 import SwiftUI
 
-/// 使用系统复选框呈现互斥的显示模式，始终保留一个选项。
+/// 使用系统单选按钮呈现互斥的显示模式
 @available(macOS 26.0, *)
 struct DisplayModePicker: NSViewRepresentable {
     @Binding var selection: DisplayMode
@@ -21,7 +21,7 @@ struct DisplayModePicker: NSViewRepresentable {
 
         for mode in DisplayMode.allCases {
             let button = NSButton(
-                checkboxWithTitle: String(localized: mode.title),
+                radioButtonWithTitle: String(localized: mode.title),
                 target: context.coordinator,
                 action: #selector(Coordinator.selectMode(_:))
             )
@@ -54,7 +54,6 @@ struct DisplayModePicker: NSViewRepresentable {
             if mode != selection.wrappedValue {
                 selection.wrappedValue = mode
             }
-            syncButtons()
         }
 
         func syncButtons() {

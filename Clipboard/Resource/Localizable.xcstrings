@@ -284,6 +284,24 @@
         }
       }
     },
+    "appearanceIconSection" : {
+      "comment" : "Section title: menu bar and Dock icons",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menu Bar & Dock"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "菜单栏与 Dock"
+          }
+        }
+      }
+    },
     "appearanceModeDark" : {
       "comment" : "Appearance mode: dark",
       "extractionState" : "manual",
@@ -424,6 +442,42 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "鼠标位置"
+          }
+        }
+      }
+    },
+    "appearanceThemeSection" : {
+      "comment" : "Section title: theme and window background",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Theme"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "主题"
+          }
+        }
+      }
+    },
+    "appearanceWindowSection" : {
+      "comment" : "Section title: display mode and window position",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Window"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "窗口"
           }
         }
       }
@@ -1427,13 +1481,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dock Icon"
+            "value" : "Show in Dock"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dock图标"
+            "value" : "在 Dock 中显示"
           }
         }
       }
@@ -1571,13 +1625,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Menu Bar Icon"
+            "value" : "Show in Menu Bar"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "状态栏图标"
+            "value" : "在菜单栏中显示"
           }
         }
       }
@@ -1677,13 +1731,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Window background"
+            "value" : "Liquid Glass"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "窗口背景"
+            "value" : "Liquid Glass"
           }
         }
       }
@@ -1701,23 +1755,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "适中"
-          }
-        }
-      }
-    },
-    "glassSample" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aa"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aa"
           }
         }
       }

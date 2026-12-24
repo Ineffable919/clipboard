@@ -34,42 +34,22 @@ struct AppearanceSettingsView: View {
 
     var body: some View {
         ScrollView(.vertical) {
-            VStack(alignment: .leading, spacing: Const.space16) {
-                VStack(spacing: Const.space4) {
+            VStack(alignment: .leading, spacing: Const.space20) {
+                section(.appearanceThemeSection) {
                     AppearanceOptionsRow.theme(selection: $appearanceRaw)
-                        .frame(height: 92)
-
-                    Divider()
-                    LanguageSettingsRow()
-                }
-                .settingsStyle()
-
-                if #available(macOS 26.0, *) {
-                    VStack(spacing: Const.space4) {
-                        DisplayModeRow(displayMode: Binding(
-                            get: { displayMode },
-                            set: { displayMode = $0 }
-                        ))
-
-                        if displayMode == .floating {
-                            Divider()
-                            positionRow
-                        }
-
-                        #if DIRECT_DISTRIBUTION
+                    #if DIRECT_DISTRIBUTION
+                    if #available(macOS 26.0, *) {
                         if ClipGlassStyle.available.count > 1 {
                             Divider()
-                            AppearanceOptionsRow.glass()
-                                .frame(height: 92)
+                            GlassStyleRow(displayMode: displayMode)
                         }
-                        #endif
                     }
-                    .settingsStyle()
-                } else if displayMode == .floating {
-                    positionRow.settingsStyle()
+                    #endif
                 }
 
-                VStack(spacing: Const.space4) {
+                windowSection
+
+                section(.appearanceIconSection) {
                     SettingToggleRow(
                         title: .generalMenuBarIcon,
                         isOn: $showMenuBarIcon
@@ -91,15 +71,54 @@ struct AppearanceSettingsView: View {
                         scheduleDockIconUpdate(visible: newValue)
                     }
                 }
-                .settingsStyle()
             }
             .padding([.horizontal, .bottom], Const.space20)
+            .animation(.default, value: displayModeRaw)
         }
         .scrollIndicators(.automatic)
         .onChange(of: appearanceRaw, initial: true) { _, value in
             applyAppearance(AppearanceMode(rawValue: value) ?? .system)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+
+    @ViewBuilder
+    private var windowSection: some View {
+        if #available(macOS 26.0, *) {
+            section(.appearanceWindowSection) {
+                DisplayModeRow(displayMode: Binding(
+                    get: { displayMode },
+                    set: { displayMode = $0 }
+                ))
+
+                if displayMode == .floating {
+                    Divider()
+                    positionRow
+                }
+            }
+        } else if displayMode == .floating {
+            section(.appearanceWindowSection) {
+                positionRow
+            }
+        }
+    }
+
+    /// 带分区标题的设置卡片，与通用页分区样式一致
+    private func section(
+        _ title: LocalizedStringResource,
+        @ViewBuilder content: () -> some View
+    ) -> some View {
+        VStack(alignment: .leading, spacing: Const.space12) {
+            Text(title)
+                .font(.settingSection)
+                .fontWeight(.semibold)
+                .padding(.leading, Const.space10)
+
+            VStack(spacing: Const.space4) {
+                content()
+            }
+            .settingsStyle()
+        }
     }
 
     private var positionRow: some View {
@@ -143,59 +162,6 @@ struct AppearanceSettingsView: View {
             if visible {
                 NSApp.activate()
             }
-        }
-    }
-}
-
-// MARK: - 语言
-
-private struct LanguageSettingsRow: View {
-    @AppStorage(PrefKey.appLanguage.rawValue) private var languageRaw: String =
-        AppLanguage.system.rawValue
-    @State private var pendingLanguage: AppLanguage?
-
-    private var selectedLanguage: AppLanguage {
-        AppLanguage(rawValue: languageRaw) ?? .system
-    }
-
-    var body: some View {
-        SettingRow(title: Text(.language), verticalPadding: Const.space8) {
-            SettingMenu(
-                label: .language,
-                options: AppLanguage.allCases,
-                title: \.title,
-                selection: Binding(
-                    get: { selectedLanguage },
-                    set: { newValue in
-                        guard newValue != selectedLanguage else { return }
-                        pendingLanguage = newValue
-                    }
-                )
-            )
-            .fixedSize()
-        }
-        .alert(
-            Text(.languageRestartConfirmTitle),
-            isPresented: Binding(
-                get: { pendingLanguage != nil },
-                set: {
-                    if !$0 {
-                        pendingLanguage = nil
-                    }
-                }
-            )
-        ) {
-            Button(.commonCancel, role: .cancel) {
-                pendingLanguage = nil
-            }
-            Button(.commonConfirm) {
-                guard let lang = pendingLanguage else { return }
-                languageRaw = lang.rawValue
-                _ = lang.apply()
-                NSApplication.shared.relaunch()
-            }
-        } message: {
-            Text(.languageRestartConfirmMessage)
         }
     }
 }
