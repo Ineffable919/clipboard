@@ -46,6 +46,19 @@ final class FloatingCollectionItem: NSCollectionViewItem {
         )
     }
 
+    func dragImage() -> NSImage? {
+        guard let bitmap = view.bitmapImageRepForCachingDisplay(in: view.bounds) else { return nil }
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        cardView.updateSelection(isSelected: false, isFocused: isFocused)
+        view.cacheDisplay(in: view.bounds, to: bitmap)
+        cardView.updateSelection(isSelected: isSelected, isFocused: isFocused)
+        CATransaction.commit()
+        let image = NSImage(size: view.bounds.size)
+        image.addRepresentation(bitmap)
+        return image
+    }
+
     func setFocused(_ focused: Bool) {
         isFocused = focused
         cardView.updateSelection(isSelected: isSelected, isFocused: focused)

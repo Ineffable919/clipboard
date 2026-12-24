@@ -89,8 +89,8 @@ final class StackList: NSView {
     }
 
     static func configureMotion(_ context: NSAnimationContext) {
-        context.duration = 0.32
-        context.timingFunction = CAMediaTimingFunction(controlPoints: 0.25, 0.53, 0.32, 1)
+        context.duration = DragPreview.shiftDuration
+        context.timingFunction = DragPreview.shiftTiming
     }
 
     private func arrange(_ order: [StackCard], animated: Bool, height: CGFloat? = nil) {

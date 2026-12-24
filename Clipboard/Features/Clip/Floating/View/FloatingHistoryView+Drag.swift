@@ -11,12 +11,15 @@ import AppKit
 
 extension FloatingHistoryView {
     func handleDragMoved(_ screenPoint: NSPoint) {
+        drag?.preview.move(to: screenPoint)
         guard let window else { return }
         let visibleRect = convert(bounds, to: nil)
         let screenRect = window.convertToScreen(visibleRect)
         if !screenRect.contains(screenPoint),
             ClipFloatingWindowController.shared.isVisible
         {
+            drag?.insertion = nil
+            clearOffsets(animated: false)
             ClipFloatingWindowController.shared.toggleWindow()
         }
     }
@@ -43,10 +46,18 @@ extension FloatingHistoryView {
 extension FloatingHistoryView {
     func collectionView(
         _: NSCollectionView,
-        canDragItemsAt _: Set<IndexPath>,
+        canDragItemsAt paths: Set<IndexPath>,
         with _: NSEvent
     ) -> Bool {
-        true
+        guard drag?.pending != true else { return false }
+        drag?.preview.reset()
+        // 在 AppKit 隐藏原卡片前截取可见项，避免截图时切换视图可见性
+        dragImages.removeAll()
+        for case let card as FloatingCollectionItem in collectionView.visibleItems() {
+            guard let path = collectionView.indexPath(for: card), paths.contains(path) else { continue }
+            dragImages[path] = card.dragImage()
+        }
+        return true
     }
 
     func collectionView(
@@ -59,7 +70,7 @@ extension FloatingHistoryView {
 
     func collectionView(
         _: NSCollectionView,
-        draggingSession session: NSDraggingSession, willBeginAt _: NSPoint,
+        draggingSession session: NSDraggingSession, willBeginAt point: NSPoint,
         forItemsAt indexPaths: Set<IndexPath>
     ) {
         collectionView.draggedItems = indexPaths.sorted()
@@ -69,6 +80,38 @@ extension FloatingHistoryView {
         if !extraURLs.isEmpty {
             session.draggingPasteboard.writeObjects(extraURLs)
         }
+        drag = FloatingDrag(items: collectionView.draggedItems, paths: indexPaths, revision: dataStore.filterRevision)
+        drag?.begin(in: collectionView, session: session, at: point, images: dragImages)
+        dragImages.removeAll()
+    }
+
+    func collectionView(
+        _: NSCollectionView, draggingSession _: NSDraggingSession,
+        endedAt _: NSPoint, dragOperation: NSDragOperation
+    ) {
+        guard let drag else { return }
+        guard window?.isVisible == true, dragOperation != .copy else {
+            cancelDragLayout()
+            return
+        }
+        if !drag.pending { finishDrag() }
+    }
+
+    func collectionView(
+        _: NSCollectionView, willDisplay item: NSCollectionViewItem, forRepresentedObjectAt path: IndexPath
+    ) {
+        if let drag, drag.preview.isLanding {
+            if dataSource.itemIdentifier(for: path) == drag.items.first { item.view.alphaValue = 0 }
+        } else {
+            drag?.arrange(item.view, row: path.item, stride: rowStride, animated: false)
+        }
+    }
+
+    func collectionView(
+        _: NSCollectionView, didEndDisplaying item: NSCollectionViewItem, forRepresentedObjectAt _: IndexPath
+    ) {
+        item.view.alphaValue = 1
+        FloatingDrag.shift(item.view, by: 0, animated: false)
     }
 
     func collectionView(
@@ -77,6 +120,20 @@ extension FloatingHistoryView {
         proposedIndexPath _: AutoreleasingUnsafeMutablePointer<NSIndexPath>,
         dropOperation _: UnsafeMutablePointer<NSCollectionView.DropOperation>
     ) -> NSDragOperation {
+        if draggingInfo.draggingSource as? NSCollectionView === collectionView {
+            guard let drag, drag.revision == dataStore.filterRevision, !dataStore.isReordering else { return [] }
+            let point = collectionView.convert(draggingInfo.draggingLocation, from: nil)
+            let position = (point.y - scrollInsets.top - displayMode.cardHeight / 2) / rowStride
+            let index = min(dataList.count, max(0, Int(floor(position)) + 1))
+            if drag.insertion != index {
+                drag.insertion = index
+                for item in collectionView.visibleItems() {
+                    guard let path = collectionView.indexPath(for: item) else { continue }
+                    drag.arrange(item.view, row: path.item, stride: rowStride, animated: true)
+                }
+            }
+            return .move
+        }
         guard !(draggingInfo.draggingSource is NSCollectionView) else { return [] }
         let pasteboard = draggingInfo.draggingPasteboard
         guard pasteboard.canReadItem(withDataConformingToTypes: Self.dropSupportedTypes) else { return [] }
@@ -90,6 +147,9 @@ extension FloatingHistoryView {
         indexPath _: IndexPath,
         dropOperation _: NSCollectionView.DropOperation
     ) -> Bool {
+        if draggingInfo.draggingSource as? NSCollectionView === collectionView {
+            return acceptReorder()
+        }
         let accepted = dataStore.addNewItem(
             draggingInfo.draggingPasteboard,
             sourceApp: dragSourceApp,
@@ -100,4 +160,86 @@ extension FloatingHistoryView {
     }
 
     private static let dropSupportedTypes = PasteboardType.supportTypes.map(\.rawValue)
+}
+
+extension FloatingHistoryView {
+    private var rowStride: CGFloat { displayMode.cardHeight + displayMode.cardSpacing }
+
+    private func acceptReorder() -> Bool {
+        guard let drag, let index = drag.insertion, drag.revision == dataStore.filterRevision,
+            !dataStore.isReordering else { return false }
+        let ids = drag.items.compactMap(\.id)
+        guard ids.count == drag.items.count,
+            let plan = ReorderPlan.neighbors(in: dataList, moving: ids, at: index)
+        else { return false }
+        drag.pending = true
+        Task { [weak self] in
+            guard let self, self.drag === drag else { return }
+            guard drag.revision == dataStore.filterRevision,
+                await dataStore.reorderItems(ids, before: plan.before, after: plan.after)
+            else {
+                if self.drag === drag { finishDrag() }
+                NSSound.beep()
+                return
+            }
+        }
+        return true
+    }
+
+    func applyReorder(_ items: [PasteboardModel]) {
+        let local = drag?.pending == true
+        if local { clearOffsets(animated: false) }
+        let selectedID = dataList.indices.contains(selectedIndex) ? dataList[selectedIndex].id : nil
+        dataList = items
+        selectedIndex = items.firstIndex { $0.id == selectedID } ?? 0
+        var snapshot = NSDiffableDataSourceSnapshot<Int, PasteboardModel>()
+        snapshot.appendSections([0])
+        snapshot.appendItems(items)
+        let finish = { [weak self] in
+            guard let self else { return }
+            restoreSelection()
+            updateQuickPasteDisplay()
+            if local { finishDrag() }
+        }
+        if local {
+            dataSource.applyIncrementally(snapshot, completion: finish)
+        } else {
+            dataSource.apply(snapshot, animatingDifferences: true, completion: finish)
+        }
+    }
+
+    private func clearOffsets(animated: Bool) {
+        for item in collectionView.visibleItems() {
+            FloatingDrag.shift(item.view, by: 0, animated: animated)
+            item.view.alphaValue = 1
+        }
+    }
+
+    func cancelDragLayout() {
+        guard let drag else { return }
+        self.drag = nil
+        clearOffsets(animated: false)
+        drag.preview.reset()
+    }
+
+    func finishDrag() {
+        guard let drag else { return }
+        clearOffsets(animated: !drag.pending)
+        drag.pending = false
+        drag.insertion = nil
+        guard drag.preview.isVisible, let model = drag.items.first,
+            let path = dataSource.indexPath(for: model), let view = collectionView.item(at: path)?.view
+        else {
+            cancelDragLayout()
+            return
+        }
+        view.alphaValue = 0
+        drag.preview.land(in: collectionView) { [weak self] in
+            guard let self, let path = dataSource.indexPath(for: model) else { return nil }
+            return collectionView.item(at: path)?.view
+        } completion: { [weak self] in
+            self?.collectionView.item(at: path)?.view.alphaValue = 1
+            self?.drag = nil
+        }
+    }
 }

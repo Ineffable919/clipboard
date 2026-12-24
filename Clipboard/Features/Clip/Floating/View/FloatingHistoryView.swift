@@ -44,6 +44,8 @@ final class FloatingHistoryView: NSView {
     var selectedIndex: Int = 0
     var isQuickPastePressed: Bool = false
     var isPlainTextModifierPressed: Bool = false
+    var dragImages: [IndexPath: NSImage] = [:]
+    var drag: FloatingDrag?
     var dragSourceApp: NSRunningApplication?
 
     var onActivateSearch: ((String?) -> Void)?
@@ -128,6 +130,7 @@ final class FloatingHistoryView: NSView {
     private func configurePresenter() {
         presenter.applyFull = { [weak self] items, animating, completion in
             guard let self else { return }
+            cancelDragLayout()
             dataList = items
             applySnapshot(animating: animating, completion: completion)
         }
@@ -177,16 +180,7 @@ final class FloatingHistoryView: NSView {
     private func setupReorder() {
         presenter.applyReorder = { [weak self] items in
             guard let self else { return }
-            let selectedID = dataList.indices.contains(selectedIndex) ? dataList[selectedIndex].id : nil
-            dataList = items
-            selectedIndex = items.firstIndex { $0.id == selectedID } ?? 0
-            var snapshot = NSDiffableDataSourceSnapshot<Int, PasteboardModel>()
-            snapshot.appendSections([0])
-            snapshot.appendItems(items)
-            dataSource.apply(snapshot, animatingDifferences: true) { [weak self] in
-                self?.restoreSelection()
-                self?.updateQuickPasteDisplay()
-            }
+            applyReorder(items)
         }
     }
 

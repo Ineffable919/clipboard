@@ -95,20 +95,11 @@ extension ClipMainViewController {
     private func reorderPlan(at indexPath: IndexPath) -> (before: Int64?, after: Int64?)? {
         guard indexPath.section == 0 else { return nil }
         let items = diffableDataSource.snapshot().itemIdentifiers
-        let ids = items.compactMap(\.id)
-        guard ids.count == items.count, (0...ids.count).contains(indexPath.item) else { return nil }
-        let moved = Set(draggedIDs)
-        let before = ids.dropFirst(indexPath.item).first { !moved.contains($0) }
-        let after = ids.prefix(indexPath.item).last { !moved.contains($0) }
-        guard before != nil || after != nil else { return nil }
-        var expected = ids.filter { !moved.contains($0) }
-        let destination = before.flatMap { expected.firstIndex(of: $0) } ?? expected.count
-        expected.insert(contentsOf: draggedIDs, at: destination)
-        return expected == ids ? nil : (before, after)
+        return ReorderPlan.neighbors(in: items, moving: draggedIDs, at: indexPath.item)
     }
 
     func canAcceptReorder(at indexPath: IndexPath) -> Bool {
-        // 入口已校验可排序状态，快照更新或拖拽结束时清空缓存。
+        // 入口已校验可排序状态，快照更新或拖拽结束时清空缓存
         if let reorderHover, reorderHover.index == indexPath {
             return reorderHover.accepted
         }
