@@ -140,7 +140,7 @@ final class StackList: NSView {
         let incoming = source == nil || source is CardDragView
         if incoming, !sender.draggingSourceOperationMask.contains(.copy) { return [] }
         if !incoming, source as? StackDragging !== dragging { return .copy }
-        if let event = NSApp.currentEvent { autoscroll(with: event) }
+        scrollNearEdge(at: sender.draggingLocation)
         let point = convert(sender.draggingLocation, from: nil)
         if incoming {
             previewExternalDrop(at: insertionIndex(at: point.y, excluding: nil))
@@ -155,6 +155,28 @@ final class StackList: NSView {
             arrange(order, animated: !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion)
         }
         return .move
+    }
+
+    /// 拖拽期间 NSApp.currentEvent 不是当前拖拽位置（可能是起拖事件或其他窗口的事件）
+    /// 不能用 autoscroll(with:)；只在光标靠近可视区上下边缘时按当前拖拽位置滚动
+    private func scrollNearEdge(at location: NSPoint) {
+        guard let clip = enclosingScrollView?.contentView else { return }
+        let bounds = clip.bounds
+        let point = clip.convert(location, from: nil)
+        guard (bounds.minX...bounds.maxX).contains(point.x) else { return }
+        let edge: CGFloat = 24
+        let top = point.y - bounds.minY
+        let bottom = bounds.maxY - point.y
+        let distance = min(top, bottom)
+        guard distance < edge else { return }
+        // clip 随 isFlipped 的文档视图翻转，minY 在顶部
+        let step = (edge - max(0, distance)) / edge * 12
+        var next = bounds
+        next.origin.y += top < bottom ? -step : step
+        let origin = clip.constrainBoundsRect(next).origin
+        guard origin != bounds.origin else { return }
+        clip.scroll(to: origin)
+        enclosingScrollView?.reflectScrolledClipView(clip)
     }
 
     private func insertionIndex(at location: CGFloat, excluding card: StackCard?) -> Int {
