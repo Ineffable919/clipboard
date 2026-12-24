@@ -50,13 +50,20 @@ extension FloatingHistoryView {
         with _: NSEvent
     ) -> Bool {
         guard drag?.pending != true else { return false }
-        drag?.preview.reset()
-        // 在 AppKit 隐藏原卡片前截取可见项，避免截图时切换视图可见性
-        dragImages.removeAll()
-        for case let card as FloatingCollectionItem in collectionView.visibleItems() {
-            guard let path = collectionView.indexPath(for: card), paths.contains(path) else { continue }
-            dragImages[path] = card.dragImage()
+        cancelDragLayout()
+        let items = paths.sorted().compactMap { path in
+            dataList.indices.contains(path.item) ? dataList[path.item] : nil
         }
+        guard !items.isEmpty, items.count == paths.count else { return false }
+        let drag = FloatingDrag(items: items, paths: paths, revision: dataStore.filterRevision)
+        // 单卡先显示独立预览，再让 AppKit 隐藏原卡片
+        if paths.count == 1, let path = paths.first {
+            guard let card = collectionView.item(at: path) as? FloatingCollectionItem,
+                let image = card.dragImage() else { return false }
+            drag.preview.show(image, from: card.view)
+            guard drag.preview.isVisible else { return false }
+        }
+        self.drag = drag
         return true
     }
 
@@ -71,18 +78,18 @@ extension FloatingHistoryView {
     func collectionView(
         _: NSCollectionView,
         draggingSession session: NSDraggingSession, willBeginAt point: NSPoint,
-        forItemsAt indexPaths: Set<IndexPath>
+        forItemsAt _: Set<IndexPath>
     ) {
-        collectionView.draggedItems = indexPaths.sorted()
-            .filter { $0.item < dataList.count }
-            .map { dataList[$0.item] }
+        guard let drag else { return }
+        collectionView.draggedItems = drag.items
         let extraURLs = collectionView.draggedItems.flatMap(\.extraDragFileURLs)
         if !extraURLs.isEmpty {
             session.draggingPasteboard.writeObjects(extraURLs)
         }
-        drag = FloatingDrag(items: collectionView.draggedItems, paths: indexPaths, revision: dataStore.filterRevision)
-        drag?.begin(in: collectionView, session: session, at: point, images: dragImages)
-        dragImages.removeAll()
+        if drag.preview.isVisible {
+            drag.preview.anchor(at: point)
+            session.animatesToStartingPositionsOnCancelOrFail = false
+        }
     }
 
     func collectionView(

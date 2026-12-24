@@ -44,7 +44,6 @@ final class FloatingHistoryView: NSView {
     var selectedIndex: Int = 0
     var isQuickPastePressed: Bool = false
     var isPlainTextModifierPressed: Bool = false
-    var dragImages: [IndexPath: NSImage] = [:]
     var drag: FloatingDrag?
     var dragSourceApp: NSRunningApplication?
 
