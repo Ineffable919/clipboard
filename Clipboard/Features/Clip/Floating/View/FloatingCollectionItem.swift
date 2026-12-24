@@ -46,6 +46,17 @@ final class FloatingCollectionItem: NSCollectionViewItem {
         )
     }
 
+    override var draggingImageComponents: [NSDraggingImageComponent] {
+        guard let history = collectionView?.delegate as? FloatingHistoryView,
+            let drag = history.drag else { return super.draggingImageComponents }
+        if drag.preview.isVisible { return [] }
+        guard let image = dragImage() else { return super.draggingImageComponents }
+        let component = NSDraggingImageComponent(key: .icon)
+        component.contents = image
+        component.frame = view.bounds
+        return [component]
+    }
+
     func dragImage() -> NSImage? {
         guard let bitmap = view.bitmapImageRepForCachingDisplay(in: view.bounds) else { return nil }
         CATransaction.begin()

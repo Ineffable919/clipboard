@@ -22,32 +22,6 @@ final class FloatingDrag {
         rows = IndexSet(paths.map(\.item))
     }
 
-    func begin(
-        in collection: NSCollectionView, session: NSDraggingSession,
-        at point: NSPoint, images: [IndexPath: NSImage]
-    ) {
-        let paths = rows.map { IndexPath(item: $0, section: 0) }
-        session.enumerateDraggingItems(
-            options: [], for: collection, classes: [NSPasteboardItem.self], searchOptions: [:]
-        ) { item, index, _ in
-            guard paths.indices.contains(index),
-                let card = collection.item(at: paths[index]) as? FloatingCollectionItem,
-                let image = images[paths[index]]
-            else { return }
-            let view = card.cardView
-            if paths.count > 1 {
-                item.setDraggingFrame(view.convert(view.bounds, to: collection), contents: image)
-                return
-            }
-            self.preview.show(image, from: view)
-            guard self.preview.isVisible else { return }
-            self.preview.anchor(at: point)
-            item.setDraggingFrame(item.draggingFrame, contents: nil)
-            view.alphaValue = 0
-        }
-        if preview.isVisible { session.animatesToStartingPositionsOnCancelOrFail = false }
-    }
-
     func arrange(_ view: NSView, row: Int, stride: CGFloat, animated: Bool) {
         let moved = rows.contains(row)
         view.alphaValue = moved && (preview.isVisible || (items.count > 1 && insertion != nil)) ? 0 : 1
