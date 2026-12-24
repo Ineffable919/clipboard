@@ -11,7 +11,7 @@ import SwiftUI
 
 struct GeneralSettingView: View {
     var body: some View {
-        let content = ScrollView(.vertical) {
+        ScrollView(.vertical) {
             VStack(alignment: .leading, spacing: 20) {
                 GeneralPreferencesCard()
                 PasteItemsSettingsSection()
@@ -21,12 +21,6 @@ struct GeneralSettingView: View {
         }
         .scrollIndicators(.automatic)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-
-        if #available(macOS 26.0, *) {
-            content.scrollEdgeEffectStyle(.soft, for: .top)
-        } else {
-            content
-        }
     }
 }
 
