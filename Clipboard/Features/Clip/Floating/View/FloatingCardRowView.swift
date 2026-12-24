@@ -237,6 +237,14 @@ final class FloatingCardRowView: NSView {
 
     // MARK: - Layout
 
+    /// 起拖时 AppKit 会立即隐藏原卡片，可能早于预览窗口上屏而闪出空白；拖拽期间改由 alphaValue 控制显隐
+    var holdsDuringDrag = false
+
+    override var isHidden: Bool {
+        get { super.isHidden }
+        set { super.isHidden = holdsDuringDrag ? false : newValue }
+    }
+
     override func viewDidChangeEffectiveAppearance() {
         super.viewDidChangeEffectiveAppearance()
         effectiveAppearance.performAsCurrentDrawingAppearance {

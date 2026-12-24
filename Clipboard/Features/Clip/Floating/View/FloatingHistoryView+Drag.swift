@@ -56,12 +56,13 @@ extension FloatingHistoryView {
         }
         guard !items.isEmpty, items.count == paths.count else { return false }
         let drag = FloatingDrag(items: items, paths: paths, revision: dataStore.filterRevision)
-        // 单卡先显示独立预览，再让 AppKit 隐藏原卡片
         if paths.count == 1, let path = paths.first {
             guard let card = collectionView.item(at: path) as? FloatingCollectionItem,
                 let image = card.dragImage() else { return false }
             drag.preview.show(image, from: card.view)
             guard drag.preview.isVisible else { return false }
+            // 原卡片保持可见，待首次 validateDrop 时由 arrange 隐藏，此时预览已上屏
+            card.cardView.holdsDuringDrag = true
         }
         self.drag = drag
         return true
@@ -118,6 +119,7 @@ extension FloatingHistoryView {
         _: NSCollectionView, didEndDisplaying item: NSCollectionViewItem, forRepresentedObjectAt _: IndexPath
     ) {
         item.view.alphaValue = 1
+        (item as? FloatingCollectionItem)?.cardView.holdsDuringDrag = false
         FloatingDrag.shift(item.view, by: 0, animated: false)
     }
 
@@ -219,6 +221,7 @@ extension FloatingHistoryView {
         for item in collectionView.visibleItems() {
             FloatingDrag.shift(item.view, by: 0, animated: animated)
             item.view.alphaValue = 1
+            (item as? FloatingCollectionItem)?.cardView.holdsDuringDrag = false
         }
     }
 
