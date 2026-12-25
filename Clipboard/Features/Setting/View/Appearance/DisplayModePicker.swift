@@ -8,7 +8,6 @@ import AppKit
 import SwiftUI
 
 /// 使用系统单选按钮呈现互斥的显示模式
-@available(macOS 26.0, *)
 struct DisplayModePicker: NSViewRepresentable {
     @Binding var selection: DisplayMode
 

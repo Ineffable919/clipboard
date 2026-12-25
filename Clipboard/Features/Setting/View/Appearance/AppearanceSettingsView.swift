@@ -82,22 +82,15 @@ struct AppearanceSettingsView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
-    @ViewBuilder
     private var windowSection: some View {
-        if #available(macOS 26.0, *) {
-            section(.appearanceWindowSection) {
-                DisplayModeRow(displayMode: Binding(
-                    get: { displayMode },
-                    set: { displayMode = $0 }
-                ))
+        section(.appearanceWindowSection) {
+            DisplayModeRow(displayMode: Binding(
+                get: { displayMode },
+                set: { displayMode = $0 }
+            ))
 
-                if displayMode == .floating {
-                    Divider()
-                    positionRow
-                }
-            }
-        } else if displayMode == .floating {
-            section(.appearanceWindowSection) {
+            if displayMode == .floating {
+                Divider()
                 positionRow
             }
         }
@@ -168,7 +161,6 @@ struct AppearanceSettingsView: View {
 
 // MARK: - 显示模式行
 
-@available(macOS 26.0, *)
 private struct DisplayModeRow: View {
     @Binding var displayMode: DisplayMode
 
