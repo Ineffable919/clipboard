@@ -86,6 +86,12 @@ final class PreviewFooterBar: NSView {
     // MARK: - Layout
 
     private func setupLayout() {
+        // 长链接或路径不能撑大弹窗，否则会超出调用侧限定的宽度并遮住主窗口
+        for label in [firstLineLabel, secondLineLabel] {
+            label.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+        }
+        infoStack.setClippingResistancePriority(.defaultLow, for: .horizontal)
+
         addSubview(infoStack)
         addSubview(finderButton)
         addSubview(browserButton)
