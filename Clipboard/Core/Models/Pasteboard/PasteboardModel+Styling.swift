@@ -167,7 +167,8 @@ extension PasteboardModel {
         }
 
         if type == .color {
-            let background = NSColor(hex: attributeString.string)
+            let text = attributeString.string
+            let background = NSColor(css: text) ?? NSColor(hex: text)
             return Colors(background: background, foreground: contrastingNSColor(for: background))
         }
 
