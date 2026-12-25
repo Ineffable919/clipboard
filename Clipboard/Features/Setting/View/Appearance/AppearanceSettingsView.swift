@@ -38,12 +38,12 @@ struct AppearanceSettingsView: View {
                 section(.appearanceThemeSection) {
                     AppearanceOptionsRow.theme(selection: $appearanceRaw)
                     #if DIRECT_DISTRIBUTION
-                    if #available(macOS 26.0, *) {
-                        if ClipGlassStyle.available.count > 1 {
-                            Divider()
-                            GlassStyleRow(displayMode: displayMode)
+                        if #available(macOS 26.0, *) {
+                            if ClipGlassStyle.available.count > 1 {
+                                Divider()
+                                GlassStyleRow(displayMode: displayMode)
+                            }
                         }
-                    }
                     #endif
                 }
 
@@ -84,10 +84,11 @@ struct AppearanceSettingsView: View {
 
     private var windowSection: some View {
         section(.appearanceWindowSection) {
-            DisplayModeRow(displayMode: Binding(
-                get: { displayMode },
-                set: { displayMode = $0 }
-            ))
+            DisplayModeRow(
+                displayMode: Binding(
+                    get: { displayMode },
+                    set: { displayMode = $0 }
+                ))
 
             if displayMode == .floating {
                 Divider()
@@ -115,10 +116,11 @@ struct AppearanceSettingsView: View {
     }
 
     private var positionRow: some View {
-        WindowPositionRow(windowPosition: Binding(
-            get: { windowPosition },
-            set: { windowPosition = $0 }
-        ))
+        WindowPositionRow(
+            windowPosition: Binding(
+                get: { windowPosition },
+                set: { windowPosition = $0 }
+            ))
     }
 
     private func applyAppearance(_ mode: AppearanceMode) {
