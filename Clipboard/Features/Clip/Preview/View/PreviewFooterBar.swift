@@ -152,6 +152,10 @@ final class PreviewFooterBar: NSView {
             setWrappedText(path, suffix: fileSize.map { " · \($0)" } ?? "")
         } else if showLinkPreview {
             setWrappedText(model.attributeString.string)
+        } else if model.type == .color {
+            firstLineLabel.attributedStringValue = colorText(model.attributeString.string)
+            secondLineLabel.stringValue = ""
+            secondLineLabel.isHidden = true
         } else if model.pasteboardType.isText(), !showLinkPreview {
             firstLineLabel.stringValue = model.introString()
             secondLineLabel.stringValue = ""
@@ -191,6 +195,22 @@ final class PreviewFooterBar: NSView {
     }
 
     // MARK: - Private
+
+    private func colorText(_ css: String) -> NSAttributedString {
+        let font = firstLineLabel.font ?? .systemFont(ofSize: NSFont.systemFontSize)
+        let result = NSMutableAttributedString()
+        func append(_ text: String, _ color: NSColor) {
+            result.append(NSAttributedString(string: text, attributes: [.font: font, .foregroundColor: color]))
+        }
+        for (name, value) in NSColor(css: css)?.components ?? [] {
+            if result.length > 0 {
+                append("  ·  ", .tertiaryLabelColor)
+            }
+            append("\(name) ", .tertiaryLabelColor)
+            append(value, .secondaryLabelColor)
+        }
+        return result
+    }
 
     private func setWrappedText(_ text: String, suffix: String = "") {
         let font = firstLineLabel.font ?? .systemFont(ofSize: NSFont.systemFontSize)
