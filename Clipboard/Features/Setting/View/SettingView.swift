@@ -89,19 +89,6 @@ struct SettingSidebarView: View {
                 .padding(.bottom, Const.space12)
                 .padding(.horizontal, Const.space8)
         }
-        .onAppear {
-            viewModel.refreshAccessibilityPermission()
-            Task { @MainActor in
-                isSidebarFocused = true
-            }
-        }
-        .onReceive(
-            NotificationCenter.default.publisher(
-                for: NSApplication.didBecomeActiveNotification
-            )
-        ) { _ in
-            viewModel.refreshAccessibilityPermission()
-        }
     }
 }
 

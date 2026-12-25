@@ -42,6 +42,7 @@ class SettingWindowController: NSWindowController {
         window.titlebarAppearsTransparent = true
 
         super.init(window: window)
+        window.delegate = self
         updateWindowTitle()
 
         window.onCommandW = { [weak self] in
@@ -114,5 +115,11 @@ class SettingWindowController: NSWindowController {
         if window.isVisible, !window.isMiniaturized {
             window.miniaturize(nil)
         }
+    }
+}
+
+extension SettingWindowController: NSWindowDelegate {
+    func windowDidBecomeKey(_: Notification) {
+        viewModel.refreshAccessibilityPermission()
     }
 }
