@@ -9,10 +9,18 @@ import AppKit
 
 final class PreviewTextScrollView: NSScrollView {
     private var tracksGesture = false
+    /// 独立窗口交给系统缩放以保持阅读位置，Popover 尺寸变化仍回到顶部
+    var keepsPosition = false {
+        didSet {
+            guard keepsPosition, let textView = documentView as? NSTextView else { return }
+            textView.minSize = .zero
+            textView.maxSize = NSSize(width: CGFloat.greatestFiniteMagnitude, height: .greatestFiniteMagnitude)
+        }
+    }
 
     func resizeDocument(from oldSize: NSSize) {
         let size = contentSize
-        guard let textView = documentView as? NSTextView, size.width > 0,
+        guard !keepsPosition, let textView = documentView as? NSTextView, size.width > 0,
             frame.size != oldSize || textView.frame.width != size.width
         else { return }
 

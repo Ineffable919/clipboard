@@ -64,6 +64,12 @@ final class ClipPreviewContentView: NSView {
         currentContentView = nil
     }
 
+    func fillWindow() {
+        (currentContentView as? PreviewImageView)?.fillWindow()
+        (currentContentView as? PreviewTextContentView)?.fillWindow()
+        (currentContentView as? PreviewMarkdownView)?.fillWindow()
+    }
+
     static func webPreviewURL(for model: PasteboardModel) -> URL? {
         guard model.type == .link, PasteUserDefaults.enableLinkPreview, model.isLink else { return nil }
         return model.attributeString.string.asCompleteURL()

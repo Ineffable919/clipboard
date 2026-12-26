@@ -192,6 +192,8 @@ final class PreviewPillButton: NSView {
 
     // MARK: - Click
 
+    override var mouseDownCanMoveWindow: Bool { false }
+
     override func mouseDown(with event: NSEvent) {
         if #available(macOS 27.0, *), interactiveGlass {
             super.mouseDown(with: event)

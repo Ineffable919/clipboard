@@ -19,7 +19,7 @@ final class ClipPreviewPopover: NSPopover {
     var onCreateChip: ((PasteboardModel) -> Void)?
     var onDidClose: (() -> Void)?
 
-    private let previewVC = ClipPreviewController()
+    private var previewVC = ClipPreviewController()
     private nonisolated(unsafe) var keyMonitor: Any?
 
     // MARK: - Init
@@ -28,16 +28,7 @@ final class ClipPreviewPopover: NSPopover {
         super.init()
         behavior = .transient
         animates = true
-        contentViewController = previewVC
-        previewVC.onSizeChange = { [weak self] size, animated in
-            guard let self, contentSize != size else { return }
-            let wasAnimated = animates
-            animates = wasAnimated && animated
-            contentSize = size
-            animates = wasAnimated
-        }
-
-        _ = previewVC.view
+        mountController()
 
         installKeyMonitor()
         // delegate 由宿主控制器占用，关闭完成改用通知回收
@@ -112,6 +103,38 @@ final class ClipPreviewPopover: NSPopover {
 
     func refreshHeader() {
         previewVC.refreshHeader()
+    }
+
+    private func mountController() {
+        contentViewController = previewVC
+        previewVC.onSizeChange = { [weak self] size, animated in
+            guard let self, contentSize != size else { return }
+            let wasAnimated = animates
+            animates = wasAnimated && animated
+            contentSize = size
+            animates = wasAnimated
+        }
+        previewVC.onDrag = { [weak self] in self?.detach() }
+        _ = previewVC.view
+    }
+
+    /// 把现有预览视图整体移入独立窗口，避免重新加载造成闪烁
+    private func detach() {
+        guard isShown, let window = previewVC.view.window else { return }
+        let frame = window.convertToScreen(previewVC.view.convert(previewVC.view.bounds, to: nil))
+        let detached = previewVC
+        let (pin, unpin, create) = (onPinToChip, onUnpin, onCreateChip)
+
+        let wasAnimated = animates
+        animates = false
+        previewVC = ClipPreviewController()
+        mountController()
+        close()
+        animates = wasAnimated
+
+        let controller = PreviewWindowController(content: detached, frame: frame)
+        controller.bindActions(onPinToChip: pin, onUnpin: unpin, onCreateChip: create)
+        controller.drag()
     }
 
     private func cleanup() {

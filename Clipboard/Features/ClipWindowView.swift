@@ -7,7 +7,7 @@
 
 import Cocoa
 
-final class ClipWindowView: NSPanel {
+class ClipWindowView: NSPanel {
     func configureCommonSettings() {
         level = .statusBar
         isOpaque = false

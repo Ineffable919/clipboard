@@ -107,6 +107,9 @@ final class PreviewHeaderBar: NSView {
         fatalError()
     }
 
+    // 顶部与系统标题栏重叠，拖动交给预览根视图处理
+    override var mouseDownCanMoveWindow: Bool { false }
+
     // MARK: - Layout
 
     private func setupLayout() {
