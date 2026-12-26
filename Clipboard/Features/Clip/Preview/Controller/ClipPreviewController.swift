@@ -21,7 +21,7 @@ final class ClipPreviewController: NSViewController {
 
     // MARK: - State
 
-    private var model: PasteboardModel?
+    private(set) var model: PasteboardModel?
     private var defaultBrowserName: String?
     private var defaultAppForFile: String?
     private var fileSize: String?
@@ -36,6 +36,7 @@ final class ClipPreviewController: NSViewController {
     var onUnpin: ((PasteboardModel) -> Void)?
     var onCreateChip: ((PasteboardModel) -> Void)?
     var onSizeChange: ((NSSize, Bool) -> Void)?
+    var onDrag: (() -> Void)?
 
     // MARK: - Subviews
 
@@ -48,7 +49,10 @@ final class ClipPreviewController: NSViewController {
     // MARK: - Lifecycle
 
     override func loadView() {
-        view = NSView()
+        let dragView = PreviewDragView()
+        dragView.excludedView = contentView
+        dragView.onDrag = { [weak self] in self?.onDrag?() }
+        view = dragView
         view.wantsLayer = true
     }
 
@@ -119,6 +123,10 @@ final class ClipPreviewController: NSViewController {
         }
 
         return size
+    }
+
+    func fillWindow() {
+        contentView.fillWindow()
     }
 
     func refreshHeader() {

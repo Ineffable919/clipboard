@@ -14,7 +14,7 @@ import WebKit
 final class PreviewMarkdownView: NSView, WKNavigationDelegate, WKUIDelegate {
     private let webView: WKWebView
     private let sourceScrollView = PreviewTextScrollView()
-    private let sourceTextView = NSTextView()
+    private let sourceTextView = PreviewTextView()
     private let model: PasteboardModel
     private var renderTask: Task<Void, Never>?
     private var hasLoadedRenderedContent = false
@@ -63,6 +63,10 @@ final class PreviewMarkdownView: NSView, WKNavigationDelegate, WKUIDelegate {
         sourceScrollView.resetGesture()
         applyContent()
         return isRendered
+    }
+
+    func fillWindow() {
+        sourceScrollView.keepsPosition = true
     }
 
     // MARK: - Private Setup

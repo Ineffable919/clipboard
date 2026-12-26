@@ -19,12 +19,18 @@ final class PreviewLiveTextView: NSView, ImageAnalysisOverlayViewDelegate, Previ
         let imageView = NSImageView()
         imageView.imageScaling = .scaleProportionallyUpOrDown
         imageView.imageAlignment = .alignCenter
+        // 图片固有尺寸不能阻止窗口缩小
+        for orientation in [NSLayoutConstraint.Orientation.horizontal, .vertical] {
+            imageView.setContentCompressionResistancePriority(.defaultLow, for: orientation)
+            imageView.setContentHuggingPriority(.defaultLow, for: orientation)
+        }
         return imageView
     }()
 
     private let overlayView = ImageAnalysisOverlayView()
     private var analysisTask: Task<Void, Never>?
     private var loadTask: Task<Void, Never>?
+    private let model: PasteboardModel
 
     private static let analysisDelay: Duration = .milliseconds(400)
 
@@ -35,8 +41,14 @@ final class PreviewLiveTextView: NSView, ImageAnalysisOverlayViewDelegate, Previ
 
     /// maxPixelSize 按显示尺寸降采样，解码结果走缩略图缓存，连续开关预览不再重复解码原图
     init(model: PasteboardModel, maxPixelSize: Int) {
+        self.model = model
         super.init(frame: .zero)
         setupViews()
+        load(maxPixelSize: maxPixelSize)
+    }
+
+    func load(maxPixelSize: Int) {
+        loadTask?.cancel()
         let id = model.uniqueId
         let data = model.data
         loadTask = Task { @MainActor [weak self] in

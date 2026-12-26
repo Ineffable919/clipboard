@@ -65,6 +65,7 @@ final class WindowManager {
     }
 
     func configureWindowSharing() {
+        PreviewWindowController.configureWindowSharing()
         switch displayMode {
         case .drawer: drawerController.configureWindowSharing()
         case .floating: floatingController.configureWindowSharing()

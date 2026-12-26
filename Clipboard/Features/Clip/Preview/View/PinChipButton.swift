@@ -154,6 +154,8 @@ final class PinChipButton: NSView {
         NSCursor.pop()
     }
 
+    override var mouseDownCanMoveWindow: Bool { false }
+
     override func mouseDown(with event: NSEvent) {
         let isDark = effectiveAppearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
         let pressedColor = PreviewButtonStyle.toolbar.background(isDark: isDark, pressed: true)

@@ -15,7 +15,7 @@ final class PreviewTextContentView: NSView {
     static let textInset = NSSize(width: Const.space8, height: Const.space8)
 
     private let scrollView = PreviewTextScrollView()
-    private let textView = NSTextView()
+    private let textView = PreviewTextView()
     private let model: PasteboardModel
 
     init(model: PasteboardModel) {
@@ -37,6 +37,10 @@ final class PreviewTextContentView: NSView {
     @available(*, unavailable)
     required init?(coder _: NSCoder) {
         fatalError()
+    }
+
+    func fillWindow() {
+        scrollView.keepsPosition = true
     }
 
     override func viewDidChangeEffectiveAppearance() {

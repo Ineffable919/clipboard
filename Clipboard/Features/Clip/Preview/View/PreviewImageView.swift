@@ -37,13 +37,7 @@ final class PreviewImageView: NSView, PreviewResettable {
         let side = displaySize.map { max($0.width, $0.height) } ?? Const.maxPreviewWidth
         liveTextView = PreviewLiveTextView(model: model, maxPixelSize: Int((side * scale).rounded(.up)))
         super.init(frame: .zero)
-        wantsLayer = true
-
-        let checker = CheckerboardView()
-        addSubview(checker)
-        checker.snp.makeConstraints { $0.edges.equalToSuperview() }
-
-        addSubview(liveTextView)
+        setupViews()
 
         if let displaySize {
             liveTextView.snp.makeConstraints { make in
@@ -63,6 +57,25 @@ final class PreviewImageView: NSView, PreviewResettable {
     @available(*, unavailable)
     required init?(coder _: NSCoder) {
         fatalError()
+    }
+
+    private func setupViews() {
+        wantsLayer = true
+
+        let checker = CheckerboardView()
+        addSubview(checker)
+        checker.snp.makeConstraints { $0.edges.equalToSuperview() }
+
+        addSubview(liveTextView)
+    }
+
+    /// 跟随窗口缩放，按屏幕尺寸重新解码避免放大后模糊
+    func fillWindow() {
+        liveTextView.snp.remakeConstraints { $0.edges.equalToSuperview() }
+        let screenSide = NSScreen.screens
+            .map { max($0.frame.width, $0.frame.height) * $0.backingScaleFactor }
+            .max() ?? Const.maxPreviewWidth * 2
+        liveTextView.load(maxPixelSize: Int(screenSide.rounded(.up)))
     }
 
     func resetPreview() {
