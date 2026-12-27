@@ -79,7 +79,10 @@ final class StackCard: NSView {
         label.lineBreakStrategy = .standard
         label.lineBreakMode = .byWordWrapping
         label.font = .systemFont(ofSize: 13)
-        label.textColor = .textColor.withAlphaComponent(0.86)
+        label.textColor = .textColor
+        if model.type != .rich {
+            label.alphaValue = 0.86
+        }
         let icon = NSImageView()
         icon.imageScaling = .scaleProportionallyUpOrDown
         icon.contentTintColor = .secondaryLabelColor
@@ -155,7 +158,10 @@ final class StackCard: NSView {
             strip.layer?.cornerCurve = .continuous
             strip.layer?.maskedCorners = [.layerMaxXMaxYCorner, .layerMaxXMinYCorner]
             strip.layer?.masksToBounds = true
-            strip.fillColor = model.type == .color ? model.colors().0 : .labelColor.withAlphaComponent(0.03)
+            strip.fillColor = model.type == .color ? model.colors().0 : NSColor(name: nil) { appearance in
+                let dark = appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
+                return (dark ? NSColor.white : .black).withAlphaComponent(0.03)
+            }
             addSubview(strip)
             thumbnailStrip = strip
             strip.addSubview(icon)

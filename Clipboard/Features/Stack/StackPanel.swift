@@ -108,7 +108,8 @@ final class StackPanel: NSPanel {
         icon.imageScaling = .scaleProportionallyUpOrDown
         icon.contentTintColor = .textColor
         let title = NSTextField(labelWithString: String(localized: .stackTitle))
-        title.textColor = .textColor.withAlphaComponent(0.86)
+        title.textColor = .textColor
+        title.alphaValue = 0.86
         title.font = .systemFont(ofSize: 15, weight: .medium)
         root.addSubview(icon)
         root.addSubview(title)
