@@ -82,3 +82,8 @@ If the Xcode MCP is configured, prefer its tools over generic alternatives when 
 - Split changes spanning independent features or requiring architecture decisions into smaller tasks with clear file-level responsibilities. File count alone does not require splitting a task.
 - For macOS UI bug fixes, a successful Xcode build is not visual acceptance; perform appropriate runtime or visual validation.
 - Do not add compatibility code unless it is explicitly required.
+
+## Web frontend
+
+- Before creating or modifying any web page in this repository, read [DESIGN.md](DESIGN.md) and follow the [clip-web-design skill](.agents/skills/clip-web-design/SKILL.md). Reuse [design tokens](docs/tokens.css).
+- Render the affected pages in a browser, capture and inspect screenshots using the DESIGN.md matrix, exercise affected interactions, fix visual defects and repeat verification before reporting completion.
