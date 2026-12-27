@@ -1,0 +1,89 @@
+:root{
+  color-scheme:light dark;
+  --canvas:#fff;
+  --surface:#f5f5f7;
+  --text:#1d1d1f;
+  --muted:#63636a;
+  --link:#06c;
+  --action:#006bd6;
+  --action-hover:#005cba;
+
+  --font-ui:-apple-system,BlinkMacSystemFont,system-ui,sans-serif;
+  --font-code:ui-monospace,monospace;
+  --type-hero:clamp(46px,5.5vw,84px);
+  --type-section:clamp(32px,4vw,58px);
+  --type-card:clamp(24px,2.35vw,36px);
+  --type-lead:clamp(17px,1.55vw,22px);
+  --type-label:20px;
+  --type-body:18px;
+  --type-action:17px;
+  --type-control:15px;
+  --type-nav:14px;
+  --type-caption:13px;
+  --type-code:clamp(14px,1.3vw,18px);
+  --type-prompt:clamp(18px,2vw,24px);
+
+  --space-1:4px;
+  --space-2:8px;
+  --space-3:12px;
+  --space-4:16px;
+  --space-5:20px;
+  --space-6:24px;
+  --space-8:32px;
+  --space-10:40px;
+  --space-12:48px;
+  --space-16:64px;
+  --space-18:72px;
+  --space-24:96px;
+  --gutter:clamp(var(--space-4),5vw,var(--space-16));
+  --content-width:1120px;
+  --page-width:min(var(--content-width),100% - 2 * var(--gutter));
+  --panel-width:var(--content-width);
+  --reading-width:760px;
+  --prompt-width:680px;
+  --section-space:var(--space-24);
+  --card-padding:clamp(var(--space-6),4vw,var(--space-12));
+  --grid-gap:var(--space-6);
+
+  --radius-small:12px;
+  --radius-panel:20px;
+  --radius-card:32px;
+  --radius-pill:999px;
+  --control-height:48px;
+  --compact-height:40px;
+  --brand-size:40px;
+  --header-height:calc(var(--compact-height) + var(--space-8));
+  --play-size:clamp(36px,4vw,48px);
+  --illustration-height:184px;
+}
+@media(max-width:940px){
+  :root{
+    --header-height:calc(2 * var(--compact-height) + var(--space-8) + var(--space-1));
+    --panel-width:580px;
+    --grid-gap:var(--space-5);
+  }
+}
+@media(max-width:720px){
+  :root{
+    --type-hero:clamp(32px,10vw,46px);
+    --illustration-height:144px;
+    --type-body:16px;
+    --type-action:15px;
+    --type-control:13px;
+    --type-nav:12px;
+    --section-space:var(--space-16);
+    --card-padding:var(--space-6);
+  }
+}
+@media(pointer:coarse){
+  :root{--compact-height:44px}
+}
+@media(prefers-color-scheme:dark){
+  :root{
+    --canvas:#000;
+    --surface:#161617;
+    --text:#f5f5f7;
+    --muted:#aaaab0;
+    --link:#79bcff;
+  }
+}
