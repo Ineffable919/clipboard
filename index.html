@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title data-en="Clip for Mac — Your clipboard history, one shortcut away">Clip for Mac — 复制过的一切，触手可及。</title>
+<meta name="description" content="Clip 是源码公开的 Mac 原生剪贴板管理器，支持图片文字搜索、标签、批量粘贴和本地 MCP 服务。">
+<link rel="icon" href="docs/clip.png">
+<link rel="stylesheet" href="docs/tokens.css">
+<link rel="stylesheet" href="docs/style.css">
+<script src="docs/site.js" defer></script>
+</head>
+<body>
+<header><nav>
+  <a class="brand" href="#"><img src="docs/clip.png" alt="">Clip</a>
+  <div class="links">
+  <a href="#features" data-en="Features">功能</a>
+  <a href="#work" data-en="Use cases">使用场景</a>
+  <a href="#ai">MCP</a>
+  <a href="#faq" data-en="FAQ">常见问题</a>
+  <a href="https://github.com/Ineffable919/clipboard">GitHub ↗</a>
+  </div>
+  <button id="language" type="button">
+    <svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+      <circle cx="10" cy="10" r="8.5"/><ellipse cx="10" cy="10" rx="3.8" ry="8.5"/><path d="M2 10h16"/>
+    </svg>
+    <span data-en="中文">EN</span>
+  </button>
+  <a class="pill" href="#download" data-en="Download">下载</a>
+</nav></header>
+<main>
+<section class="hero">
+  <strong>Clip for Mac</strong>
+  <h1><span data-en="Everything you copy,">复制过的一切，</span><span class="ink" data-en="within reach.">触手可及。</span></h1>
+  <p data-en="Your Mac clipboard history, one shortcut away.">Mac 原生剪贴板管理器。一个快捷键，找回链接、截图和代码。</p>
+  <div class="actions">
+    <a class="pill" href="https://github.com/Ineffable919/clipboard/releases/latest" data-en="Download for Mac ↓">下载 Mac 版 ↓</a>
+    <a class="more" href="https://github.com/Ineffable919/clipboard" data-en="View source ↗">查看源码 ↗</a>
+  </div>
+</section>
+<section id="demo">
+  <div class="desktop">
+    <video muted playsinline loop preload="none" poster="docs/drawer.jpg" src="docs/drawer.mp4" aria-labelledby="drawer"></video>
+    <video hidden muted playsinline loop preload="none" poster="docs/window.jpg" src="docs/window.mp4" aria-labelledby="window"></video>
+    <button id="play" type="button" aria-label="播放">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M6 4 20 12 6 20Z"/>
+        <path d="M5 4h5v16H5zm9 0h5v16h-5z"/>
+      </svg>
+    </button>
+  </div>
+  <div class="controls">
+    <div class="switch">
+      <button id="drawer" aria-pressed="true" data-en="Drawer">抽屉模式</button>
+      <button id="window" aria-pressed="false" data-en="Window">窗口模式</button>
+    </div>
+  </div>
+  <div aria-live="polite">
+    <small data-en="Type “design” to highlight matching text in your history.">输入 design，快速找到相关记录。</small>
+    <small hidden data-en="Select a color and press Space to preview its value.">选中颜色，按空格键预览色值。</small>
+  </div>
+</section>
+<section id="features">
+  <h2 data-en="From copy to done.">从复制到使用。</h2>
+  <div class="grid">
+    <article class="keys">
+      <h3 data-en="Stay in your flow.">不用切回原来的应用。</h3>
+      <p data-en="Press ⇧⌘V to open Clip. Move with the arrow keys and press Return to insert the selected item.">按 ⇧⌘V 唤出 Clip，用方向键选中记录，回车直接粘贴。</p>
+      <div class="keyboard" aria-hidden="true"><kbd>⇧</kbd><kbd>⌘</kbd><kbd>V</kbd></div>
+    </article>
+    <article class="search">
+      <h3 data-en="Search inside screenshots.">截图里的字，也能搜。</h3>
+      <p data-en="Clip recognizes text in images. Narrow the results by date, content type, or the app you copied from.">Clip 会识别图片中的文字。再按日期、内容类型或来源应用筛选，范围就小多了。</p>
+      <div class="sample" aria-hidden="true"><div>⌕　Tahoe</div><div class="lake">Lake <mark>Tahoe</mark></div></div>
+    </article>
+    <article class="organize">
+      <h3 data-en="Give every project a home.">常用素材，按项目放好。</h3>
+      <p data-en="Group links, notes, and colors with custom tags. Select several items and drag them into your project together.">用标签把链接、笔记和配色归到一起。多选几条记录，一次拖进项目。</p>
+      <div class="fan" aria-hidden="true"><b>#5856D6</b><b>Lake Tahoe</b><b>☀︎<br>10:30 AM</b></div>
+    </article>
+    <article class="privacy">
+      <h3 data-en="Decide what Clip remembers.">哪些要记，由你决定。</h3>
+      <p data-en="Pause recording, exclude specific apps, and set how long to keep history. Hide Clip while sharing your screen.">随时暂停记录、忽略指定应用，或设置记录保留期限。共享屏幕时，还能隐藏 Clip 窗口。</p>
+      <div class="settings" aria-hidden="true">
+        <div data-en="Skip sensitive content">跳过敏感内容</div>
+        <div data-en="Hide during screen sharing">共享屏幕时隐藏</div>
+      </div>
+    </article>
+  </div>
+</section>
+<section id="work">
+  <h2 data-en="See it in your workflow.">看看 Clip 如何帮你工作。</h2>
+  <div class="switch">
+    <button aria-pressed="true" data-en="Developers">开发者</button>
+    <button aria-pressed="false" data-en="Designers">设计师</button>
+    <button aria-pressed="false" data-en="Writers">写作者</button>
+  </div>
+  <div aria-live="polite">
+    <article>
+      <div><strong>JSON</strong><h3 data-en="Make an API response readable.">一眼看懂接口返回值。</h3>
+      <p data-en="Open a copied response in the JSON editor. Format it, sort keys, or collapse nested objects before using it in your code.">复制接口响应后，在 JSON 编辑器里格式化、排序或折叠嵌套对象，检查完再粘贴到代码里。</p></div>
+      <pre><code>{
+  <em>"name"</em>: "Tahoe",
+  <em>"palette"</em>: [
+    "#5856D6",
+    "#00B8A9"
+  ],
+  <em>"published"</em>: true
+}</code></pre>
+    </article>
+    <article hidden>
+      <div><strong>HEX</strong><h3 data-en="Keep a palette close.">把项目配色留在手边。</h3>
+      <p data-en="Copy a hex value to see a color card. Press Space for a closer look, then tag it with the project name.">复制十六进制色值，Clip 就会显示色卡。按空格放大预览，再打上项目标签，下次直接取用。</p></div>
+      <div class="palette"><b>#5856D6</b><b>#00B8A9</b><b>#FF785C</b></div>
+    </article>
+    <article hidden>
+      <div><strong>Markdown</strong><h3 data-en="Preview a draft as you write.">粘贴前，先读一遍。</h3>
+      <p data-en="Press Space to preview a Markdown draft. Edit the wording in Clip or press ⇧↩ to insert plain text.">按空格预览 Markdown 的排版，直接在 Clip 中修改措辞。只需要文字时，按 ⇧↩ 粘贴纯文本。</p></div>
+      <div class="paper"><b data-en="A weekend in Tahoe">太浩湖周末手记</b><hr><p data-en="At dawn the lake was still. The first kayak drew a silver line across the water.">日出前，湖面还很安静。第一艘皮划艇驶过，水面上留下一道银线。</p></div>
+    </article>
+  </div>
+</section>
+<section id="ai">
+  <strong>Clip + MCP</strong>
+  <h2 data-en="Bring your clips into your AI tools.">让 AI 用上你复制的内容。</h2>
+  <p data-en="Enable the local MCP server in Settings → AI. Connect a trusted client to search your history, read notes, or organize tags.">在「设置 → AI」中开启本地 MCP 服务。连接你信任的客户端，就能让它搜索历史、读取笔记或整理标签。</p>
+  <div class="prompt" data-en="Find the design review notes I copied today&#10;and turn them into&nbsp;a&nbsp;checklist.">找到我今天复制的设计评审笔记，整理成一份待办清单。</div>
+  <div class="clients">Claude　 Codex　 Cursor　 VS Code</div>
+  <a href="https://github.com/Ineffable919/clipboard#mcp" data-en="Explore MCP tools ↗">查看 MCP 工具 ↗</a>
+</section>
+<section id="faq">
+  <h2 data-en="Frequently asked questions">常见问题</h2>
+  <details><summary data-en="Which Mac build should I download?">我的 Mac 该下载哪个版本？</summary>
+    <p data-en="Check About This Mac in the Apple menu. Choose arm64 for Apple silicon or x86_64 for Intel. Clip requires macOS 14 or later.">在苹果菜单中打开「关于本机」。Apple 芯片选 arm64，Intel 处理器选 x86_64。系统需为 macOS 14 或更高版本。</p></details>
+  <details><summary data-en="How do I open Clip and preview an item?">怎么唤出 Clip 和预览记录？</summary>
+    <p data-en="Press ⇧⌘V, select an item, then press Space. Press Esc to close the preview. You can customize the global shortcut in Settings.">按 ⇧⌘V 唤出 Clip，选中记录后按空格预览，按 Esc 关闭预览。全局快捷键可以在设置中修改。</p></details>
+  <details><summary data-en="Can I move my history to another Mac?">换了 Mac，怎么迁移历史记录？</summary>
+    <p data-en="Create a backup in Clip, transfer the file to your new Mac, and import it there. Keep the backup private because it contains your clipboard history.">在 Clip 中备份历史记录，把备份文件传到新 Mac 后导入。备份里包含剪贴板内容，请妥善保管。</p></details>
+  <details><summary data-en="What can a connected AI client access?">接入 AI 后，客户端能做什么？</summary>
+    <p data-en="The MCP server runs locally. Connected clients can read, change, and delete records. Check how your client handles data before connecting it.">MCP 服务在本机运行。连接的客户端可以读取、修改和删除记录。接入前，请确认客户端如何处理你的数据。</p></details>
+  <details><summary data-en="Is Clip free to use?">Clip 可以免费使用吗？</summary>
+    <p data-en="Clip is free for noncommercial use. Its source is available on GitHub under the PolyForm Noncommercial License 1.0.0.">Clip 供非商业用途免费使用，源码在 GitHub 公开，采用 PolyForm Noncommercial License 1.0.0。</p></details>
+</section>
+<section id="download">
+  <img src="docs/clip.png" width="108" alt=""><h2>Clip for Mac</h2>
+  <p data-en="macOS 14 or later · Apple silicon and Intel">macOS 14 及以上版本 · 支持 Apple 芯片和 Intel 处理器</p>
+  <a class="pill" href="https://github.com/Ineffable919/clipboard/releases/latest" data-en="Download from GitHub ↗">前往 GitHub 下载 ↗</a>
+</section>
+</main>
+<footer>
+  <a class="repo" href="https://github.com/Ineffable919/clipboard">Ineffable919/clipboard ↗</a>
+  <a id="guide" href="https://github.com/Ineffable919/clipboard#readme" data-en="Guide">使用指南</a>
+  <a href="https://github.com/Ineffable919/clipboard/blob/master/LICENSE" data-en="License">许可协议</a>
+  <a href="https://github.com/Ineffable919/clipboard/issues" data-en="Feedback ↗">反馈问题 ↗</a>
+</footer>
+</body>
+</html>
