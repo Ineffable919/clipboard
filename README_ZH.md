@@ -3,7 +3,7 @@
     <h2 align="center">Clipboard</h2>
     <div align="center">一款 macOS 剪贴板管理工具，帮助您更高效地管理和使用剪贴板历史记录。
 </div>
-    <div align="center"><a href="https://github.com/Ineffable919/clipboard/blob/master/README.md">English</a> | <strong>中文</strong></div>
+    <div align="center"><a href="https://ineffable919.github.io/clipboard/">官网</a> | <a href="https://github.com/Ineffable919/clipboard/blob/master/README.md">English</a> | <strong>中文</strong></div>
 </p>
 
 <img src="examples_zh.png">

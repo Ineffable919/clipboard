@@ -3,7 +3,7 @@
     <h2 align="center">Clipboard</h2>
     <div align="center">A macOS clipboard manager that helps you manage and use your clipboard history more efficiently.
 </div>
-    <div align="center"><strong>English</strong> | <a href="https://github.com/Ineffable919/clipboard/blob/master/README_ZH.md">中文</a></div>
+    <div align="center"><a href="https://ineffable919.github.io/clipboard/">Official website</a> | <strong>English</strong> | <a href="https://github.com/Ineffable919/clipboard/blob/master/README_ZH.md">中文</a></div>
 </p>
 <img src="examples.png">
 
