@@ -37,6 +37,7 @@ final class SearchField: NSView {
                 clearAllContent()
             } else {
                 tokenTextView.string = newValue
+                tokenTextView.resetUndo()
                 synchronizeQuery()
             }
         }
@@ -236,6 +237,7 @@ final class SearchField: NSView {
         hideSuggestions()
         pendingTags = nil
         tokenTextView.string = ""
+        tokenTextView.resetUndo()
         tokenTextView.setSelectedRange(NSRange(location: 0, length: 0))
         tokenTextView.restorePlainTextInputState()
         synchronizeQuery()
@@ -247,6 +249,7 @@ final class SearchField: NSView {
         let length = tokenTextView.textStorage?.length ?? 0
         let start = min(tokenTextView.findTokenEndIndex(), length)
         tokenTextView.textStorage?.deleteCharacters(in: NSRange(location: start, length: length - start))
+        tokenTextView.resetUndo()
         tokenTextView.moveCursorToEnd()
         synchronizeQuery(notify: false)
     }

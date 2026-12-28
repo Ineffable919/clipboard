@@ -38,6 +38,7 @@ final class TokenTextView: NSTextView, NSLayoutManagerDelegate {
         textView.drawsBackground = false
         textView.isEditable = true
         textView.isSelectable = true
+        textView.allowsUndo = true
         textView.font = .preferredFont(forTextStyle: .body)
         textView.textColor = .labelColor
         if #available(macOS 15.0, *) {

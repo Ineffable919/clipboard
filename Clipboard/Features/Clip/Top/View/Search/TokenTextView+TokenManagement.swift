@@ -27,6 +27,7 @@ extension TokenTextView {
             prefix.append(NSAttributedString(string: " ", attributes: plainTextAttributes))
         }
         storage.replaceCharacters(in: NSRange(location: 0, length: oldEnd), with: prefix)
+        resetUndo()
         let start = current == tags ? selection.location : prefix.length + max(0, selection.location - oldEnd)
         let end = current == tags ? NSMaxRange(selection) : prefix.length + max(0, NSMaxRange(selection) - oldEnd)
         let boundedStart = min(start, storage.length)
@@ -89,6 +90,11 @@ extension TokenTextView {
         return lastTokenEnd
     }
 
+    /// 标签直接修改 textStorage，不进撤销栈；清空旧记录，避免撤销时位置错乱
+    func resetUndo() {
+        undoManager?.removeAllActions()
+    }
+
     func notifyTextChanged() {
         onTextChanged?(getPlainText())
     }
@@ -132,6 +138,7 @@ extension TokenTextView {
         else { return false }
 
         storage.deleteCharacters(in: NSRange(location: start, length: cursor.location - start))
+        resetUndo()
         setSelectedRange(NSRange(location: start - 1, length: 1))
         notifyTextChanged()
         return true
@@ -168,6 +175,7 @@ extension TokenTextView {
         storage.beginEditing()
         storage.deleteCharacters(in: deleteRange)
         storage.endEditing()
+        resetUndo()
         setSelectedRange(NSRange(location: range.location, length: 0))
         restorePlainTextInputState()
 
@@ -197,6 +205,7 @@ extension TokenTextView {
         )
         storage.deleteCharacters(in: deleteRange)
         storage.endEditing()
+        resetUndo()
 
         setSelectedRange(NSRange(location: location, length: 0))
         restorePlainTextInputState()
