@@ -55,7 +55,7 @@ struct StorageSettingView: View {
                             exportDatabase()
                         }
 
-                        Divider()
+                        SettingDivider()
 
                         DataActionRow(
                             title: String(localized: .storageImportTitle),

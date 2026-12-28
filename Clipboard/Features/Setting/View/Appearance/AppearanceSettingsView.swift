@@ -40,7 +40,7 @@ struct AppearanceSettingsView: View {
                     #if DIRECT_DISTRIBUTION
                         if #available(macOS 26.0, *) {
                             if ClipGlassStyle.available.count > 1 {
-                                Divider()
+                                SettingDivider()
                                 GlassStyleRow(displayMode: displayMode)
                             }
                         }
@@ -61,7 +61,7 @@ struct AppearanceSettingsView: View {
                         )
                     }
 
-                    Divider()
+                    SettingDivider()
 
                     SettingToggleRow(
                         title: .generalDockIcon,
@@ -91,7 +91,7 @@ struct AppearanceSettingsView: View {
                 ))
 
             if displayMode == .floating {
-                Divider()
+                SettingDivider()
                 positionRow
             }
         }

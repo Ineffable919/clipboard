@@ -47,7 +47,7 @@ struct PrivacySettingView: View {
                             subtitle: .privacyShowScreenShareDesc,
                             isOn: $showDuringScreenShare
                         )
-                        Divider()
+                        SettingDivider()
                         SettingToggleRow(
                             title: .privacyLinkPreview,
                             subtitle: .privacyLinkPreviewDesc,
@@ -62,7 +62,7 @@ struct PrivacySettingView: View {
                             subtitle: .privacySensitiveDesc,
                             isOn: $ignoreSensitiveContent
                         )
-                        Divider()
+                        SettingDivider()
                         SettingToggleRow(
                             title: .privacyEphemeral,
                             subtitle: .privacyEphemeralDesc,
@@ -95,7 +95,7 @@ struct PrivacySettingView: View {
                             VStack(spacing: 0) {
                                 ForEach(ignoredApps) { app in
                                     if app.id != ignoredApps.first?.id {
-                                        Divider()
+                                        SettingDivider()
                                             .padding(.leading, Const.space20 + Const.space32)
                                     }
                                     IgnoredAppRow(
@@ -129,7 +129,7 @@ struct PrivacySettingView: View {
                                 }
                                 .buttonStyle(.borderless)
 
-                                Divider()
+                                SettingDivider()
 
                                 Button(action: removeSelectedApp) {
                                     Image(systemName: "minus")

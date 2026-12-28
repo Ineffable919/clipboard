@@ -17,7 +17,7 @@ struct MCPAddressRow: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Divider()
+            SettingDivider()
             HStack(spacing: Const.space6) {
                 Circle()
                     .fill(statusColor)

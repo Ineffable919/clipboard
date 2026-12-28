@@ -51,7 +51,7 @@ struct HistorySettingsSection: View {
                 .disabled(isClearing || isUpdating)
                 .padding(.top, Const.space8)
 
-                Divider()
+                SettingDivider()
                     .padding(.vertical, Const.space4)
 
                 HStack {

@@ -56,7 +56,7 @@ struct PasteItemsSettingsSection: View {
                         .frame(width: 144, height: 96)
                 }
 
-                Divider()
+                SettingDivider()
 
                 ToggleRow(
                     isEnabled: $pasteAsPlainText,

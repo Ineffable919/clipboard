@@ -17,7 +17,7 @@ struct KeyboardSettingView: View {
             VStack(spacing: 20) {
                 VStack(spacing: 0) {
                     StartupShortcutsView()
-                    Divider()
+                    SettingDivider()
                     HStack {
                         Text(.activateStack)
                         Spacer()
@@ -29,14 +29,14 @@ struct KeyboardSettingView: View {
 
                 VStack(spacing: 0) {
                     PreviousTabView()
-                    Divider()
+                    SettingDivider()
                     NextTabView()
                 }
                 .settingsStyle()
 
                 VStack(spacing: 0) {
                     QuickPasteModifierView()
-                    Divider()
+                    SettingDivider()
                         .padding(.vertical, Const.space8)
                     PlainTextModifierView()
                 }

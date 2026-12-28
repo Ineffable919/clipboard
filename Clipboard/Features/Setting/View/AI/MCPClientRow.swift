@@ -16,7 +16,7 @@ struct MCPClientRow: View {
     var body: some View {
         VStack(spacing: 0) {
             if showsDivider {
-                Divider()
+                SettingDivider()
             }
             HStack(spacing: Const.space10) {
                 MCPClientIcon(name: client.name)

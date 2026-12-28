@@ -37,14 +37,14 @@ struct GeneralPreferencesCard: View {
                 }
             }
 
-            Divider()
+            SettingDivider()
 
             SettingToggleRow(
                 title: .generalSound,
                 isOn: $soundEnabled
             )
 
-            Divider()
+            SettingDivider()
 
             LanguageSettingsRow()
         }
