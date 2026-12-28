@@ -69,6 +69,16 @@ extension FloatingCardRowView: ClipItemMenuActionable {
     }
 }
 
+// MARK: - Context Menu
+
+extension FloatingCardRowView {
+    func setupContextMenu() {
+        let menu = NSMenu()
+        menu.delegate = self
+        self.menu = menu
+    }
+}
+
 // MARK: - NSMenuDelegate
 
 extension FloatingCardRowView: NSMenuDelegate {

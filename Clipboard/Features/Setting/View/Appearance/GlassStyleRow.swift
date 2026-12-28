@@ -185,7 +185,8 @@ struct GlassStyleRow: NSViewRepresentable {
 
         override func draw(_ dirtyRect: NSRect) {
             NSBezierPath(roundedRect: bounds, xRadius: 10, yRadius: 10).addClip()
-            PreviewWallpaper.draw(in: bounds, dark: effectiveAppearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua)
+            let dark = effectiveAppearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua
+            PreviewWallpaper.draw(in: bounds, dark: dark)
             // 色块跨越玻璃边缘，便于对比不同档位的模糊与透光
             NSColor.systemOrange.setFill()
             NSBezierPath(ovalIn: NSRect(x: 150, y: 44, width: 76, height: 76)).fill()
@@ -258,8 +259,8 @@ struct GlassStyleRow: NSViewRepresentable {
             let height: CGFloat = 20
             let gap: CGFloat = 6
             for (index, tint) in Self.tints.prefix(3).enumerated() {
-                let y = bounds.maxY - 28 - CGFloat(index + 1) * height - CGFloat(index) * gap
-                let rect = NSRect(x: inset, y: y, width: bounds.width - inset * 2, height: height)
+                let top = bounds.maxY - 28 - CGFloat(index + 1) * height - CGFloat(index) * gap
+                let rect = NSRect(x: inset, y: top, width: bounds.width - inset * 2, height: height)
                 NSColor.textBackgroundColor.withAlphaComponent(0.9).setFill()
                 NSBezierPath(roundedRect: rect, xRadius: 5, yRadius: 5).fill()
                 tint.setFill()

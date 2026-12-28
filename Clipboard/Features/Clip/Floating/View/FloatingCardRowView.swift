@@ -283,14 +283,6 @@ final class FloatingCardRowView: NSView {
             break
         }
     }
-
-    // MARK: - Context Menu
-
-    private func setupContextMenu() {
-        let menu = NSMenu()
-        menu.delegate = self
-        self.menu = menu
-    }
 }
 
 private extension FloatingCardRowView {
