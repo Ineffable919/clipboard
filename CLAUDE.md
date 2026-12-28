@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Commands
 
-Xcode project `Clipboard.xcodeproj`, scheme `Clipboard` (macOS 14+, Swift Package Manager deps: SnapKit, SQLite.swift, Sparkle, swift-markdown). There are no test targets and no `.swiftlint.yml`.
+Xcode project `Clipboard.xcodeproj`, scheme `Clipboard` (macOS 14+, Swift Package Manager deps: SnapKit, SQLite.swift, Sparkle, swift-markdown). There are no test targets; SwiftLint is configured in `.swiftlint.yml`.
 
 ```bash
 xcodebuild -project Clipboard.xcodeproj -scheme Clipboard -configuration Debug build
