@@ -6,6 +6,7 @@
 //
 
 import AppKit
+import Combine
 
 extension ClipFloatingViewController {
     // MARK: - Event Handlers
@@ -207,6 +208,12 @@ extension ClipFloatingViewController {
             return nil
         case KeyCode.keyE:
             historyView.openEditWindow(at: historyView.selectedIndex)
+                       return nil
+        case KeyCode.keyZ:
+            guard focusRegion == .collection, !event.isARepeat,
+                PasteDataStore.main.canUndoDelete.value
+            else { return event }
+            PasteDataStore.main.undoDeletion()
             return nil
         default:
             return event

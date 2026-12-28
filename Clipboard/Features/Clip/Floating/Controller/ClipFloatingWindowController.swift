@@ -272,6 +272,7 @@ final class ClipFloatingWindowController: NSWindowController {
                     win.setIsVisible(false)
                     win.alphaValue = 1
                     win.orderOut(nil)
+                    PasteDataStore.main.clearDeletionHistory()
                     completionHandler?()
                 }
             })

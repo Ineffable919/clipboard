@@ -86,9 +86,9 @@ extension TopBarView {
         pauseBtn.setAccessibilityElement(true)
         pauseBtn.setAccessibilityRole(.button)
         pauseBtn.action = { [weak self] in self?.showPauseMenu() }
-        addSubview(pauseBtn)
         PasteBoard.main.$isPaused.sink { [weak self] isPaused in
             self?.pauseBtn.isHidden = !isPaused
+            self?.updateChipWidths()
             let title = isPaused ? String(localized: .resume) : String(localized: .pause)
             self?.pauseBtn.toolTip = title
             self?.pauseBtn.setAccessibilityLabel(title)

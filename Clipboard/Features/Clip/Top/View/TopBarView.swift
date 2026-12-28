@@ -12,6 +12,8 @@ import SnapKit
 final class TopBarView: NSView {
     private let chipRowHeight: CGFloat = 44
     let pauseBtn = TopBarIconButton(symbolName: "pause.circle", style: .mainPanel)
+    let undoBtn = TopBarIconButton(symbolName: "arrow.uturn.backward", style: .mainPanel)
+    let leadingControls = NSStackView()
     private let settingBtn = TopBarIconButton(symbolName: "ellipsis", style: .mainPanel)
 
     let defaultRow = NSStackView()
@@ -114,6 +116,7 @@ final class TopBarView: NSView {
         setupSearchRow()
         setupSettingBtn()
         setupPauseBtn()
+        setupLeadingControls()
         layoutRows()
         updateChipWidths()
         applyMode()
@@ -209,6 +212,7 @@ final class TopBarView: NSView {
         let result = super.hitTest(point)
         if result === settingBtn || result?.isDescendant(of: settingBtn) == true { return result }
         if result === pauseBtn || result?.isDescendant(of: pauseBtn) == true { return result }
+        if result === undoBtn || result?.isDescendant(of: undoBtn) == true { return result }
         return modeHitTest(point, fallback: result)
     }
 
@@ -237,7 +241,7 @@ final class TopBarView: NSView {
     // MARK: - Layout
 
     private func layoutRows() {
-        pauseBtn.snp.makeConstraints { make in
+        leadingControls.snp.makeConstraints { make in
             make.leading.equalToSuperview().offset(Const.space16)
             make.centerY.equalToSuperview()
         }
@@ -249,7 +253,7 @@ final class TopBarView: NSView {
 
         defaultRow.snp.makeConstraints { make in
             make.centerX.equalToSuperview()
-            make.leading.greaterThanOrEqualTo(pauseBtn.snp.trailing).offset(Const.space12)
+            make.leading.greaterThanOrEqualTo(leadingControls.snp.trailing).offset(Const.space12)
             make.trailing.lessThanOrEqualTo(settingBtn.snp.leading).offset(
                 -Const.space12
             )
@@ -318,13 +322,16 @@ final class TopBarView: NSView {
 
 }
 
-private extension TopBarView {
+extension TopBarView {
     func updateChipWidths() {
         let rightInset = Const.space16 + settingBtn.fittingSize.width + Const.space12
+        let leftInset = Const.space16 + leadingControls.fittingSize.width + Const.space12
         let controlsWidth =
             searchIconBtn.fittingSize.width + addChipBtn.fittingSize.width
             + 2 * Const.space12
-        chipScrollView.maximumWidth = max(0, bounds.width - 2 * rightInset - controlsWidth)
+        // 默认行居中，可用宽度取决于较宽的一侧
+        let sideInset = max(leftInset, rightInset)
+        chipScrollView.maximumWidth = max(0, bounds.width - 2 * sideInset - controlsWidth)
         dotChipScrollView.maximumWidth = max(
             0,
             (bounds.width - searchFieldWidth) / 2 - rightInset - Const.space8

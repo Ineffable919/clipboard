@@ -168,6 +168,7 @@ struct StorageSettingView: View {
                     alertMessage = result.message
 
                     Task {
+                        PasteDataStore.main.clearDeletionHistory()
                         await PasteDataStore.main.resetDefaultList()
                         let count = await PasteSQLManager.manager.getTotalCount()
                         store.totalCount = count

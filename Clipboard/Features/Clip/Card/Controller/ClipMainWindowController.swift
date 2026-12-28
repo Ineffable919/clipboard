@@ -90,6 +90,7 @@ extension ClipMainWindowController {
                 AppEnvironment.shared.previousApp?.activate(options: [])
             }
             self?.window?.orderOut(nil)
+            PasteDataStore.main.clearDeletionHistory()
             completionHandler?()
         }
     }

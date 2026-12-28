@@ -97,6 +97,45 @@ extension PasteSQLManager {
         }
     }
 
+    func delete(ids: Set<Int64>) async -> [ClipRecord] {
+        guard let connection, !ids.isEmpty else { return [] }
+        let query = table.filter(ids.contains(Col.id))
+        do {
+            let records = try connection.prepareRowIterator(query).map { try ClipRecord(row: $0) }
+            try connection.run(query.delete())
+            await refreshAppCache()
+            return records
+        } catch {
+            log.error("删除失败：\(error)")
+            return []
+        }
+    }
+
+    /// 写回快照；内容已重新入库的跳过，原 id 被占用时改用新 id
+    @discardableResult
+    func restore(_ records: [ClipRecord]) async -> Int {
+        guard let connection, !records.isEmpty else { return 0 }
+        var restored = 0
+        do {
+            try connection.transaction(.immediate) {
+                for record in records {
+                    if try connection.scalar(table.filter(Col.uniqueId == record.uniqueId).count) > 0 { continue }
+                    var setters = record.setters
+                    if try connection.scalar(table.filter(Col.id == record.id).count) == 0 {
+                        setters.append(Col.id <- record.id)
+                    }
+                    try connection.run(table.insert(setters))
+                    restored += 1
+                }
+            }
+        } catch {
+            log.error("撤销删除失败：\(error)")
+            return 0
+        }
+        await refreshAppCache()
+        return restored
+    }
+
     func delete(id: Int64) async {
         let idFilter = table.filter(Col.id == id)
         do {

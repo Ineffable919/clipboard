@@ -30,34 +30,35 @@ extension PasteDataStore {
         updateData(with: list, changeType: .moveToFirst)
     }
 
-    func deleteItems(_ items: PasteboardModel...) {
+    @discardableResult
+    func deleteItems(_ items: PasteboardModel...) -> Task<[ClipRecord], Never>? {
         deleteItems(items)
     }
 
-    func deleteItems(_ items: [PasteboardModel]) {
+    @discardableResult
+    func deleteItems(_ items: [PasteboardModel]) -> Task<[ClipRecord], Never>? {
         let deletedIds = Set(items.compactMap(\.id))
         var list = dataList.value
         list.removeAll { item in
             guard let id = item.id else { return false }
             return deletedIds.contains(id)
         }
-        guard !deletedIds.isEmpty else { return }
+        guard !deletedIds.isEmpty else { return nil }
 
+        let purge = Task { [sqlManager] in await sqlManager.delete(ids: deletedIds) }
         let deficit = pageSize - list.count
         if deficit > 0, hasMoreData {
-            deleteAndBackfill(
-                deletedIds,
-                deficit: deficit,
-                currentCount: list.count
-            )
+            backfill(after: purge, deletedIds: deletedIds, deficit: deficit, currentCount: list.count)
         } else {
             updateData(with: list, changeType: .delete)
-            deleteStoredItems(deletedIds)
+            refreshCounts(after: purge)
         }
+        return purge
     }
 
-    private func deleteAndBackfill(
-        _ deletedIds: Set<Int64>,
+    private func backfill(
+        after purge: Task<[ClipRecord], Never>,
+        deletedIds: Set<Int64>,
         deficit: Int,
         currentCount: Int
     ) {
@@ -67,7 +68,7 @@ extension PasteDataStore {
         Task { [weak self, sqlManager] in
             guard let self else { return }
 
-            await sqlManager.delete(filter: deletedIds.contains(Col.id))
+            _ = await purge.value
             let count = await sqlManager.getTotalCount()
             let filter = inFilter ? activeFilter : nil
             let rows = await sqlManager.search(
@@ -108,12 +109,12 @@ extension PasteDataStore {
         }
     }
 
-    private func deleteStoredItems(_ deletedIds: Set<Int64>) {
+    private func refreshCounts(after purge: Task<[ClipRecord], Never>) {
         let inFilter = isInFilterMode
         let activeFilter = currentFilter
 
         Task.detached(priority: .utility) { [weak self, sqlManager] in
-            await sqlManager.delete(filter: deletedIds.contains(Col.id))
+            _ = await purge.value
             let count = await sqlManager.getTotalCount()
             let filtered: Int =
                 if inFilter, let activeFilter {
@@ -181,6 +182,7 @@ extension PasteDataStore {
     func clearData(for timeUnit: HistoryTimeUnit) {
         guard let cutoff = timeUnit.cutoffTimestamp() else { return }
         log.info("清理过期数据，截止时间戳：\(cutoff)")
+        clearDeletionHistory()
         let list = dataList.value.filter { $0.group != -1 || $0.timestamp >= cutoff }
         updateData(with: list)
         deleteItems(filter: Col.timestamp < cutoff && Col.group == -1)
@@ -193,6 +195,7 @@ extension PasteDataStore {
 
     func applyHistoryLimit(_ timeUnit: HistoryTimeUnit) async throws {
         guard let cutoff = timeUnit.cutoffTimestamp() else { return }
+        clearDeletionHistory()
         try await sqlManager.deleteExpiredHistory(before: cutoff)
         PasteMetadataCache.shared.invalidateAllCaches()
         await reloadHistory()
@@ -221,6 +224,7 @@ extension PasteDataStore {
         guard !clearingHistory.value else { return false }
         clearingHistory.send(true)
         defer { clearingHistory.send(false) }
+        clearDeletionHistory()
         let reclaimed = try await sqlManager.clearHistory()
         SourceAppCache.shared.replace([])
         AppColorService.shared.clearColors()

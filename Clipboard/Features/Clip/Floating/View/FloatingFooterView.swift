@@ -22,6 +22,7 @@ final class FloatingFooterView: NSView {
     private let pauseTimeLabel = NSTextField(labelWithString: "")
     private let pauseStack = PauseIndicatorStackView()
     private let modeButton = NSButton()
+    private let undoButton = FloatingUndoButton()
 
     // MARK: - State
 
@@ -50,6 +51,7 @@ final class FloatingFooterView: NSView {
     var displayMode: FloatingDisplayMode = .standard {
         didSet {
             updateModeIcon()
+            undoButton.pointSize = displayMode == .standard ? 15 : 12
             countLabel.font = .systemFont(
                 ofSize: displayMode == .standard ? NSFont.systemFontSize : 11, weight: .regular
             )
@@ -101,6 +103,7 @@ final class FloatingFooterView: NSView {
         addSubview(countLabel)
 
         setupModeButton()
+        setupUndoButton()
 
         // 暂停指示器
         let pauseIcon = NSImageView()
@@ -170,6 +173,15 @@ final class FloatingFooterView: NSView {
         }
     }
 
+    private func setupUndoButton() {
+        addSubview(undoButton)
+        undoButton.snp.makeConstraints { make in
+            make.trailing.equalToSuperview().offset(-Const.space8)
+            make.centerY.equalToSuperview()
+            make.width.height.equalTo(22)
+        }
+    }
+
     private func updateModeIcon() {
         let symbolName: String
         if #available(macOS 27.0, *) {
@@ -192,7 +204,7 @@ final class FloatingFooterView: NSView {
             make.centerX.equalToSuperview().priority(750)
             make.leading.greaterThanOrEqualTo(isPaused ? pauseStack.snp.trailing : modeButton.snp.trailing)
                 .offset(Const.space8)
-            make.trailing.lessThanOrEqualToSuperview().inset(Const.space12)
+            make.trailing.lessThanOrEqualTo(undoButton.snp.leading).offset(-Const.space8)
         }
     }
 

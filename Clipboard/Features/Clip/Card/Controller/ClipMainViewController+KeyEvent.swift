@@ -65,11 +65,25 @@ extension ClipMainViewController {
             return nil
         }
 
+        if handleUndoShortcut(event) {
+            return nil
+        }
+
         if event.modifierFlags.contains(.command) {
             return handleCommandKeyEvent(event)
         }
 
         return handleActionKeyEvent(event)
+    }
+
+    /// 搜索框内的 ⌘Z 交给文本撤销
+    private func handleUndoShortcut(_ event: NSEvent) -> Bool {
+        let modifiers = event.modifierFlags.intersection([.command, .option, .control, .shift])
+        guard focusRegion == .collection, modifiers == .command, event.keyCode == KeyCode.keyZ,
+            !event.isARepeat, PasteDataStore.main.canUndoDelete.value
+        else { return false }
+        PasteDataStore.main.undoDeletion()
+        return true
     }
 
     private func handleFocusedKeyEvent(_ event: NSEvent) -> NSEvent? {

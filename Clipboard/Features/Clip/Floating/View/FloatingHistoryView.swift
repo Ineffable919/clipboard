@@ -256,18 +256,22 @@ final class FloatingHistoryView: NSView {
             if countAfterDelete > 0 {
                 selectedIndex = min(minIndex, countAfterDelete - 1)
             }
-            dataStore.deleteItems(items)
+            delete(items)
             return
         }
         guard index < dataList.count else { return }
         let item = dataList[index]
         guard PasteUserDefaults.delConfirm else {
-            dataStore.deleteItems(item)
+            delete([item])
             return
         }
         if NSAlert.runConfirm(title: String(localized: .deleteTitle), message: String(localized: .deleteMessage)) {
-            dataStore.deleteItems(item)
+            delete([item])
         }
+    }
+
+    private func delete(_ items: [PasteboardModel]) {
+        dataStore.recordDeletion(DeletionBatch(purged: dataStore.deleteItems(items)))
     }
 
     func openEditWindow(at index: Int) {
