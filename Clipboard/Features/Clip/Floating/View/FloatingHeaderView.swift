@@ -16,8 +16,6 @@ import SwiftUI
 final class FloatingHeaderView: NSView {
     // MARK: - Subviews
 
-    let backgroundView = NSView()
-
     let dragHandle = FloatingDragHandle()
     let pinButton = FloatingPinButton()
     let searchField = FloatingSearchField()
@@ -27,7 +25,6 @@ final class FloatingHeaderView: NSView {
 
     // MARK: - State
 
-    let effectView: NSView = FloatingHeaderView.buildEffectView()
     weak var topVM: TopBarViewModel?
     private(set) var displayMode: FloatingDisplayMode = .standard
 
@@ -36,7 +33,6 @@ final class FloatingHeaderView: NSView {
     override init(frame: NSRect) {
         super.init(frame: frame)
         setup()
-        updateBackground()
     }
 
     @available(*, unavailable)
@@ -197,50 +193,18 @@ final class FloatingHeaderView: NSView {
 
     // MARK: - Background
 
-    override func viewDidChangeEffectiveAppearance() {
-        super.viewDidChangeEffectiveAppearance()
-        updateBackground()
-    }
-
-    func setupBackground() {
-        addSubview(effectView)
-        effectView.snp.makeConstraints { make in
-            make.top.leading.trailing.equalToSuperview()
-            make.bottom.equalToSuperview().offset(Const.windowRadis)
-        }
-
-        guard #available(macOS 26.0, *) else { return }
-        // 自身玻璃用于模糊滚到下方的列表，叠加同档底色与窗口背景保持一致
-        let tint = GlassTintView()
-        addSubview(tint)
-        tint.snp.makeConstraints { $0.edges.equalToSuperview() }
-        backgroundView.wantsLayer = true
-        addSubview(backgroundView)
-        backgroundView.snp.makeConstraints { make in
-            make.edges.equalToSuperview()
-        }
-    }
-
-    func updateBackground() {
-        guard #available(macOS 26.0, *) else { return }
-        let isDark = effectiveAppearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
-        backgroundView.layer?.backgroundColor =
-            NSColor(WelcomeStyle.background(for: isDark ? .dark : .light))
-            .withAlphaComponent(0.35).cgColor
-    }
-
-    private static func buildEffectView() -> NSView {
-        if #available(macOS 26.0, *) {
-            let glassView = NSGlassEffectView()
-            glassView.cornerRadius = 0
-            return glassView
-        }
+    private func setupBackground() {
+        guard #unavailable(macOS 26.0) else { return }
         let effect = NSVisualEffectView()
         effect.wantsLayer = true
         effect.state = .active
         effect.blendingMode = .withinWindow
         effect.material = .popover
-        return effect
+        addSubview(effect)
+        effect.snp.makeConstraints { make in
+            make.top.leading.trailing.equalToSuperview()
+            make.bottom.equalToSuperview().offset(Const.windowRadis)
+        }
     }
 
     // MARK: - Settings Menu

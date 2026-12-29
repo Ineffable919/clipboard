@@ -39,6 +39,7 @@ final class FloatingHistoryView: NSView {
     let env = AppEnvironment.shared
     weak var topVM: TopBarViewModel?
     private let presenter = ClipListPresenter()
+    let edgeFade = CAGradientLayer()
 
     var dataList: [PasteboardModel] = []
     var selectedIndex: Int = 0
@@ -67,6 +68,7 @@ final class FloatingHistoryView: NSView {
 
     override func layout() {
         super.layout()
+        updateEdgeFade()
         let width = scrollView.contentSize.width - scrollInsets.left - scrollInsets.right
         let size = NSSize(width: width, height: displayMode.cardHeight)
         guard width > 0, collectionLayout.itemSize != size else { return }

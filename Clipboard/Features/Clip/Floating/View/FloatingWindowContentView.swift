@@ -14,7 +14,7 @@ import SnapKit
 final class FloatingWindowContentView: NSView {
     // MARK: - Subviews
 
-    private let background = BackgroundEffectController(cornerRadius: 0)
+    private let background = BackgroundEffectController(cornerRadius: FloatingDisplayMode.windowRadius)
     let headerView = FloatingHeaderView()
     let historyView = FloatingHistoryView()
     let footerView = FloatingFooterView()
@@ -50,7 +50,6 @@ final class FloatingWindowContentView: NSView {
         historyView.setDisplayMode(mode)
 
         if let window {
-            window.contentView?.layer?.cornerRadius = mode.windowRadius
             var frame = window.frame
             frame.origin.y = frame.maxY - mode.windowSize.height
             frame.size = mode.windowSize

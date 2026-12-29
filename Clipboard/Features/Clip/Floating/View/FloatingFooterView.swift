@@ -15,8 +15,6 @@ import SwiftUI
 final class FloatingFooterView: NSView {
     // MARK: - Subviews
 
-    private let backgroundView = NSView()
-
     private let countLabel = NSTextField(labelWithString: "")
     private let pauseButton = NSButton()
     private let pauseTimeLabel = NSTextField(labelWithString: "")
@@ -26,7 +24,6 @@ final class FloatingFooterView: NSView {
 
     // MARK: - State
 
-    private let effectView: NSView = FloatingFooterView.buildEffectView()
     private weak var topVM: TopBarViewModel?
     private var cancellables = Set<AnyCancellable>()
     private var timerCancellable: AnyCancellable?
@@ -36,7 +33,6 @@ final class FloatingFooterView: NSView {
     override init(frame: NSRect) {
         super.init(frame: frame)
         setup()
-        updateBackground()
     }
 
     @available(*, unavailable)
@@ -209,44 +205,17 @@ final class FloatingFooterView: NSView {
     }
 
     private func setupBackground() {
-        addSubview(effectView)
-        effectView.snp.makeConstraints { make in
-            make.leading.trailing.bottom.equalToSuperview()
-            make.top.equalToSuperview().offset(-Const.windowRadis)
-        }
-
-        guard #available(macOS 26.0, *) else { return }
-        // 自身玻璃用于模糊滚到下方的列表，叠加同档底色与窗口背景保持一致
-        let tint = GlassTintView()
-        addSubview(tint)
-        tint.snp.makeConstraints { $0.edges.equalToSuperview() }
-        backgroundView.wantsLayer = true
-        addSubview(backgroundView)
-        backgroundView.snp.makeConstraints { make in
-            make.edges.equalToSuperview()
-        }
-    }
-
-    private func updateBackground() {
-        guard #available(macOS 26.0, *) else { return }
-        let isDark = effectiveAppearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
-        backgroundView.layer?.backgroundColor =
-            NSColor(WelcomeStyle.background(for: isDark ? .dark : .light))
-            .withAlphaComponent(0.35).cgColor
-    }
-
-    private static func buildEffectView() -> NSView {
-        if #available(macOS 26.0, *) {
-            let glassView = NSGlassEffectView()
-            glassView.cornerRadius = 0
-            return glassView
-        }
+        guard #unavailable(macOS 26.0) else { return }
         let effect = NSVisualEffectView()
         effect.wantsLayer = true
         effect.state = .active
         effect.blendingMode = .withinWindow
         effect.material = .popover
-        return effect
+        addSubview(effect)
+        effect.snp.makeConstraints { make in
+            make.leading.trailing.bottom.equalToSuperview()
+            make.top.equalToSuperview().offset(-Const.windowRadis)
+        }
     }
 
     private func updatePauseState() {
@@ -281,7 +250,6 @@ final class FloatingFooterView: NSView {
 
     override func viewDidChangeEffectiveAppearance() {
         super.viewDidChangeEffectiveAppearance()
-        updateBackground()
         updatePauseBackground()
     }
 

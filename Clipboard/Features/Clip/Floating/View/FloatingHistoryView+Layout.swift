@@ -40,6 +40,7 @@ extension FloatingHistoryView {
         collectionView.setDraggingSourceOperationMask(.copy, forLocal: false)
         setupCallbacks()
 
+        scrollView.wantsLayer = true
         scrollView.drawsBackground = false
         scrollView.hasVerticalScroller = true
         scrollView.autohidesScrollers = true
@@ -68,6 +69,29 @@ extension FloatingHistoryView {
             make.leading.greaterThanOrEqualToSuperview().offset(Const.space16)
             make.trailing.lessThanOrEqualToSuperview().offset(-Const.space16)
         }
+    }
+
+    /// 头部与底部不再自带玻璃，列表滚到这两处时渐隐，避免卡片与控件重叠
+    func updateEdgeFade() {
+        guard #available(macOS 26.0, *), let layer = scrollView.layer else { return }
+        let height = scrollView.bounds.height
+        guard height > 0 else { return }
+        // 渐变终点落在首尾卡片静止时的边缘，静止状态下卡片完整可见
+        let top = displayMode.headerHeight
+        let bottom = height - displayMode.footerHeight
+        let spacing = displayMode.cardSpacing
+        let stops = [0, top - 6, top + spacing, bottom - spacing, bottom + 6, height]
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        edgeFade.frame = layer.bounds
+        edgeFade.colors = [NSColor.clear, .clear, .black, .black, .clear, .clear].map(\.cgColor)
+        edgeFade.locations = stops.map { NSNumber(value: Double(min(max($0 / height, 0), 1))) }
+        // 渐变按自上而下排列，未翻转的图层原点在底部
+        let flipped = layer.contentsAreFlipped()
+        edgeFade.startPoint = CGPoint(x: 0.5, y: flipped ? 0 : 1)
+        edgeFade.endPoint = CGPoint(x: 0.5, y: flipped ? 1 : 0)
+        if layer.mask !== edgeFade { layer.mask = edgeFade }
+        CATransaction.commit()
     }
 
     private func setupCallbacks() {

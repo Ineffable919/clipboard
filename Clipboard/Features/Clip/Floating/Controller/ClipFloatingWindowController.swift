@@ -60,7 +60,7 @@ final class ClipFloatingWindowController: NSWindowController {
         ]
 
         win.contentView?.wantsLayer = true
-        win.contentView?.layer?.cornerRadius = clipVC.floatingContentView.displayMode.windowRadius
+        win.contentView?.layer?.cornerRadius = FloatingDisplayMode.windowRadius
         win.contentView?.layer?.cornerCurve = .continuous
         win.contentView?.layer?.masksToBounds = true
 
