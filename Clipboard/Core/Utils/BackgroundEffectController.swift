@@ -34,19 +34,10 @@ final class BackgroundEffectController {
             contentContainer: container
         )
         if #available(macOS 26.0, *) {
-            if ClipGlassStyle.current != .system {
-                updateGlass()
-            }
-            NotificationCenter.default.addObserver(
-                self, selector: #selector(updateGlass), name: ClipGlassStyle.changed, object: nil
-            )
+            let tint = GlassTintView()
+            container.addSubview(tint)
+            tint.snp.makeConstraints { $0.edges.equalToSuperview() }
         }
-    }
-
-    @available(macOS 26.0, *)
-    @objc private func updateGlass() {
-        guard let glass = effectView as? NSGlassEffectView else { return }
-        ClipGlassStyle.current.apply(to: glass)
     }
 
     func install(in host: NSView) {

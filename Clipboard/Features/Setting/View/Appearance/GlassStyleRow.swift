@@ -9,7 +9,7 @@ import AppKit
 import SnapKit
 import SwiftUI
 
-/// Liquid Glass 设置：大预览加分档滑块，档位按 available 顺序从系统默认到增强逐级变强
+/// Liquid Glass 设置：大预览加分档滑块，档位从系统默认到增强逐级加深背景
 @available(macOS 26.0, *)
 struct GlassStyleRow: NSViewRepresentable {
     let displayMode: DisplayMode
@@ -30,7 +30,7 @@ struct GlassStyleRow: NSViewRepresentable {
         /// 与外观缩略图对齐：顶部 12，右侧留出卡片内边距 4，宽度等于三张卡片内容区
         static let height = 12 + Preview.size.height + 8 + 24 + 8
 
-        private static let styles = ClipGlassStyle.available
+        private static let styles = ClipGlassStyle.allCases
 
         let preview = Preview()
         private let slider = NSSlider()
@@ -140,17 +140,23 @@ struct GlassStyleRow: NSViewRepresentable {
         }
 
         var style = ClipGlassStyle.current {
-            didSet { style.apply(to: glass) }
+            didSet { tint.style = style }
         }
 
         private let glass = NSGlassEffectView()
+        private let tint = GlassTintView()
         private let panel = MiniPanel()
 
         init() {
             super.init(frame: .zero)
             glass.cornerRadius = 12
-            style.apply(to: glass)
-            glass.contentView = panel
+            tint.style = style
+            tint.cornerRadius = glass.cornerRadius
+            let content = NSView()
+            [tint, panel].forEach(content.addSubview)
+            tint.snp.makeConstraints { $0.edges.equalToSuperview() }
+            panel.snp.makeConstraints { $0.edges.equalToSuperview() }
+            glass.contentView = content
             addSubview(glass)
             layoutGlass()
         }

@@ -210,6 +210,10 @@ final class FloatingHeaderView: NSView {
         }
 
         guard #available(macOS 26.0, *) else { return }
+        // 自身玻璃用于模糊滚到下方的列表，叠加同档底色与窗口背景保持一致
+        let tint = GlassTintView()
+        addSubview(tint)
+        tint.snp.makeConstraints { $0.edges.equalToSuperview() }
         backgroundView.wantsLayer = true
         addSubview(backgroundView)
         backgroundView.snp.makeConstraints { make in

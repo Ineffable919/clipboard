@@ -23,8 +23,6 @@ enum PrefKey: String, CaseIterable {
     case appColorData
     /// 上次清理时间
     case lastClearDate
-    /// 忽略的APP
-    case ignoreList
     /// 忽略的应用程序信息
     case ignoredApps
     /// 用户自定义分类

@@ -86,9 +86,6 @@ enum PasteUserDefaults {
     /// 上次清理时间
     @UserDefaultsWrapper(.lastClearDate, defaultValue: "")
     static var lastClearDate
-    /// 忽略的APP
-    @UserDefaultsWrapper(.ignoreList, defaultValue: [String]())
-    static var ignoreList
     /// 忽略的应用程序信息
     @CodableUserDefaultsWrapper(
         .ignoredApps,

@@ -7,50 +7,35 @@
 
 import AppKit
 
-/// 主窗口与设置预览共用的玻璃样式。原始值对应系统变体，不依赖菜单顺序
-@available(macOS 26.0, *)
+/// 主窗口与设置预览共用的玻璃背景档位：在系统玻璃之上叠加窗口底色，档位越高越不透明
 enum ClipGlassStyle: Int, CaseIterable {
-    case system = 0
-    case moderate = 18
-    case enhanced = 16
+    case system
+    case light
+    case moderate
+    case enhanced
 
     static let changed = Notification.Name("clipGlassStyleChanged")
 
-    // 在独立视图上确认系统支持的变体，避免对默认窗口进行试写
-    private static let defaultVariant = DefaultGlassVariant(NSGlassEffectView())?.intValue
-
-    static let available: [Self] = {
-        #if DIRECT_DISTRIBUTION
-        let probe = NSGlassEffectView()
-        guard let defaultVariant else { return [.system] }
-        return allCases.filter { style in
-            style == .system || (SetGlassVariant(probe, style.rawValue) && SetGlassVariant(probe, defaultVariant))
-        }
-        #else
-        return [.system]
-        #endif
-    }()
-
     static var current: Self {
         let value = UserDefaults.standard.integer(forKey: PrefKey.clipGlassStyle.rawValue)
-        guard value != 0, let style = Self(rawValue: value), available.contains(style) else { return .system }
-        return style
+        return Self(rawValue: value) ?? .system
     }
 
     var title: LocalizedStringResource {
         switch self {
         case .system: .glassSystem
+        case .light: .glassLight
         case .moderate: .glassModerate
         case .enhanced: .glassEnhanced
         }
     }
 
-    func apply(to view: NSGlassEffectView) {
-        #if DIRECT_DISTRIBUTION
-        guard let original = Self.defaultVariant else { return }
-        if !SetGlassVariant(view, self == .system ? original : rawValue) {
-            view.style = .regular
+    var opacity: CGFloat {
+        switch self {
+        case .system: 0
+        case .light: 0.25
+        case .moderate: 0.5
+        case .enhanced: 0.75
         }
-        #endif
     }
 }
