@@ -93,7 +93,10 @@ struct AppearanceOptionsRow: NSViewRepresentable {
     }
 
     private final class Card: NSButton {
+        private let preview: Preview
+
         init(value: Int, name: LocalizedStringResource, preview: Preview) {
+            self.preview = preview
             super.init(frame: .zero)
             cell = FullWidthRadioCell()
             setButtonType(.radio)
@@ -115,7 +118,7 @@ struct AppearanceOptionsRow: NSViewRepresentable {
 
         override func draw(_ dirtyRect: NSRect) {
             let selected = state == .on
-            let thumbnail = NSRect(x: 4, y: 4, width: bounds.width - 8, height: bounds.height - 26)
+            let thumbnail = preview.frame
             if selected || isHighlighted {
                 let rect = thumbnail.insetBy(dx: -2, dy: -2)
                 let ring = NSBezierPath(roundedRect: rect, xRadius: 7, yRadius: 7)
