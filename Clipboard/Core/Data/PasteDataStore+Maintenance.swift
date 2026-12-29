@@ -241,6 +241,14 @@ extension PasteDataStore {
         }
     }
 
+    func updateNote(_ model: PasteboardModel, note: String?) {
+        guard let id = model.id, model.note != note else { return }
+        model.updateNote(val: note)
+        Task {
+            await sqlManager.updateItemNote(id: id, note: note)
+        }
+    }
+
     func updateItemGroupInDB(id: Int64, groupId: Int) async {
         await sqlManager.updateItemGroup(id: id, groupId: groupId)
     }

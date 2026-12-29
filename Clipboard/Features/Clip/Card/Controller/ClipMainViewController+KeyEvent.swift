@@ -39,6 +39,9 @@ extension ClipMainViewController: NSGestureRecognizerDelegate {
 
 extension ClipMainViewController {
     func keyDownEvent(_ event: NSEvent) -> NSEvent? {
+        // 按键全部交给备注输入框，回车和 Esc 由其代理处理以兼容输入法
+        if focusRegion == .noteEditing { return event }
+
         if focusRegion == .popover || focusRegion == .chipEditing {
             return handleFocusedKeyEvent(event)
         }

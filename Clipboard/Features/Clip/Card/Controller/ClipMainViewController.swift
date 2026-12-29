@@ -147,7 +147,8 @@ final class ClipMainViewController: NSViewController {
             resetSelectIndex(indexPath)
         }
         collectionView.clickGesture.prepareDrag = { [weak self] event in
-            self?.cardDragView.prepareDrag(event)
+            guard let self, !self.collectionView.isNoteField(at: event.locationInWindow) else { return nil }
+            return cardDragView.prepareDrag(event)
         }
         return collectionView
     }()

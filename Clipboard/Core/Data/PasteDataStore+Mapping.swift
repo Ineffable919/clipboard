@@ -62,6 +62,7 @@ extension PasteDataStore {
                     group: group ?? -1,
                     tag: tag ?? "",
                     hidden: hidden,
+                    note: try? row.get(Col.note),
                     uniqueId: uniqueId,
                     appID: appID
                 )

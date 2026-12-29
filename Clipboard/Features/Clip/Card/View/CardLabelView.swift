@@ -74,6 +74,14 @@ final class CardLabelView: CardRasterView {
         }
     }
 
+    /// 文字被截断时才作为悬停提示显示
+    var truncationToolTip: String? {
+        didSet {
+            guard truncationToolTip != oldValue else { return }
+            updateToolTip()
+        }
+    }
+
     var maximumNumberOfLines: Int = 0 {
         didSet {
             guard maximumNumberOfLines != oldValue else { return }
@@ -147,6 +155,21 @@ final class CardLabelView: CardRasterView {
     }
 
     override func hitTest(_: NSPoint) -> NSView? { nil }
+
+    override func layout() {
+        super.layout()
+        updateToolTip()
+    }
+
+    /// 布局后尺寸才是最终值
+    private func updateToolTip() {
+        let available = bounds.width - padding.left - padding.right
+        let truncated = available > 0 && ceil(cell.cellSize.width) > ceil(available)
+        let tip = truncated ? truncationToolTip : nil
+        if toolTip != tip {
+            toolTip = tip
+        }
+    }
 
     private func contentDidChange() {
         setAccessibilityValue(cell.stringValue)

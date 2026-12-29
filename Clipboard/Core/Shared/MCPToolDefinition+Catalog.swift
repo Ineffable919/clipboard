@@ -15,10 +15,11 @@ nonisolated extension MCPToolDefinition {
             description: """
                 Search the user's saved clipboard items (history and tagged items) with optional filters. \
                 With no arguments, returns the most recent items. Filters combine: `query` (keyword matched \
-                against content; punctuation and whitespace are ignored), `type`, `tag` (id or name from \
-                list_tags), `app` (case-insensitive substring of the source app name), and \
+                against content, ignoring punctuation and whitespace, and against the user's note), \
+                `type`, `tag` (id or name from list_tags), `app` (case-insensitive substring of the source \
+                app name), and \
                 `date_from` / `date_to` (ISO-8601, half-open range). Returns `{hasMore, items}` where each \
-                item is a summary (id, type, preview, length, timestamp, app, tag); call read_item with the \
+                item is a summary (id, type, preview, note, length, timestamp, app, tag); call read_item with the \
                 id for full content. Previews that look like secrets (API keys, tokens) are masked and \
                 marked `sensitive: true`; read_item returns them in full. Ordered newest first.
                 """,
@@ -31,7 +32,7 @@ nonisolated extension MCPToolDefinition {
                 verbatim, cut at `max_chars` (default 20000, max 100000) with `truncated` and `totalLength` \
                 set when longer; links return their URL; colors return their hex value; files return their \
                 paths one per line; images return the image itself as JPEG, downscaled to at most 1024px \
-                on the long edge.
+                on the long edge. `note` is included when the user added one to the item.
                 """,
             effect: .readOnly
         ),

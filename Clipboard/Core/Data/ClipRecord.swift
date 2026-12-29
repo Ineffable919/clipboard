@@ -22,6 +22,7 @@ nonisolated struct ClipRecord: Sendable {
     var group: Int
     let tag: String?
     var hidden: Bool
+    let note: String?
 
     init(row: Row) throws {
         id = try row.get(Col.id)
@@ -37,6 +38,7 @@ nonisolated struct ClipRecord: Sendable {
         group = try row.get(Col.group)
         tag = try row.get(Col.tag)
         hidden = try row.get(Col.hidden) != 0
+        note = try row.get(Col.note)
     }
 
     var setters: [Setter] {
@@ -52,7 +54,8 @@ nonisolated struct ClipRecord: Sendable {
             Col.length <- length,
             Col.group <- group,
             Col.tag <- tag,
-            Col.hidden <- hidden ? 1 : 0
+            Col.hidden <- hidden ? 1 : 0,
+            Col.note <- note
         ]
     }
 }

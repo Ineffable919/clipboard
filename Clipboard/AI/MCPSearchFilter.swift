@@ -34,8 +34,10 @@ nonisolated struct MCPSearchFilter {
             throw MCPArgumentError(
                 message: "`query` has no searchable characters after removing punctuation and whitespace.")
         }
-        clauses.append(#"c.search_text LIKE ? ESCAPE '\'"#)
+        // 备注按原文存储，用未归一化的关键词匹配
+        clauses.append(#"(c.search_text LIKE ? ESCAPE '\' OR c.note LIKE ? ESCAPE '\')"#)
         bindings.append("%\(Self.escapeLike(keyword))%")
+        bindings.append("%\(Self.escapeLike(query))%")
     }
 
     mutating func addType(_ type: String?) throws(MCPArgumentError) {

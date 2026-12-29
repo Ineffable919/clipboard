@@ -218,6 +218,15 @@ extension PasteSQLManager {
         }
     }
 
+    func updateItemNote(id: Int64, note: String?) async {
+        let query = table.filter(Col.id == id)
+        do {
+            try connection?.run(query.update(Col.note <- note))
+        } catch {
+            log.error("更新备注失败：\(error)，id：\(id)")
+        }
+    }
+
     func updateItemTag(
         id: Int64,
         expectedTag: String,
@@ -253,19 +262,21 @@ extension PasteSQLManager {
         let query = table.filter(Col.id == id)
 
         do {
-            guard let currentRow = try connection.pluck(query.select(Col.group)) else {
+            guard let currentRow = try connection.pluck(query.select(Col.group, Col.note)) else {
                 log.error("更新文本内容失败：记录不存在，id：\(id)")
                 return false
             }
 
             let duplicateRow = try connection.pluck(
                 table
-                    .select(Col.id, Col.group)
+                    .select(Col.id, Col.group, Col.note)
                     .filter(Col.uniqueId == uniqueId && Col.id != id)
             )
             let duplicateId = duplicateRow?[Col.id]
             let duplicateGroup = duplicateRow?[Col.group] ?? -1
             let effectiveGroup = currentRow[Col.group] == -1 ? duplicateGroup : currentRow[Col.group]
+            // 重复行会被删除，当前行没有备注时继承它的
+            let effectiveNote = currentRow[Col.note] ?? duplicateRow?[Col.note]
 
             try connection.run("BEGIN IMMEDIATE TRANSACTION")
             if let duplicateId {
@@ -273,7 +284,7 @@ extension PasteSQLManager {
             }
 
             let setters = contentSetters(content, searchText: searchText, uniqueId: uniqueId, group: effectiveGroup)
-            let update = query.update(setters + [Col.timestamp <- timestamp])
+            let update = query.update(setters + [Col.timestamp <- timestamp, Col.note <- effectiveNote])
             let count = try connection.run(update)
             guard count == 1 else {
                 throw NSError(

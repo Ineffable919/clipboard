@@ -224,7 +224,9 @@ extension PasteSQLManager {
             Col.length <- row.get(Col.length),
             Col.group <- group,
             Col.hidden <- (try? row.get(Col.hidden)) ?? 0,
-            Col.tag <- try? row.get(Col.tag)
+            Col.tag <- try? row.get(Col.tag),
+            // 旧备份没有备注列
+            Col.note <- try? row.get(Col.note)
         )
 
         try database.run(insert)

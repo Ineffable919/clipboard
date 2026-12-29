@@ -30,6 +30,7 @@ struct Col {
     nonisolated static let group = Expression<Int>("group")
     nonisolated static let tag = Expression<String?>("tag")
     nonisolated static let hidden = Expression<Int>("hidden")
+    nonisolated static let note = Expression<String?>("note")
 
     private init() {}
 }

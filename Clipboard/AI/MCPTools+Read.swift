@@ -52,7 +52,8 @@ nonisolated extension MCPTools {
         let sql = """
             SELECT c.id, c.type, c.tag, c.show_data, c.search_text, c.timestamp, c.length,
                    c."group", c.hidden, a.app_name,
-                   CASE WHEN c.tag = 'file' THEN c.data END
+                   CASE WHEN c.tag = 'file' THEN c.data END,
+                   c.note
             FROM clip c LEFT JOIN app a ON a.id = c.app_id
             WHERE \(filter.whereClause)
             ORDER BY c.sort_order DESC, c.id DESC
@@ -106,6 +107,7 @@ nonisolated extension MCPTools {
             item["sensitive"] = true
         }
         item["preview"] = preview
+        item["note"] = row[11] as? String
         if type == "text", length > 0 { item["length"] = length }
         if let appName = row[9] as? String, !appName.isEmpty { item["app"] = appName }
         if group != -1, let name = tagNames[group] { item["tag"] = name }
@@ -129,7 +131,7 @@ nonisolated extension MCPTools {
         guard let database = openDatabase() else {
             return mcpError("Cannot open clipboard database.")
         }
-        let sql = "SELECT c.type, c.tag, c.data FROM clip c WHERE c.id = ? AND \(MCPSearchFilter.visibleClause)"
+        let sql = "SELECT c.type, c.tag, c.data, c.note FROM clip c WHERE c.id = ? AND \(MCPSearchFilter.visibleClause)"
         guard let row = try? database.prepare(sql, id).makeIterator().next(),
             let data = (row[2] as? Blob).map({ Data($0.bytes) })
         else {
@@ -137,30 +139,30 @@ nonisolated extension MCPTools {
         }
         let pasteboardType = row[0] as? String ?? ""
         let type = MCPItemReader.publicType(forTag: row[1] as? String)
+        var result: [String: Any] = ["id": rawId, "type": type]
+        result["note"] = row[3] as? String
 
         switch type {
         case "image":
             guard let jpeg = MCPItemReader.jpegThumbnail(from: data) else {
                 return mcpError("Failed to decode the image of item \(rawId).")
             }
-            return [
-                "content": [
-                    ["type": "image", "data": jpeg.base64EncodedString(), "mimeType": "image/jpeg"],
-                    ["type": "text", "text": #"{"id":"\#(rawId)","type":"image"}"#]
-                ]
-            ]
+            let image = ["type": "image", "data": jpeg.base64EncodedString(), "mimeType": "image/jpeg"]
+            let info = jsonResult(result)["content"] as? [[String: Any]] ?? []
+            return ["content": [image] + info]
         case "file":
             let paths = MCPItemReader.filePaths(from: data)
-            return jsonResult(["id": rawId, "type": type, "content": paths.joined(separator: "\n")])
+            result["content"] = paths.joined(separator: "\n")
+            return jsonResult(result)
         case "unknown":
             // 应用私有格式，只能在 Clip 内粘贴，不对外返回原始数据
-            return jsonResult(["id": rawId, "type": type, "content": ""])
+            result["content"] = ""
+            return jsonResult(result)
         default:
             var text = MCPItemReader.text(from: data, pasteboardType: pasteboardType)
             if type != "text" {
                 text = text.trimmingCharacters(in: .whitespacesAndNewlines)
             }
-            var result: [String: Any] = ["id": rawId, "type": type]
             if text.count > maxChars {
                 result["content"] = String(text.prefix(maxChars))
                 result["truncated"] = true

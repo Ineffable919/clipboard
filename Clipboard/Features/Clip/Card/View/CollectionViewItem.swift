@@ -23,6 +23,8 @@ protocol CollectionViewItemDelegate: NSObjectProtocol {
     func assignToChip(_ item: PasteboardModel, chipId: Int)
     func createChip(pinning item: PasteboardModel)
     func preview(_ item: PasteboardModel)
+    func noteEditingDidChange(_ editing: Bool)
+    func updateNote(_ item: PasteboardModel, note: String?)
 }
 
 // MARK: - CollectionViewItem
@@ -51,7 +53,7 @@ final class CollectionViewItem: NSCollectionViewItem {
 
     // MARK: - Head
 
-    private lazy var headView: CardHeadView = .init()
+    lazy var headView: CardHeadView = .init()
 
     // MARK: - Selection border
 
@@ -271,6 +273,8 @@ extension CollectionViewItem {
     }
 
     @objc private func handleDoubleClick() {
+        // 标题区域的连点用于进入编辑，输入框内双击用于选词
+        if let event = NSApp.currentEvent, isNoteArea(at: event.locationInWindow) { return }
         handleClipPaste()
     }
 

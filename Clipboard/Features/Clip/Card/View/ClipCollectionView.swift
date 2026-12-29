@@ -55,10 +55,32 @@ final class ClipCollectionView: NSCollectionView {
         }
     }
 
+    func isNoteField(at windowPoint: NSPoint) -> Bool {
+        let point = convert(windowPoint, from: nil)
+        guard let indexPath = indexPathForItem(at: point) else { return false }
+        return (item(at: indexPath) as? CollectionViewItem)?.isNoteField(at: windowPoint) == true
+    }
+
+    /// 点击已单独选中卡片的标题时进入备注编辑；快速连点时第二下也算，避免落入双击粘贴
+    private func beginNoteEditing(_ indexPath: IndexPath) -> Bool {
+        guard let event = NSApp.currentEvent, event.type == .leftMouseUp,
+            clickGesture.clickModifiers.isDisjoint(with: [.command, .shift, .option, .control]),
+            selectionIndexPaths == [indexPath],
+            let card = item(at: indexPath) as? CollectionViewItem
+        else { return false }
+        return card.beginNoteEditing(at: event.locationInWindow)
+    }
+
     @objc private func handleClick(_ gesture: NSClickGestureRecognizer) {
+        let indexPath = indexPathForItem(at: gesture.location(in: self))
+        // 这两种情况下焦点属于备注输入框，不能交还给列表
+        if let indexPath,
+            isNoteField(at: gesture.location(in: nil)) || beginNoteEditing(indexPath)
+        {
+            return
+        }
         defer { onInteractionFocus?() }
-        guard let indexPath = indexPathForItem(at: gesture.location(in: self))
-        else { return }
+        guard let indexPath else { return }
         let modifiers = clickGesture.clickModifiers
         if modifiers.contains(.shift), !modifiers.contains(.command) {
             onShiftClick?(indexPath)

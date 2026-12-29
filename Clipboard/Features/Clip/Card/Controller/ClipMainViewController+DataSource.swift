@@ -46,6 +46,14 @@ extension ClipMainViewController: NSCollectionViewDelegate {
 
     func collectionView(
         _: NSCollectionView,
+        didEndDisplaying item: NSCollectionViewItem,
+        forRepresentedObjectAt _: IndexPath
+    ) {
+        (item as? CollectionViewItem)?.endNoteEditing()
+    }
+
+    func collectionView(
+        _: NSCollectionView,
         didDeselectItemsAt _: Set<IndexPath>
     ) {
         updateSelectedItemBorder()
@@ -193,6 +201,18 @@ extension ClipMainViewController: CollectionViewItemDelegate {
 
     func createChip(pinning item: PasteboardModel) {
         topBarView.startCreatingChip(pinModel: item)
+    }
+
+    func noteEditingDidChange(_ editing: Bool) {
+        if editing {
+            setFocusRegion(.noteEditing)
+        } else if focusRegion == .noteEditing {
+            setFocusRegion(.collection)
+        }
+    }
+
+    func updateNote(_ item: PasteboardModel, note: String?) {
+        dataStore.updateNote(item, note: note)
     }
 
     func preview(_ item: PasteboardModel) {

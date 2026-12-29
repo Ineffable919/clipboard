@@ -93,7 +93,7 @@ extension ClipMainViewController {
     }
 
     func updateSelectedItemBorder() {
-        let isFocused = focusRegion == .collection
+        let isFocused = focusRegion == .collection || focusRegion == .noteEditing
         for indexPath in collectionView.selectionIndexPaths {
             (collectionView.item(at: indexPath) as? CollectionViewItem)?
                 .setFocused(isFocused)

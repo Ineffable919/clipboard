@@ -13,6 +13,7 @@ final class CardHeadView: NSView {
     private var iconLoadTask: Task<Void, Never>?
     private var colorSubscription: AnyCancellable?
     private var iconSubscription: AnyCancellable?
+    private lazy var noteEditor = CardNoteEditor()
 
     // MARK: - Subviews
 
@@ -25,7 +26,9 @@ final class CardHeadView: NSView {
     private lazy var typeLabel: CardLabelView = {
         let field = CardLabelView()
         field.textColor = .white
-        field.font = .systemFont(ofSize: NSFont.systemFontSize + 2)
+        field.font = .systemFont(
+            ofSize: NSFont.preferredFont(forTextStyle: .title3).pointSize, weight: .medium
+        )
         field.lineBreakMode = .byTruncatingTail
         field.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
         return field
@@ -67,6 +70,57 @@ final class CardHeadView: NSView {
         setup()
     }
 
+    // MARK: - Note
+
+    func isTitle(at windowPoint: NSPoint) -> Bool {
+        let frame = typeLabel.convert(typeLabel.bounds, to: nil)
+        return frame.insetBy(dx: -Const.space4, dy: -Const.space2).contains(windowPoint)
+    }
+
+    func isNoteField(at windowPoint: NSPoint) -> Bool {
+        noteEditor.contains(windowPoint)
+    }
+
+    func beginNoteEditing(
+        for model: PasteboardModel,
+        completion: @escaping (_ note: String?, _ commit: Bool) -> Void
+    ) {
+        let previousTip = typeLabel.truncationToolTip
+        typeLabel.truncationToolTip = nil
+        withoutAnimation { typeLabel.alphaValue = 0 }
+        noteEditor.begin(
+            in: backgroundView,
+            over: typeLabel,
+            before: iconView,
+            model: model
+        ) { [weak self] note, commit in
+            if let self {
+                typeLabel.truncationToolTip = commit ? note : previousTip
+                withoutAnimation {
+                    if commit {
+                        typeLabel.stringValue = note ?? model.type.string
+                    }
+                    typeLabel.alphaValue = 1
+                    // 与输入框移除在同一帧完成新标题的绘制
+                    backgroundView.layoutSubtreeIfNeeded()
+                }
+            }
+            completion(note, commit)
+        }
+    }
+
+    /// 标签自管图层，属性变化带隐式动画会导致闪烁
+    private func withoutAnimation(_ changes: () -> Void) {
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        changes()
+        CATransaction.commit()
+    }
+
+    func endNoteEditing() {
+        noteEditor.finish(commit: true)
+    }
+
     // MARK: - Configure
 
     func configure(with model: PasteboardModel) {
@@ -80,7 +134,8 @@ final class CardHeadView: NSView {
             backgroundView.layer?.backgroundColor = AppColorService.shared.color(for: model).cgColor
         }
 
-        typeLabel.stringValue = model.type.string
+        typeLabel.stringValue = model.note ?? model.type.string
+        typeLabel.truncationToolTip = model.note
 
         timestampLabel.isHidden = !isDefault
         if isDefault {
@@ -107,6 +162,8 @@ final class CardHeadView: NSView {
     }
 
     func reset() {
+        endNoteEditing()
+        typeLabel.truncationToolTip = nil
         colorSubscription = nil
         iconSubscription = nil
         iconLoadTask?.cancel()

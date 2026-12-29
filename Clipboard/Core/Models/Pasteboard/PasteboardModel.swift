@@ -50,6 +50,8 @@ final class PasteboardModel: Identifiable, Codable {
     private(set) var group: Int
     let tag: String
     private(set) var hidden: Bool
+    /// 用户备注，有值时替代卡片标题里的类型名
+    private(set) var note: String?
     var runtimeCache = PasteboardModelRuntimeCache()
 
     var isLink: Bool {
@@ -72,6 +74,7 @@ final class PasteboardModel: Identifiable, Codable {
         group: Int,
         tag: String,
         hidden: Bool = false,
+        note: String? = nil,
         uniqueId: String? = nil,
         appID: Int64? = nil,
         sourceBundleID: String? = nil
@@ -89,6 +92,7 @@ final class PasteboardModel: Identifiable, Codable {
         self.group = group
         self.tag = tag
         self.hidden = hidden
+        self.note = note
 
         self.uniqueId =
             uniqueId
@@ -220,6 +224,10 @@ final class PasteboardModel: Identifiable, Codable {
         timestamp = Int64(Date().timeIntervalSince1970)
     }
 
+    func updateNote(val: String?) {
+        note = val
+    }
+
     func updateSearchText(val: String) {
         searchText = val
     }
@@ -240,7 +248,7 @@ final class PasteboardModel: Identifiable, Codable {
 
     enum CodingKeys: String, CodingKey {
         case id, uniqueId, pasteboardType, data, showData, timestamp
-        case appPath, appName, searchText, length, group, tag, hidden
+        case appPath, appName, searchText, length, group, tag, hidden, note
     }
 
     func encode(to encoder: Encoder) throws {
@@ -258,6 +266,7 @@ final class PasteboardModel: Identifiable, Codable {
         try container.encode(group, forKey: .group)
         try container.encode(tag, forKey: .tag)
         try container.encode(hidden, forKey: .hidden)
+        try container.encodeIfPresent(note, forKey: .note)
     }
 
     convenience init(from decoder: Decoder) throws {
@@ -279,6 +288,7 @@ final class PasteboardModel: Identifiable, Codable {
             group: container.decode(Int.self, forKey: .group),
             tag: container.decode(String.self, forKey: .tag),
             hidden: container.decode(Bool.self, forKey: .hidden),
+            note: container.decodeIfPresent(String.self, forKey: .note),
             uniqueId: container.decode(String.self, forKey: .uniqueId)
         )
 

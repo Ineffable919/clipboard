@@ -73,6 +73,7 @@ actor PasteSQLManager {
             schema.column(Col.group, defaultValue: -1)
             schema.column(Col.tag)
             schema.column(Col.hidden, defaultValue: 0)
+            schema.column(Col.note)
         }
         do {
             try conn.run(statement)
@@ -80,6 +81,12 @@ actor PasteSQLManager {
         } catch {
             log.error("Create Table Error: \(error)")
         }
+    }
+
+    nonisolated static func addNoteColumn(on conn: Connection) throws {
+        let columns = try conn.prepare("PRAGMA table_info(clip)").compactMap { $0[1] as? String }
+        guard !columns.contains("note") else { return }
+        try conn.run("ALTER TABLE clip ADD COLUMN note TEXT")
     }
 
     nonisolated static func createIndexes(on conn: Connection) {
@@ -145,6 +152,8 @@ actor PasteSQLManager {
             if try SourceAppMigration.run(on: connection, backupURL: backupURL) {
                 log.info("应用信息迁移完成，耗时：\(started.duration(to: .now))")
             }
+            // 需在应用信息迁移之后，该迁移按固定列清单重建表
+            try Self.addNoteColumn(on: connection)
             try SourceAppSQL.reassignMissing(on: connection, fallback: .current)
             try loadApps()
         } catch {

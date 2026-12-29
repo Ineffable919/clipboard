@@ -15,7 +15,8 @@ enum PasteFilterBuilder {
 
         // 关键词搜索
         if !criteria.keyword.isEmpty {
-            clauses.append(Col.searchText.like("%\(criteria.keyword)%"))
+            let pattern = "%\(criteria.keyword)%"
+            clauses.append(Col.searchText.like(pattern) || (Col.note ?? "").like(pattern))
         }
 
         // 分组筛选
