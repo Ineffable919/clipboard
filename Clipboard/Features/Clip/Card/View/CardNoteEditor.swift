@@ -95,9 +95,7 @@ final class CardNoteEditor: NSObject, NSTextViewDelegate {
     // MARK: - NSTextViewDelegate
 
     func textDidChange(_: Notification) {
-        updateWidth()
-        clipView.superview?.layoutSubtreeIfNeeded()
-        scrollCaretToVisible()
+        refit()
     }
 
     func textViewDidChangeSelection(_: Notification) {
@@ -117,7 +115,6 @@ final class CardNoteEditor: NSObject, NSTextViewDelegate {
         shouldChangeTextIn _: NSRange,
         replacementString string: String?
     ) -> Bool {
-        // 粘贴的多行文本合并为一行
         guard let string, string.contains(where: \.isNewline) else { return true }
         textView.insertText(Self.singleLine(string), replacementRange: textView.selectedRange())
         return false
@@ -159,7 +156,6 @@ private extension CardNoteEditor {
         textView.textColor = .white
         textView.typingAttributes = [.font: font, .foregroundColor: NSColor.white]
         textView.insertionPointColor = .white
-        // 默认选中色与卡片头部的蓝色接近，换成白色半透明
         textView.selectedTextAttributes = [
             .backgroundColor: NSColor.white.withAlphaComponent(0.35),
             .foregroundColor: NSColor.white
@@ -174,7 +170,6 @@ private extension CardNoteEditor {
         textView.isAutomaticTextReplacementEnabled = false
         textView.isContinuousSpellCheckingEnabled = false
         textView.textContainerInset = NSSize(width: caretMargin, height: 0)
-        // 尺寸和滚动都由 scrollCaretToVisible 管理
         textView.isHorizontallyResizable = false
         textView.isVerticallyResizable = false
         textView.textContainer?.lineFragmentPadding = 0
@@ -184,7 +179,14 @@ private extension CardNoteEditor {
             width: CGFloat.greatestFiniteMagnitude, height: CGFloat.greatestFiniteMagnitude
         )
         textView.onScrollRequest = { [weak self] in self?.scrollCaretToVisible() }
+        textView.onMarkedTextChange = { [weak self] in self?.refit() }
         textView.onScrollWheel = { [weak self] event in self?.scroll(with: event) ?? false }
+    }
+
+    func refit() {
+        updateWidth()
+        clipView.superview?.layoutSubtreeIfNeeded()
+        scrollCaretToVisible()
     }
 
     /// 随内容变宽，到上限后在框内滚动
@@ -280,13 +282,23 @@ private final class NoteTextView: NSTextView {
     }
 
     var onScrollRequest: (() -> Void)?
-    /// 返回 false 时交给列表滚动
+    var onMarkedTextChange: (() -> Void)?
     var onScrollWheel: ((NSEvent) -> Bool)?
 
     override func scrollWheel(with event: NSEvent) {
         if onScrollWheel?(event) != true {
             super.scrollWheel(with: event)
         }
+    }
+
+    override func setMarkedText(_ string: Any, selectedRange: NSRange, replacementRange: NSRange) {
+        super.setMarkedText(string, selectedRange: selectedRange, replacementRange: replacementRange)
+        onMarkedTextChange?()
+    }
+
+    override func unmarkText() {
+        super.unmarkText()
+        onMarkedTextChange?()
     }
 
     // 系统滚动只保证光标贴边可见，统一改用自己的计算
