@@ -124,15 +124,16 @@ struct HelpCenterButton: View {
                 NSWorkspace.shared.open(Self.helpURL)
             },
             label: {
-                HStack(spacing: Const.space4) {
+                Label {
+                    Text(.help)
+                } icon: {
                     Image(systemName: "questionmark.circle")
                         .imageScale(.large)
-                        .frame(width: 26)
                         .foregroundStyle(Color.accentColor)
-                    Text(.help)
                 }
-                .frame(maxWidth: .infinity, minHeight: 32, alignment: .leading)
-                .padding(.horizontal, Const.space8)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, Const.space10)
+                .padding(.vertical, Const.space6)
             }
         )
         .buttonStyle(.plain)
