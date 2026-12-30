@@ -83,11 +83,7 @@ final class AppColorService {
     }
 
     private func needsUpdate(for name: String) -> Bool {
-        guard !checkedColors.contains(name) else { return false }
-        guard let hex = colorDict[name] else { return true }
-        return NSColor(hex: hex).usingColorSpace(.sRGB).map {
-            $0.saturationComponent < 0.4
-        } ?? false
+        !checkedColors.contains(name)
     }
 
     private func storeColor(from icon: NSImage, name: String) {

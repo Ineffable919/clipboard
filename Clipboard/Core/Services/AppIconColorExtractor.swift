@@ -13,6 +13,7 @@ nonisolated enum AppIconColorExtractor {
     private static let mergeDistance: Double = 48
     private static let gridSize = 8
     private static let scoreTolerance = 0.75
+    private static let leaderTolerance = 0.65
 
     static func extract(from image: NSImage) -> String? {
         let sampled = samples(from: image)
@@ -39,11 +40,14 @@ nonisolated enum AppIconColorExtractor {
         let finalists =
             isDominant
             ? [leader]
-            : candidates.filter {
+            : ranked.enumerated().compactMap { index, candidate in
+                let tolerance = index == 0 ? leaderTolerance : scoreTolerance
                 // 高对比也不能让微小装饰色抢走主色；中心主体允许分布范围略小
-                $0.area >= totalArea * 0.1
-                    && ($0.visualScore >= highestScore * scoreTolerance
-                        || ($0.centrality >= 0.6 && $0.area >= totalArea * 0.12))
+                guard candidate.area >= totalArea * 0.1,
+                    candidate.visualScore >= highestScore * tolerance
+                        || (candidate.centrality >= 0.6 && candidate.area >= totalArea * 0.12)
+                else { return nil }
+                return candidate
             }
         let selected = finalists.min { lhs, rhs in
             if lhs.colorPriority != rhs.colorPriority { return lhs.colorPriority > rhs.colorPriority }
@@ -52,9 +56,11 @@ nonisolated enum AppIconColorExtractor {
             return lhs.rgbKey < rhs.rgbKey
         }
         guard let selected else { return nil }
-        // 色系合并只决定谁胜出；优先采用内部颜色稳定的色簇，降低边缘混色的影响
-        let representative = representative(from: pixels, priority: selected.colorPriority) ?? selected
-        let hex = String(representative.rgbKey, radix: 16, uppercase: true)
+        let representative = representative(from: selected.members, priority: selected.colorPriority) ?? selected
+        // 代表色块不足一半且邻域颜色过渡平缓时，采用整个渐变色簇的均色
+        let isGradient = representative.area / selected.area < 0.5 && selected.stableArea / selected.area >= 0.7
+        let color = isGradient ? selected : representative
+        let hex = String(color.rgbKey, radix: 16, uppercase: true)
         return "#" + String(repeating: "0", count: 6 - hex.count) + hex
     }
 
@@ -149,8 +155,11 @@ nonisolated enum AppIconColorExtractor {
             }
             if let nearest {
                 groups[nearest].merge(sample)
+                if mergeFamilies { groups[nearest].members.append(sample) }
             } else {
-                groups.append(sample)
+                var group = sample
+                if mergeFamilies { group.members = [sample] }
+                groups.append(group)
             }
         }
         return groups
@@ -163,6 +172,7 @@ extension AppIconColorExtractor {
         var green: Double
         var blue: Double
         var area: Double
+        var members: [ColorArea] = []
         var stableArea: Double = 0
         var centerWeight: Double = 0
         var centrality: Double { centerWeight / area }
