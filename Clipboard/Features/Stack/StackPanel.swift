@@ -148,7 +148,7 @@ final class StackPanel: NSPanel {
         self.canUndo = canUndo
         let motion = !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
         if !isVisible, motion, !items.isEmpty {
-            empty.alphaValue = 1
+            empty.alphaValue = 0
             resize(contentHeight: list.update([], animated: false), animated: false)
             opening = Task { [weak self] in
                 do { try await Task.sleep(for: .milliseconds(20)) } catch { return }
@@ -167,10 +167,7 @@ final class StackPanel: NSPanel {
     private func expand(_ items: [PasteboardModel]) {
         let height = list.update(items, animated: false)
         list.scroll(.zero)
-        NSAnimationContext.runAnimationGroup { context in
-            context.duration = 0.14
-            empty.animator().alphaValue = 0
-        }
+        scroll.hasVerticalScroller = false
         resize(contentHeight: height, animated: true, expanding: true)
     }
 
@@ -189,7 +186,7 @@ final class StackPanel: NSPanel {
         if animated {
             NSAnimationContext.runAnimationGroup { context in
                 if expanding {
-                    context.duration = 0.30
+                    context.duration = 0.45
                     context.timingFunction = CAMediaTimingFunction(controlPoints: 0.2, 0.65, 0.32, 1)
                 } else {
                     StackList.configureMotion(context)
@@ -198,8 +195,9 @@ final class StackPanel: NSPanel {
                 undoButton.animator().alphaValue = canUndo ? 1 : 0
             } completionHandler: { [weak self] in
                 Task { @MainActor in
-                    guard let self, !self.canUndo else { return }
-                    self.undoButton.isHidden = true
+                    guard let self else { return }
+                    self.scroll.hasVerticalScroller = true
+                    if !self.canUndo { self.undoButton.isHidden = true }
                 }
             }
         } else {

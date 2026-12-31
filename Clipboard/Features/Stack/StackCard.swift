@@ -48,9 +48,10 @@ final class StackCard: NSView {
         removeButton.snp.makeConstraints { make in
             make.top.trailing.equalToSuperview().inset(-4)
         }
-        addTrackingArea(NSTrackingArea(
-            rect: .zero, options: [.activeAlways, .mouseEnteredAndExited, .inVisibleRect], owner: self
-        ))
+        addTrackingArea(
+            NSTrackingArea(
+                rect: .zero, options: [.activeAlways, .mouseEnteredAndExited, .inVisibleRect], owner: self
+            ))
     }
 
     @available(*, unavailable)
@@ -113,7 +114,8 @@ final class StackCard: NSView {
         case .unknown:
             if let archive = PasteboardArchive(data: model.data),
                 let entry = archive.items.first?.first(where: { UTType($0.type)?.conforms(to: .image) == true }),
-                let image = NSImage(data: entry.data) {
+                let image = NSImage(data: entry.data)
+            {
                 label.stringValue = String(localized: .image)
                 icon.contentTintColor = nil
                 iconSize = 40
@@ -158,10 +160,13 @@ final class StackCard: NSView {
             strip.layer?.cornerCurve = .continuous
             strip.layer?.maskedCorners = [.layerMaxXMaxYCorner, .layerMaxXMinYCorner]
             strip.layer?.masksToBounds = true
-            strip.fillColor = model.type == .color ? model.colors().0 : NSColor(name: nil) { appearance in
-                let dark = appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
-                return (dark ? NSColor.white : .black).withAlphaComponent(0.03)
-            }
+            strip.fillColor =
+                model.type == .color
+                ? model.colors().0
+                : NSColor(name: nil) { appearance in
+                    let dark = appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
+                    return (dark ? NSColor.white : .black).withAlphaComponent(0.03)
+                }
             addSubview(strip)
             thumbnailStrip = strip
             strip.addSubview(icon)
@@ -288,7 +293,8 @@ extension StackCard {
         removeButton.isHidden = wasHidden
         CATransaction.commit()
         if let mask = roundedMask(pixels: NSSize(width: bitmap.pixelsWide, height: bitmap.pixelsHigh), radius: radius),
-           let context = NSGraphicsContext(bitmapImageRep: bitmap)?.cgContext {
+            let context = NSGraphicsContext(bitmapImageRep: bitmap)?.cgContext
+        {
             context.setBlendMode(.destinationIn)
             context.draw(mask, in: bounds)
         }
@@ -299,11 +305,12 @@ extension StackCard {
 
     private func roundedMask(pixels: NSSize, radius: CGFloat) -> CGImage? {
         guard bounds.width > 0,
-              let context = CGContext(
-                  data: nil, width: Int(pixels.width), height: Int(pixels.height),
-                  bitsPerComponent: 8, bytesPerRow: 0, space: CGColorSpaceCreateDeviceRGB(),
-                  bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
-              ) else { return nil }
+            let context = CGContext(
+                data: nil, width: Int(pixels.width), height: Int(pixels.height),
+                bitsPerComponent: 8, bytesPerRow: 0, space: CGColorSpaceCreateDeviceRGB(),
+                bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+            )
+        else { return nil }
         let scale = pixels.width / bounds.width
         context.scaleBy(x: scale, y: scale)
         let shape = CALayer()
@@ -362,7 +369,7 @@ extension StackCard {
         guard let layer else { return }
         func spring(_ key: String, from: Any, to target: Any) -> CASpringAnimation {
             let animation = CASpringAnimation(keyPath: key)
-            let frequency = 2 * Double.pi / 0.3
+            let frequency = 2 * Double.pi / 0.45
             animation.mass = 1
             animation.stiffness = frequency * frequency
             animation.damping = 2 * frequency
@@ -381,7 +388,8 @@ extension StackCard {
             spring("opacity", from: 0, to: 1)
         ]
         if let blur = CIFilter(name: "CIGaussianBlur", parameters: [kCIInputRadiusKey: 4]),
-           let clear = CIFilter(name: "CIGaussianBlur", parameters: [kCIInputRadiusKey: 0]) {
+            let clear = CIFilter(name: "CIGaussianBlur", parameters: [kCIInputRadiusKey: 0])
+        {
             effects.append(spring("filters", from: [blur], to: [clear]))
         }
         group.animations = effects
