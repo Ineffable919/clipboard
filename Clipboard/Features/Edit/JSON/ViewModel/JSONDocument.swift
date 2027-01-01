@@ -8,7 +8,7 @@
 import AppKit
 
 /// 后台生成的文档、索引和首屏排版结果
-nonisolated struct JSONDocument: Sendable {
+struct JSONDocument: Sendable {
     let text: String
     let isValid: Bool
     let index: JSONFoldIndex.Document?

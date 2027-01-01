@@ -9,7 +9,7 @@
 
 import AppKit
 
-nonisolated struct LinkPreviewMetadata: Sendable {
+struct LinkPreviewMetadata: Sendable {
     let title: String?
     let previewImage: CGImage?
     let iconImage: CGImage?

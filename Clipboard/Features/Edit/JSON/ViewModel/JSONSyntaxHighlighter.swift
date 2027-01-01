@@ -8,7 +8,7 @@
 import Foundation
 
 enum JSONSyntaxHighlighter {
-    nonisolated enum Kind: Sendable {
+    enum Kind: Sendable {
         case key
         case string
         case number
@@ -16,7 +16,7 @@ enum JSONSyntaxHighlighter {
         case punctuation
     }
 
-    nonisolated struct Span: Sendable {
+    struct Span: Sendable {
         let range: NSRange
         let kind: Kind
     }
@@ -143,7 +143,7 @@ enum JSONSyntaxHighlighter {
             || value == CharacterCode.comma
     }
 
-    private nonisolated enum CharacterCode {
+    private enum CharacterCode {
         nonisolated static let tab: unichar = 0x09
         nonisolated static let newline: unichar = 0x0A
         nonisolated static let carriageReturn: unichar = 0x0D

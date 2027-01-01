@@ -14,11 +14,15 @@ extension JSONViewportEditor {
         if range.location == 0, range.length == source.length {
             let prepared = JSONPreparedText(source: source, index: .init(blocks: blocks))
             undoManager?.registerUndo(withTarget: self) { target in
-                target.restoreRich(previous, prepared: prepared)
+                MainActor.assumeIsolated {
+                    target.restoreRich(previous, prepared: prepared)
+                }
             }
         } else {
             undoManager?.registerUndo(withTarget: self) { target in
-                target.replaceRich(previous, in: NSRange(location: range.location, length: replacementLength))
+                MainActor.assumeIsolated {
+                    target.replaceRich(previous, in: NSRange(location: range.location, length: replacementLength))
+                }
             }
         }
     }

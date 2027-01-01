@@ -8,6 +8,7 @@
 import Combine
 import Foundation
 
+@MainActor
 final class DeletionHistory {
     static let shared = DeletionHistory()
     private static let limit = 20

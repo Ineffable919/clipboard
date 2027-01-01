@@ -11,7 +11,7 @@ import os
 
 /// 每次识别独立持有 Vision 请求
 /// 跨线程操作仅限 Vision 的取消接口
-nonisolated final class OCRRequest: @unchecked Sendable {
+final class OCRRequest: @unchecked Sendable {
     private let request: VNRecognizeTextRequest
     private let cancelled = OSAllocatedUnfairLock(initialState: false)
 

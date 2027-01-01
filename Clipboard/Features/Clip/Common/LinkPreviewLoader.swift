@@ -10,7 +10,7 @@ import ImageIO
 @preconcurrency import LinkPresentation
 import UniformTypeIdentifiers
 
-nonisolated enum LinkPreviewLoader {
+enum LinkPreviewLoader {
     enum Content: Sendable {
         case title
         /// 预览图和图标都加载，主卡片与浮窗共用同一份结果
@@ -18,7 +18,7 @@ nonisolated enum LinkPreviewLoader {
     }
 
     /// `onTitle` 在拿到网页元数据后立即回调，图片加载完成前即可先展示标题
-    @concurrent
+
     static func fetch(
         for url: URL,
         content: Content,
@@ -121,11 +121,11 @@ nonisolated enum LinkPreviewLoader {
     }
 }
 
-nonisolated private struct MetadataBox: @unchecked Sendable {
+private struct MetadataBox: @unchecked Sendable {
     let value: LPLinkMetadata
 }
 
-nonisolated private final class FetchRace: @unchecked Sendable {
+private final class FetchRace: @unchecked Sendable {
     private let lock = NSLock()
     private var continuation: CheckedContinuation<MetadataBox, Error>?
 

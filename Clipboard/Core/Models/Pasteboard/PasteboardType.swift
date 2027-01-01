@@ -14,7 +14,7 @@ extension PasteboardType {
     /// 无法识别的内容：原样归档所有条目与类型，仅用于写回
     static let archive = PasteboardType("com.clipboard.archive")
 
-    static var supportTypes: [PasteboardType] = [
+    static let supportTypes: [PasteboardType] = [
         .rtf, .rtfd, .fileURL, .png, .tiff, .string
     ]
 

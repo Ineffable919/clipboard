@@ -9,7 +9,7 @@
 
 import AppKit
 
-final class TokenTextView: NSTextView, NSLayoutManagerDelegate {
+final class TokenTextView: NSTextView, @preconcurrency NSLayoutManagerDelegate {
     private enum Metrics {
         static let height: CGFloat = TokenAttachment.lineHeight
     }

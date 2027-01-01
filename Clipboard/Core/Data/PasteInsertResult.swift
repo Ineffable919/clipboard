@@ -5,7 +5,7 @@
 //  Created by crown on 2026/9/23
 //
 
-nonisolated struct PasteInsertResult: Sendable {
+struct PasteInsertResult: Sendable {
     let id: Int64
     let group: Int?
     let appID: Int64?

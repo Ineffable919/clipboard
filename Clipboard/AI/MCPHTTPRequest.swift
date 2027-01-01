@@ -8,7 +8,7 @@
 import Foundation
 
 /// 解析后的 HTTP/1.1 请求
-nonisolated struct MCPHTTPRequest {
+struct MCPHTTPRequest {
     let method: String
     let path: String
     /// 键为小写
@@ -54,7 +54,7 @@ nonisolated struct MCPHTTPRequest {
 }
 
 /// 待发送的 HTTP 响应
-nonisolated struct MCPHTTPResponse {
+struct MCPHTTPResponse {
     let status: Int
     var headers: [String: String] = [:]
     var body = Data()

@@ -13,7 +13,7 @@ import SQLite
 ///
 /// - `image`：网页的预览大图（og:image），按卡片宽度降采样
 /// - `icon`：网站图标（favicon / apple-touch-icon），按 64pt 降采样
-nonisolated enum LinkPreviewSQL {
+enum LinkPreviewSQL {
     static func create(on database: Connection) throws {
         try database.execute(
             """

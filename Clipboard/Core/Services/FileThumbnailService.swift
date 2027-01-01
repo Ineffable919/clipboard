@@ -6,7 +6,7 @@
 //
 
 import AppKit
-import QuickLookThumbnailing
+@preconcurrency import QuickLookThumbnailing
 import UniformTypeIdentifiers
 
 final class FileThumbnailService: @unchecked Sendable {
@@ -26,6 +26,7 @@ final class FileThumbnailService: @unchecked Sendable {
 
     // MARK: - Thumbnail generation
 
+    @MainActor
     func generateThumbnail(for fileURL: URL) async -> NSImage {
         let key = fileURL.absoluteString as NSString
         if let cached = memoryCache.object(forKey: key) {

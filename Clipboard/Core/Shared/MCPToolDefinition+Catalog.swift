@@ -8,7 +8,7 @@
 import Foundation
 
 /// MCP 工具清单；description 面向 AI，不做本地化（设置页另有本地化说明）
-nonisolated extension MCPToolDefinition {
+extension MCPToolDefinition {
     static let readTools: [MCPToolDefinition] = [
         .init(
             name: "search_clipboard",

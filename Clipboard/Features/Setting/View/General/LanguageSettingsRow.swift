@@ -45,10 +45,10 @@ struct LanguageSettingsRow: View {
                 }
             )
         ) {
-            Button(.commonCancel, role: .cancel) {
+            Button(String(localized: .commonCancel), role: .cancel) {
                 pendingLanguage = nil
             }
-            Button(.commonConfirm) {
+            Button(String(localized: .commonConfirm)) {
                 guard let lang = pendingLanguage else { return }
                 languageRaw = lang.rawValue
                 _ = lang.apply()

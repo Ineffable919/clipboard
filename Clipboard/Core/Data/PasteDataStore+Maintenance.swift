@@ -125,8 +125,8 @@ extension PasteDataStore {
 
             await MainActor.run { [weak self] in
                 guard let self else { return }
-                totalCount = count
-                filteredCount = filtered
+                self.totalCount = count
+                self.filteredCount = filtered
                 PasteMetadataCache.shared.invalidateAllCaches()
             }
         }

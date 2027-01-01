@@ -9,7 +9,7 @@
 
 import AppKit
 import SnapKit
-import VisionKit
+@preconcurrency import VisionKit
 
 final class PreviewLiveTextView: NSView, ImageAnalysisOverlayViewDelegate, PreviewResettable {
     @MainActor private static var activeAnalysisTask: Task<Void, Never>?

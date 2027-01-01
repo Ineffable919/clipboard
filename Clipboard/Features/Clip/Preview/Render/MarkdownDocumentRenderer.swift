@@ -9,7 +9,7 @@
 
 import Foundation
 
-nonisolated enum MarkdownDocumentRenderer {
+enum MarkdownDocumentRenderer {
     static func render(_ markdown: String) -> String {
         let frontmatter = MarkdownFrontmatter.split(markdown)
         let footnotes = MarkdownFootnotes.extract(from: frontmatter.body)

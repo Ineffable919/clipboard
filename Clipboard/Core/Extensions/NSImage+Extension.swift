@@ -8,9 +8,9 @@
 import AppKit
 
 extension NSImage {
-    private static var cachedCheckerboard: NSImage?
+    @MainActor private static var cachedCheckerboard: NSImage?
 
-    static func checkerboard(
+    @MainActor static func checkerboard(
         squareSize: CGFloat = 8,
         light: NSColor = .white,
         dark: NSColor = NSColor(white: 0.9, alpha: 1)

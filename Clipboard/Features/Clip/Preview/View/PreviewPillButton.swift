@@ -75,21 +75,8 @@ final class PreviewPillButton: NSView {
         layer?.borderWidth = style == .secondary ? 0.5 : 0
         layer?.insertSublayer(backgroundLayer, at: 0)
 
-        let contentView: NSView
-        if #available(macOS 27.0, *), interactiveGlass {
-            let glass = NSGlassEffectView()
-            glass.cornerRadius = Const.btnRadius
-            glass.effectIsInteractive = true
-            if style == .primary {
-                glass.tintColor = .controlAccentColor
-            }
-            contentView = NSView()
-            glass.contentView = contentView
-            addSubview(glass)
-            glass.snp.makeConstraints { $0.edges.equalToSuperview() }
-        } else {
-            contentView = self
-        }
+        let contentView = self
+
         contentView.addSubview(label)
         label.snp.makeConstraints { make in
             make.centerY.equalToSuperview()
@@ -139,8 +126,6 @@ final class PreviewPillButton: NSView {
                 ? .controlAccentColor.blended(withFraction: 0.12, of: .black) ?? .controlAccentColor
                 : .controlAccentColor
         }
-
-        if #available(macOS 27.0, *), interactiveGlass { return }
 
         if animated {
             NSAnimationContext.runAnimationGroup { ctx in
@@ -195,10 +180,7 @@ final class PreviewPillButton: NSView {
     override var mouseDownCanMoveWindow: Bool { false }
 
     override func mouseDown(with event: NSEvent) {
-        if #available(macOS 27.0, *), interactiveGlass {
-            super.mouseDown(with: event)
-            return
-        }
+
         let isDark = effectiveAppearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
         let pressedColor: NSColor =
             switch style {

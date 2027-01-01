@@ -1,3 +1,4 @@
+import AppKit
 //
 //  SourceAppCache.swift
 //  Clipboard
@@ -45,10 +46,10 @@ final class SourceAppCache {
             let color =
                 icon.data != app.iconData
                 ? icon.image.flatMap { AppIconColorExtractor.extract(from: $0) } : nil
-            return (image: icon.image, data: icon.data, color: color, files: SourceAppIcon.fileState(path: app.path))
+            return (data: icon.data, color: color, files: SourceAppIcon.fileState(path: app.path))
         }.value
         guard !Task.isCancelled, revision == expected, apps[app.id] == app,
-            loaded.files == files, let image = loaded.image, let data = loaded.data
+            loaded.files == files, let data = loaded.data, let image = NSImage(data: data)
         else { return }
         if data == app.iconData {
             checkedFiles[app.id] = (app.path, files)

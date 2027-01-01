@@ -7,7 +7,7 @@
 
 import AppKit
 
-nonisolated final class JSONFoldAccessibilityElement: NSAccessibilityElement {
+final class JSONFoldAccessibilityElement: NSAccessibilityElement {
     var onPress: (@MainActor () -> Void)?
 
     override func accessibilityPerformPress() -> Bool {

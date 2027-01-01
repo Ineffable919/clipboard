@@ -105,7 +105,7 @@ struct SettingToggleRow: View {
             subtitle: subtitle.map { Text($0) },
             verticalPadding: subtitle == nil ? Const.space8 : Const.space12
         ) {
-            Toggle(title, isOn: $isOn)
+            Toggle(String(localized: title), isOn: $isOn)
                 .toggleStyle(.switch)
                 .controlSize(.mini)
                 .labelsHidden()

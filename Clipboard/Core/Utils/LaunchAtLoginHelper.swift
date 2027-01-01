@@ -8,6 +8,7 @@
 import Foundation
 import ServiceManagement
 
+@MainActor
 final class LaunchAtLoginHelper {
     static let shared = LaunchAtLoginHelper()
 

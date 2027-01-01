@@ -10,7 +10,7 @@ import ImageIO
 import UniformTypeIdentifiers
 
 /// 把数据库中的条目原始数据转换成 MCP 可返回的文本或图片
-nonisolated enum MCPItemReader {
+enum MCPItemReader {
     /// 图片长边上限，兼顾视觉模型识别效果与 token 消耗
     static let maxImagePixel = 1024
     /// 摘要预览的最大字符数

@@ -9,7 +9,7 @@ import Foundation
 import SQLite
 
 /// 只读工具：search_clipboard / read_item / list_tags
-nonisolated extension MCPTools {
+extension MCPTools {
     // MARK: - search_clipboard
 
     func searchClipboard(_ args: [String: Any]) -> [String: Any] {
@@ -199,7 +199,7 @@ nonisolated extension MCPTools {
 
 // MARK: - Argument helpers
 
-nonisolated extension MCPTools {
+extension MCPTools {
     /// JSON 数字可能被解析为 Int 或 Double
     func intArgument(_ value: Any?) -> Int? {
         switch value {

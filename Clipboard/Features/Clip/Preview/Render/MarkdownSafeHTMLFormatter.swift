@@ -10,7 +10,7 @@
 import Foundation
 import Markdown
 
-nonisolated struct MarkdownSafeHTMLFormatter: MarkupVisitor {
+struct MarkdownSafeHTMLFormatter: MarkupVisitor {
     typealias Result = String
 
     private var inTableHead = false
@@ -211,7 +211,7 @@ nonisolated struct MarkdownSafeHTMLFormatter: MarkupVisitor {
     }
 }
 
-nonisolated extension MarkdownSafeHTMLFormatter {
+extension MarkdownSafeHTMLFormatter {
     // SVG paths and the single-pass alert parser are clearer kept together
     private mutating func renderAlert(_ blockQuote: BlockQuote) -> String? {
         let blocks = Array(blockQuote.children)

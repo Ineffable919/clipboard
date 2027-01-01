@@ -19,7 +19,7 @@ struct MCPClientDetailSheet: View {
     @Environment(\.dismiss) private var dismiss
     @FocusState private var cancelFocused: Bool
 
-    init(client: MCPClientInfo) {
+    @MainActor init(client: MCPClientInfo) {
         self.client = client
         destination = MCPConfigDestination(client: client)
     }
@@ -83,14 +83,14 @@ struct MCPClientDetailSheet: View {
             HStack {
                 Spacer()
                 if addState != .succeeded {
-                    Button(.cancelButton) {
+                    Button(String(localized: .cancelButton)) {
                         dismiss()
                     }
                     .buttonStyle(.bordered)
                     .focused($cancelFocused)
                 }
 
-                Button(primaryTitle) {
+                Button(String(localized: primaryTitle)) {
                     Task { await openDestination() }
                 }
                 .buttonStyle(.borderedProminent)
@@ -223,7 +223,7 @@ private enum MCPConfigDestination: Equatable {
     /// 配置目录不存在：客户端未安装或从未启动
     case missing
 
-    init(client: MCPClientInfo) {
+    @MainActor init(client: MCPClientInfo) {
         if client.installsExtension {
             self = NSWorkspace.shared.urlForApplication(withBundleIdentifier: MCPExtensionBuilder.bundleID)
                 .map { .extensionApp($0) } ?? .appMissing

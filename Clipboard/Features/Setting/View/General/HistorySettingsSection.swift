@@ -72,19 +72,19 @@ struct HistorySettingsSection: View {
         .alert(alert?.title ?? "", isPresented: $showAlert, presenting: alert) { alert in
             switch alert {
             case .clearHistory:
-                Button(.delete, role: .destructive) {
+                Button(String(localized: .delete), role: .destructive) {
                     clearHistory()
                 }
-                Button(.commonCancel, role: .cancel) {}
+                Button(String(localized: .commonCancel), role: .cancel) {}
             case .historyLimit(let timeUnit):
-                Button(.delete, role: .destructive) {
+                Button(String(localized: .delete), role: .destructive) {
                     applyConfirmedLimit(timeUnit)
                 }
-                Button(.commonCancel, role: .cancel) {
+                Button(String(localized: .commonCancel), role: .cancel) {
                     restoreLimit()
                 }
             case .result:
-                Button(.commonConfirm, role: .cancel) {}
+                Button(String(localized: .commonConfirm), role: .cancel) {}
             }
         } message: { alert in
             if case .historyLimit = alert {

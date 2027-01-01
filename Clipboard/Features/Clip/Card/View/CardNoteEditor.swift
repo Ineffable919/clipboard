@@ -13,6 +13,7 @@ import SnapKit
 ///
 /// 不用 NSTextField：字段编辑器的横向滚动由 AppKit 异步调整，光标在两端时会被裁掉，
 /// 这里由文本视图加裁剪视图组成，每次变化后同步计算并设置滚动位置
+@MainActor
 final class CardNoteEditor: NSObject, NSTextViewDelegate {
     private let clipView = NSClipView()
     private let textView = NoteTextView()

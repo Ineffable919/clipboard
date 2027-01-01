@@ -9,12 +9,13 @@
 
 import AppKit
 
+@MainActor
 final class TokenAttachment: NSTextAttachment {
     let tag: InputTag
 
     // MARK: - Layout Constants
 
-    static let lineHeight: CGFloat = 20
+    nonisolated static let lineHeight: CGFloat = 20
 
     static func alignedBaseline(for font: NSFont) -> CGFloat {
         let textLineHeight = font.ascender + abs(font.descender)
@@ -159,7 +160,7 @@ private final class TokenAttachmentCell: NSTextAttachmentCell {
 // MARK: - Helper
 
 extension NSAttributedString {
-    static func makeToken(for tag: InputTag) -> NSAttributedString {
+    @MainActor static func makeToken(for tag: InputTag) -> NSAttributedString {
         let attachment = TokenAttachment(tag: tag)
         return NSAttributedString(attachment: attachment)
     }

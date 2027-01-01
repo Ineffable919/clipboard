@@ -9,7 +9,7 @@
 
 import Foundation
 
-nonisolated final class LinkPreviewCache: @unchecked Sendable {
+final class LinkPreviewCache: @unchecked Sendable {
     static let shared = LinkPreviewCache()
 
     private let cache = NSCache<NSString, Entry>()
@@ -31,7 +31,7 @@ nonisolated final class LinkPreviewCache: @unchecked Sendable {
         cache.removeAllObjects()
     }
 
-    nonisolated private final class Entry {
+    private final class Entry {
         let metadata: LinkPreviewMetadata
 
         init(_ metadata: LinkPreviewMetadata) {

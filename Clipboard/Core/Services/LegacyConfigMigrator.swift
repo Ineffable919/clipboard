@@ -8,6 +8,7 @@
 import AppKit
 import UniformTypeIdentifiers
 
+@MainActor
 final class LegacyConfigMigrator {
     static let shared = LegacyConfigMigrator()
 

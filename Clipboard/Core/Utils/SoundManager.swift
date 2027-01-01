@@ -12,6 +12,7 @@ enum SoundType: String {
     case paste
 }
 
+@MainActor
 final class SoundManager {
     static let shared = SoundManager()
 

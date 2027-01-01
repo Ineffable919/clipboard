@@ -9,7 +9,7 @@
 
 import Foundation
 
-nonisolated enum MarkdownHTMLRenderer {
+enum MarkdownHTMLRenderer {
     private static let contentSecurityPolicy = """
         default-src 'none'; img-src data: file: http: https:; media-src data: file: http: https:; \
         style-src 'unsafe-inline'; font-src data:; script-src 'none'; frame-src 'none'; object-src 'none'; \

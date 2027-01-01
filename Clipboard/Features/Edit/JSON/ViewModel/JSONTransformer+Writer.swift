@@ -8,7 +8,7 @@
 import Foundation
 
 extension JSONTransformer {
-    nonisolated struct TreeWriter {
+    struct TreeWriter {
         let source: [UInt8]
         let indentation: Int
         let ascending: Bool?
@@ -126,7 +126,7 @@ extension JSONTransformer {
         }
     }
 
-    nonisolated struct PreparedMember {
+    struct PreparedMember {
         let member: Member
         let renamedKey: String?
     }

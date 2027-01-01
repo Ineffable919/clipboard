@@ -7,6 +7,7 @@
 
 import Combine
 
+@MainActor
 final class CardViewModel {
     private let store = PasteDataStore.main
 

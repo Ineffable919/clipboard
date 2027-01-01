@@ -15,7 +15,7 @@ import Foundation
 /// its first whitespace-separated token is the language identifier and
 /// anything after is implementation-defined metadata (e.g. a mermaid diagram
 /// name, GFM `title="foo.ts"`)
-nonisolated struct CodeFenceInfo: Equatable {
+struct CodeFenceInfo: Equatable {
     /// First whitespace-separated token of the info string, lowercased
     /// Empty when the info string is missing or whitespace-only
     let language: String
@@ -60,7 +60,7 @@ nonisolated struct CodeFenceInfo: Equatable {
 // Regex patterns are kept intact so their language signatures stay auditable
 /// Conservative content-based detection used only when a fence has no info
 /// string. Explicit fence languages always remain the source of truth
-nonisolated enum CodeFenceLanguageDetector {
+enum CodeFenceLanguageDetector {
     static func detect(_ source: String) -> String? {
         let text = source.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.isEmpty else { return nil }

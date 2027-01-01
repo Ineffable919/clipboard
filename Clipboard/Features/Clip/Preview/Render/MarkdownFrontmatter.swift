@@ -30,7 +30,7 @@ struct FrontmatterEntry: Equatable, Identifiable {
 // blocks can be rendered as document content. We split supported frontmatter
 // from the Markdown body, then surface its parsed entries in the rendered page
 // and Inspector
-nonisolated enum MarkdownFrontmatter {
+enum MarkdownFrontmatter {
 
     struct SplitResult {
         let raw: String?

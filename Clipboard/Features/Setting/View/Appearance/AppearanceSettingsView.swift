@@ -37,10 +37,7 @@ struct AppearanceSettingsView: View {
             VStack(alignment: .leading, spacing: Const.space20) {
                 section(.appearanceThemeSection) {
                     AppearanceOptionsRow.theme(selection: $appearanceRaw)
-                    if #available(macOS 26.0, *) {
-                        SettingDivider()
-                        GlassStyleRow(displayMode: displayMode)
-                    }
+
                 }
 
                 windowSection

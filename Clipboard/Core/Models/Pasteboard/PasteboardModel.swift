@@ -8,7 +8,8 @@
 import AppKit
 import UniformTypeIdentifiers
 
-final class PasteboardModel: Identifiable, Codable {
+@MainActor
+final class PasteboardModel: @preconcurrency Identifiable, @preconcurrency Codable {
     var id: Int64?
     let uniqueId: String
     let pasteboardType: PasteboardType
@@ -199,6 +200,7 @@ final class PasteboardModel: Identifiable, Codable {
         cachedImageSize
     }
 
+    @MainActor
     func loadThumbnail() async -> NSImage? {
         let scale = NSScreen.screens.map(\.backingScaleFactor).max() ?? 2
         let pixels = Int((max(Const.cardSize, Const.cntSize) * scale).rounded(.up))
@@ -299,13 +301,13 @@ final class PasteboardModel: Identifiable, Codable {
 // MARK: - Equatable & Hashable
 
 extension PasteboardModel: Equatable {
-    static func == (lhs: PasteboardModel, rhs: PasteboardModel) -> Bool {
+    nonisolated static func == (lhs: PasteboardModel, rhs: PasteboardModel) -> Bool {
         lhs.uniqueId == rhs.uniqueId
     }
 }
 
 extension PasteboardModel: Hashable {
-    func hash(into hasher: inout Hasher) {
+    nonisolated func hash(into hasher: inout Hasher) {
         hasher.combine(uniqueId)
     }
 }

@@ -10,6 +10,7 @@ import Combine
 import QuartzCore
 import Sparkle
 
+@MainActor
 class AppDelegate: NSObject {
     static var shared: AppDelegate?
 
@@ -169,7 +170,7 @@ extension AppDelegate {
 
 // MARK: - SPUUpdaterDelegate
 
-extension AppDelegate: SPUUpdaterDelegate, SPUStandardUserDriverDelegate {
+extension AppDelegate: SPUUpdaterDelegate, @preconcurrency SPUStandardUserDriverDelegate {
     nonisolated func updater(_: SPUUpdater, didFindValidUpdate item: SUAppcastItem) {
         let version = item.displayVersionString
         let build = item.versionString

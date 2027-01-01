@@ -9,18 +9,18 @@ import Foundation
 
 /// 保存跨行对象和数组的原文 UTF-16 范围
 enum JSONFoldIndex {
-    nonisolated struct Document: Sendable {
+    struct Document: Sendable {
         let lineStarts: [Int]
         let nodes: [Node]
         let statisticsLineCount: Int
     }
 
-    nonisolated struct Node: Sendable {
+    struct Node: Sendable {
         let lineStart: Int
         let body: NSRange
     }
 
-    private nonisolated struct Opening {
+    private struct Opening {
         let character: UInt8
         let location: Int
         let lineStart: Int

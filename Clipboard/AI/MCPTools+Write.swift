@@ -9,7 +9,7 @@ import Foundation
 import SQLite
 
 /// 写操作工具：在 MCP 线程解析参数，经 MCPStoreBridge 在主线程修改数据，再重新查询生成摘要
-nonisolated extension MCPTools {
+extension MCPTools {
     // MARK: - Items
 
     func saveItem(_ args: [String: Any]) async -> [String: Any] {
@@ -132,7 +132,7 @@ nonisolated extension MCPTools {
 
 // MARK: - Helpers
 
-private nonisolated extension MCPTools {
+private extension MCPTools {
     /// 统一把参数错误转换成 isError 结果
     func reply(_ body: () async throws -> [String: Any]) async -> [String: Any] {
         do {

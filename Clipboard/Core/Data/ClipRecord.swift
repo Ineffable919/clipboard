@@ -8,7 +8,7 @@
 import Foundation
 import SQLite
 
-nonisolated struct ClipRecord: Sendable {
+struct ClipRecord: Sendable {
     let id: Int64
     let uniqueId: String
     let type: String

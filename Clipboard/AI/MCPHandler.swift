@@ -8,7 +8,7 @@
 import Foundation
 
 /// MCP JSON-RPC 请求分发；无状态，可在任意线程调用，写操作工具内部切到主线程
-nonisolated struct MCPHandler {
+struct MCPHandler {
     /// 按优先级从新到旧
     static let supportedVersions = ["2025-06-18", "2025-03-26", "2024-11-05"]
 

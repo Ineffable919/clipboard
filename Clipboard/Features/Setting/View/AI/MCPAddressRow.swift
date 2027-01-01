@@ -92,10 +92,10 @@ private struct MCPPortSheet: View {
 
             HStack {
                 Spacer()
-                Button(.cancelButton) { dismiss() }
+                Button(String(localized: .cancelButton)) { dismiss() }
                     .buttonStyle(.bordered)
                     .keyboardShortcut(.cancelAction)
-                Button(.mcpChange, action: apply)
+                Button(String(localized: .mcpChange), action: apply)
                     .buttonStyle(.borderedProminent)
                     .keyboardShortcut(.defaultAction)
                     .disabled(port == nil)

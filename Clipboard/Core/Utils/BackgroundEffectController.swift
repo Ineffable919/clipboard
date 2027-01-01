@@ -23,9 +23,7 @@ final class BackgroundEffectController {
         let container = NSView()
         container.wantsLayer = true
         container.layer?.backgroundColor = NSColor.clear.cgColor
-        if #available(macOS 26.0, *) {
-            container.layer?.cornerRadius = cornerRadius
-        }
+
         container.layer?.masksToBounds = true
         contentContainer = container
 
@@ -33,11 +31,7 @@ final class BackgroundEffectController {
             cornerRadius: cornerRadius,
             contentContainer: container
         )
-        if #available(macOS 26.0, *) {
-            let tint = GlassTintView()
-            container.addSubview(tint)
-            tint.snp.makeConstraints { $0.edges.equalToSuperview() }
-        }
+
     }
 
     func install(in host: NSView) {
@@ -58,12 +52,6 @@ final class BackgroundEffectController {
         cornerRadius: CGFloat,
         contentContainer: NSView
     ) -> NSView {
-        if #available(macOS 26.0, *) {
-            let glassView = NSGlassEffectView()
-            glassView.cornerRadius = cornerRadius
-            glassView.contentView = contentContainer
-            return glassView
-        }
 
         let visualEffect = NSVisualEffectView()
         visualEffect.wantsLayer = true

@@ -8,7 +8,7 @@
 import AppKit
 
 /// 限制长行的单次排版范围，保留原文字符和选区坐标
-nonisolated final class JSONTypesetter: NSATSTypesetter {
+final class JSONTypesetter: NSATSTypesetter {
     override func setParagraphGlyphRange(_ range: NSRange, separatorGlyphRange separator: NSRange) {
         let limit = 4096
         guard range.length > limit else {

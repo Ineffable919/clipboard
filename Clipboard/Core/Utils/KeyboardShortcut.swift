@@ -28,7 +28,7 @@ struct KeyboardShortcut: Codable, Equatable, Hashable {
         return modifiers.symbols + displayKey
     }
 
-    static var empty = KeyboardShortcut()
+    static let empty = KeyboardShortcut()
 }
 
 extension NSEvent.ModifierFlags {

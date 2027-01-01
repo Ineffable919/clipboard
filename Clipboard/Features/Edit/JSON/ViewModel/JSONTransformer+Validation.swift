@@ -10,7 +10,7 @@ import Foundation
 extension JSONTransformer {
     // MARK: - Validation
 
-    nonisolated struct Validator {
+    struct Validator {
         let bytes: UnsafeBufferPointer<UInt8>
         var index = 0
         var indentation: Int?

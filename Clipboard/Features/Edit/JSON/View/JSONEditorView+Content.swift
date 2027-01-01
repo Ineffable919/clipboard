@@ -150,14 +150,16 @@ extension JSONEditorView {
         let previousValidity = knownValidity
         let length = text.utf16.count
         textView.undoManager?.registerUndo(withTarget: self) { target in
-            if entireDocument, max(range.length, length) >= 1_048_576 {
-                target.restoreDocument(
-                    previous, validity: previousValidity, reversing: text, oppositeValidity: validity
-                )
+            MainActor.assumeIsolated {
+                if entireDocument, max(range.length, length) >= 1_048_576 {
+                    target.restoreDocument(
+                        previous, validity: previousValidity, reversing: text, oppositeValidity: validity
+                    )
             } else {
                 target.replaceText(
                     previous, in: NSRange(location: range.location, length: length),
                     knownValidity: previousValidity)
+            }
             }
         }
     }
@@ -194,7 +196,11 @@ extension JSONEditorView {
     ) {
         // 在 UndoManager 的撤销回调中立即登记反向操作，计算与显示可稍后完成
         undoManager?.registerUndo(withTarget: self) { target in
-            target.restoreDocument(opposite, validity: oppositeValidity, reversing: text, oppositeValidity: validity)
+            MainActor.assumeIsolated {
+                target.restoreDocument(
+                    opposite, validity: oppositeValidity, reversing: text, oppositeValidity: validity
+                )
+            }
         }
         restoreTask?.cancel()
         isBusy = true

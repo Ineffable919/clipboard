@@ -8,7 +8,7 @@
 import SwiftUI
 
 #Preview {
-    Button(.continue) {}
+    Button(String(localized: .continue)) {}
         .buttonStyle(WelcomePrimaryButtonStyle())
         .frame(width: 100)
         .padding(24)

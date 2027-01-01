@@ -92,7 +92,7 @@ struct StorageSettingView: View {
             databaseSize = Self.databaseFileSize()
         }
         .alert(alertTitle, isPresented: $showAlert) {
-            Button(.commonConfirm, role: .cancel) {}
+            Button(String(localized: .commonConfirm), role: .cancel) {}
         } message: {
             Text(alertMessage)
         }

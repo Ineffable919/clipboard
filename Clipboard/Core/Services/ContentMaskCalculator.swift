@@ -9,6 +9,7 @@ import AppKit
 
 // MARK: - ContentMaskCalculator
 
+@MainActor
 enum ContentMaskCalculator {
     static func needsMask(for model: PasteboardModel) -> Bool {
         guard model.pasteboardType.isText() else { return false }

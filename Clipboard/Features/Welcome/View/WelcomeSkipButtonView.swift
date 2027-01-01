@@ -14,7 +14,7 @@ import SwiftUI
 
 struct WelcomeSkipButtonView: View {
     var body: some View {
-        Button(.skip) {
+        Button(String(localized: .skip)) {
             WelcomeWindowController.shared.skipWelcome()
         }
         .buttonStyle(.plain)

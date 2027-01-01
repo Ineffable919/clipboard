@@ -10,7 +10,7 @@
 import Foundation
 
 // The extraction and token-restoration helpers form one parsing boundary
-nonisolated enum MarkdownFootnotes {
+enum MarkdownFootnotes {
     struct Extraction {
         let markdown: String
         let definitions: [Definition]
@@ -137,7 +137,7 @@ nonisolated enum MarkdownFootnotes {
     }
 }
 
-nonisolated extension MarkdownFootnotes {
+extension MarkdownFootnotes {
     private static func splitDefinitions(from markdown: String) -> (
         markdown: String,
         definitions: [String: String]

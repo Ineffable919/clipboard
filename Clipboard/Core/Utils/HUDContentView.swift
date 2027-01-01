@@ -1,3 +1,4 @@
+#if compiler(>=6.2)
 //
 //  HUDContentView.swift
 //  Clipboard
@@ -82,4 +83,6 @@ struct HUDContentView: View {
             )
         }
     }
+#endif
+
 #endif

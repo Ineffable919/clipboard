@@ -9,7 +9,7 @@
 
 import Foundation
 
-nonisolated enum MarkdownHTMLDirection {
+enum MarkdownHTMLDirection {
     private static let blockTagRegex = regularExpression(
         #"<(blockquote|p|li|h[1-6])(\s[^>]*)?>"#,
         options: [.caseInsensitive]

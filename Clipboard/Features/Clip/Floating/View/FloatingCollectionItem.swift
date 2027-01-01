@@ -15,8 +15,10 @@ final class FloatingCollectionItem: NSCollectionViewItem {
     private var linkPreviewCancellable: AnyCancellable?
     let cardView = FloatingCardRowView()
 
-    isolated deinit {
-        cardView.removeFromSuperview()
+    deinit {
+        MainActor.assumeIsolated {
+            cardView.removeFromSuperview()
+        }
     }
 
     override func loadView() {

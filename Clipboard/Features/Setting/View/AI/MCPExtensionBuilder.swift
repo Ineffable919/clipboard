@@ -10,7 +10,7 @@ import AppKit
 // MARK: - MCPExtensionBuilder
 
 /// 生成 Claude Desktop 的 .mcpb 扩展：内置 Node 代理把 stdio 转发到本机 HTTP 端点
-nonisolated enum MCPExtensionBuilder {
+enum MCPExtensionBuilder {
     static let bundleID = "com.anthropic.claudefordesktop"
 
     /// 打包并返回 .mcpb 路径，端点和令牌直接写入扩展环境变量

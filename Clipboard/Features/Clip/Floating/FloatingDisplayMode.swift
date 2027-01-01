@@ -24,9 +24,7 @@ enum FloatingDisplayMode: Int, CaseIterable {
 
     var headerHeight: CGFloat { self == .standard ? 90 : 78 }
     static var windowRadius: CGFloat {
-        if #available(macOS 27.0, *) {
-            return 20
-        }
+
         return Const.windowRadis
     }
     var footerHeight: CGFloat { self == .standard ? 32 : 24 }

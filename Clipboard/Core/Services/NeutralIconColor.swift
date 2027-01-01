@@ -8,7 +8,7 @@
 import AppKit
 
 /// 处理没有有效彩色候选的图标，背景或主体不可靠时交回原取色流程
-nonisolated enum NeutralIconColor {
+enum NeutralIconColor {
     private static let alphaThreshold = 128.0 / 255
 
     private struct Pixel {

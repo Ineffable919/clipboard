@@ -94,7 +94,7 @@ extension JSONEditorView: NSTextViewDelegate {
 
 // MARK: - NSTextStorageDelegate
 
-extension JSONEditorView: NSTextStorageDelegate {
+extension JSONEditorView: @preconcurrency NSTextStorageDelegate {
     func textStorage(
         _ textStorage: NSTextStorage,
         didProcessEditing editedMask: NSTextStorageEditActions,

@@ -7,7 +7,7 @@
 
 import Foundation
 
-nonisolated struct PasteContent: Sendable {
+struct PasteContent: Sendable {
     let type: PasteboardType
     let data: Data
     let showData: Data?

@@ -27,7 +27,7 @@ struct WelcomeFooterActionsView: View {
     var body: some View {
         HStack(spacing: 12) {
             if viewModel.currentPage != .introduction {
-                Button(.previous) {
+                Button(String(localized: .previous)) {
                     navigate {
                         viewModel.goToPreviousPage()
                     }

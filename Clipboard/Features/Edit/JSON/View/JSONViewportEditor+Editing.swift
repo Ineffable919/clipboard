@@ -130,7 +130,9 @@ extension JSONViewportEditor {
         }
         if registeringUndo {
             undoManager?.registerUndo(withTarget: self) { target in
-                target.replace(previous, in: NSRange(location: range.location, length: replacementLength))
+                MainActor.assumeIsolated {
+                    target.replace(previous, in: NSRange(location: range.location, length: replacementLength))
+                }
             }
         }
         source = source.replacingCharacters(in: range, with: text) as NSString

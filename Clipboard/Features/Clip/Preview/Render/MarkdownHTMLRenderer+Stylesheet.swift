@@ -9,7 +9,7 @@
 
 import CoreGraphics
 
-nonisolated extension MarkdownHTMLRenderer {
+extension MarkdownHTMLRenderer {
     private static let bodyPaddingTop = 12
     private static let bodyPaddingHorizontal = 14
     private static let bodyPaddingBottom = 14

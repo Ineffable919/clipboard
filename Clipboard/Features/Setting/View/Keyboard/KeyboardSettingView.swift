@@ -56,10 +56,10 @@ struct KeyboardSettingView: View {
                         ),
                         isPresented: $resetIsPresented
                     ) {
-                        Button(.keyboardResetButton) {
+                        Button(String(localized: .keyboardResetButton)) {
                             HotKeyManager.shared.resetToDefaults()
                         }
-                        Button(.commonCancel, role: .cancel) {
+                        Button(String(localized: .commonCancel), role: .cancel) {
                             resetIsPresented = false
                         }
                     }

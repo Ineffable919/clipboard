@@ -21,9 +21,11 @@ final class LinkPreviewRequest: NSObject {
         super.init()
     }
 
-    isolated deinit {
-        cancel()
-        NotificationCenter.default.removeObserver(self)
+    deinit {
+        MainActor.assumeIsolated {
+            cancel()
+            NotificationCenter.default.removeObserver(self)
+        }
     }
 
     private var urgent = false

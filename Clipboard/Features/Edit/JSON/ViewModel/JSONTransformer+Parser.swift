@@ -8,7 +8,7 @@
 import Foundation
 
 extension JSONTransformer {
-    nonisolated struct TreeParser {
+    struct TreeParser {
         let bytes: [UInt8]
         var index = 0
 

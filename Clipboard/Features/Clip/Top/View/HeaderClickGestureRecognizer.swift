@@ -16,8 +16,10 @@ final class HeaderClickGestureRecognizer: NSClickGestureRecognizer {
     private var pressed = false
     private var monitor: Any?
 
-    isolated deinit {
-        stopTracking()
+    deinit {
+        MainActor.assumeIsolated {
+            stopTracking()
+        }
     }
 
     private func setPressed(_ value: Bool) {

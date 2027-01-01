@@ -10,6 +10,7 @@
 import Foundation
 import WebKit
 
+@MainActor
 enum MarkdownHTMLSanitizer {
     private static let contentWorld = WKContentWorld.world(name: "ClipboardMarkdownSanitizer")
 

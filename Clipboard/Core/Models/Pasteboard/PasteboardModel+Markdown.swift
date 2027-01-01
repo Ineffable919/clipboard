@@ -10,6 +10,7 @@
 import AppKit
 import Foundation
 
+@MainActor
 extension PasteboardModel {
     var usesMarkdownPreview: Bool {
         switch type {

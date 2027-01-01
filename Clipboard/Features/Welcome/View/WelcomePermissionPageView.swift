@@ -25,7 +25,7 @@ struct WelcomePermissionPageView: View {
                     subtitle: .permissionSub
                 )
 
-                Label(.permissionKeyboardPrivacy, systemImage: "lock")
+                Label(String(localized: .permissionKeyboardPrivacy), systemImage: "lock")
                     .font(.footnote)
                     .foregroundStyle(
                         WelcomeStyle.secondaryText(for: colorScheme)

@@ -7,6 +7,7 @@
 
 import AppKit
 
+@MainActor
 enum CategoryDotRenderer {
     static let diameter: CGFloat = 12
     static let borderWidth: CGFloat = 0.5

@@ -8,6 +8,7 @@
 import AppKit
 
 /// 推断剪贴板内容的来源应用
+@MainActor
 final class SourceAppTracker {
     private static let sourceType = NSPasteboard.PasteboardType("org.nspasteboard.source")
     /// 复制按键到检测到剪贴板变化的最大有效间隔
@@ -27,7 +28,9 @@ final class SourceAppTracker {
         currentApp = NSWorkspace.shared.frontmostApplication
 
         keyMonitor = NSEvent.addGlobalMonitorForEvents(matching: .keyDown) { [weak self] event in
-            MainActor.assumeIsolated { self?.handleKeyDown(event) }
+            let flags = event.modifierFlags
+            let key = event.charactersIgnoringModifiers
+            MainActor.assumeIsolated { self?.handleKeyDown(flags, key) }
         }
 
         activationObserver = NSWorkspace.shared.notificationCenter.addObserver(
@@ -90,10 +93,10 @@ final class SourceAppTracker {
     // MARK: - Private
 
     /// 回调对每次全局按键都会触发，仅做最少判断
-    private func handleKeyDown(_ event: NSEvent) {
-        let flags = event.modifierFlags.intersection(.deviceIndependentFlagsMask)
+    private func handleKeyDown(_ modifiers: NSEvent.ModifierFlags, _ characters: String?) {
+        let flags = modifiers.intersection(.deviceIndependentFlagsMask)
         guard flags == .command else { return }
-        let key = event.charactersIgnoringModifiers?.lowercased()
+        let key = characters?.lowercased()
         guard key == "c" || key == "x" else { return }
 
         copyKeyApp = NSWorkspace.shared.frontmostApplication

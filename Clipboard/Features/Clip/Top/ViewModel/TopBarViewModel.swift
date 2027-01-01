@@ -10,6 +10,7 @@ import Combine
 import Foundation
 import SQLite
 
+@MainActor
 final class TopBarViewModel {
     var displayModeRaw: Int {
         UserDefaults.standard.integer(forKey: PrefKey.displayMode.rawValue)

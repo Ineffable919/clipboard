@@ -9,12 +9,12 @@ import Foundation
 import SQLite
 
 /// 参数校验失败，message 直接返回给 AI
-nonisolated struct MCPArgumentError: Error {
+struct MCPArgumentError: Error {
     let message: String
 }
 
 /// 把 search_clipboard 的参数转换成 SQL 条件与绑定值（表别名：Clip c，App a）
-nonisolated struct MCPSearchFilter {
+struct MCPSearchFilter {
     /// 可见条目：仍在历史中，或已从历史移除但还保留在某个标签里
     static let visibleClause = #"(c.hidden = 0 OR c."group" != -1)"#
 

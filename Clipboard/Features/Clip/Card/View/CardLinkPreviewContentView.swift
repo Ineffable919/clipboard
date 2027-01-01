@@ -161,8 +161,8 @@ final class CardLinkPreviewContentView: NSView, PassthroughMouseEvents {
         let content = LinkPreviewMetadata.imageContent
         previewRequest.load(urgent: urgent) { [weak self] in
             let metadata = await LinkPreviewStore.fetch(modelID, url: url, content: content) { [weak self] title in
-                guard let title, !Task.isCancelled, let self, requestedModelID == modelID else { return }
-                applyTitle(title, url: url)
+                guard let title, !Task.isCancelled, let self, self.requestedModelID == modelID else { return }
+                self.applyTitle(title, url: url)
             }
 
             guard !Task.isCancelled, let self, requestedModelID == modelID else { return true }

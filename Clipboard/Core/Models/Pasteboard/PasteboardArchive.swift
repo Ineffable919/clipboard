@@ -9,7 +9,7 @@
 
 import AppKit
 
-nonisolated struct PasteboardArchive: Codable, Sendable {
+struct PasteboardArchive: Codable, Sendable {
     struct Entry: Codable, Sendable {
         let type: String
         let data: Data

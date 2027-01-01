@@ -8,7 +8,7 @@
 import AppKit
 
 /// 优先明显主导色，再比较中心位置、局部对比和多处分布，最后应用色系偏好
-nonisolated enum AppIconColorExtractor {
+enum AppIconColorExtractor {
     private static let pixelSize = 32
     private static let mergeDistance: Double = 48
     private static let gridSize = 8
@@ -167,7 +167,7 @@ nonisolated enum AppIconColorExtractor {
 }
 
 extension AppIconColorExtractor {
-    private nonisolated struct ColorArea {
+    private struct ColorArea {
         var red: Double
         var green: Double
         var blue: Double

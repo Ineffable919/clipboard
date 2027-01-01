@@ -9,7 +9,7 @@ import Foundation
 import SQLite
 
 /// 应用身份和持久化图标；历史记录只保存 id
-nonisolated struct SourceApp: Sendable, Equatable {
+struct SourceApp: Sendable, Equatable {
     let id: Int64
     let bundleID: String?
     let name: String
@@ -28,7 +28,7 @@ nonisolated struct SourceApp: Sendable, Equatable {
     }
 }
 
-nonisolated enum SourceAppSQL {
+enum SourceAppSQL {
     static func create(on database: Connection) throws {
         try database.execute(
             """

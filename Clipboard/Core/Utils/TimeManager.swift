@@ -8,6 +8,7 @@
 import Combine
 import Foundation
 
+@MainActor
 final class TimeManager {
     var currentTime = Date()
     private var timer: Timer?

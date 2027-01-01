@@ -37,10 +37,12 @@ extension JSONEditorView {
             let previousValidity = replacement.previousValidity
             let validity = replacement.validity
             undoManager?.registerUndo(withTarget: self) { target in
-                target.restoreDocument(
-                    previousText, validity: previousValidity,
-                    reversing: text, oppositeValidity: validity
-                )
+                MainActor.assumeIsolated {
+                    target.restoreDocument(
+                        previousText, validity: previousValidity,
+                        reversing: text, oppositeValidity: validity
+                    )
+                }
             }
         }
         setText(text, document: replacement.index, preparedText: replacement.prepared, resettingUndo: false)

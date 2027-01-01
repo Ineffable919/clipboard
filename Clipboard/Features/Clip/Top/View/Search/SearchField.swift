@@ -27,7 +27,7 @@ final class SearchField: NSView {
     var onQueryChanged: ((SearchInputQuery) -> Void)?
     var onFilterButtonTapped: (() -> Void)?
     var suggestionsTask: Task<Void, Never>?
-    var onSuggestionsNeeded: ((String) async throws -> [SearchSuggestionItem])?
+    var onSuggestionsNeeded: (@MainActor (String) async throws -> [SearchSuggestionItem])?
     var onSuggestionSelected: ((SearchSuggestionItem) -> Void)?
 
     var stringValue: String {

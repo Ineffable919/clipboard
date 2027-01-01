@@ -9,7 +9,7 @@ import Foundation
 import Network
 
 /// 单个 TCP 连接：读取一个请求，写回一个响应后关闭
-nonisolated struct MCPHTTPConnection {
+struct MCPHTTPConnection {
     private static let maxHeader = 16 * 1024
     private static let maxBody = 2 * 1024 * 1024
     private static let timeout: Duration = .seconds(15)

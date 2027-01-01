@@ -48,7 +48,7 @@ struct WelcomeShortcutSetupView: View {
 
                     Spacer(minLength: 0)
 
-                    Button(.welcomeShortcutRestoreDefault) {
+                    Button(String(localized: .welcomeShortcutRestoreDefault)) {
                         onRestoreDefault()
                     }
                     .buttonStyle(.plain)

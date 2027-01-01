@@ -21,7 +21,7 @@ enum PasteboardTextPreparation {
         )
     }
 
-    nonisolated struct Content: Sendable {
+    struct Content: Sendable {
         let showData: Data?
         let tag: String
         let searchText: String

@@ -8,6 +8,7 @@
 import Combine
 import Foundation
 
+@MainActor
 final class CategoryChipStore {
     static let shared = CategoryChipStore()
 

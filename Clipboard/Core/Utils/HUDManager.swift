@@ -60,9 +60,7 @@ private extension HUDManager {
             hudWindow = window
         }
 
-        if #available(macOS 26.0, *) {
-            window.setGlassContent(icon: icon, text: text, textColor: textColor)
-        } else if let targetView = window.contentTarget {
+        if let targetView = window.contentTarget {
             buildContent(in: targetView, icon: icon, text: text, textColor: textColor)
         }
 
@@ -163,13 +161,7 @@ private final class HUDWindow: NSPanel {
 
     private static let hudSize = CGSize(width: 200, height: 200)
     private static let cornerRadius: CGFloat = 26
-    static var effectPadding: CGFloat {
-        if #available(macOS 26.0, *) {
-            HUDContentView.effectPadding
-        } else {
-            24
-        }
-    }
+    static let effectPadding: CGFloat = 24
 
     private(set) var contentTarget: NSView?
 
@@ -195,12 +187,6 @@ private final class HUDWindow: NSPanel {
         collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
         isMovable = false
 
-        if #available(macOS 26.0, *) {
-            // SwiftUI's glass provides its own shadow inside the transparent window
-            hasShadow = false
-            return
-        }
-
         let host = NSView(frame: NSRect(origin: .zero, size: frame.size))
         contentView = host
         let background = Self.makeVisualEffectView()
@@ -212,18 +198,6 @@ private final class HUDWindow: NSPanel {
     }
 
     // MARK: Background
-
-    @available(macOS 26.0, *)
-    func setGlassContent(icon: NSImage?, text: String, textColor: Color) {
-        let rootView = HUDContentView(icon: icon, text: text, size: Self.hudSize, textColor: textColor)
-        if let hosting = contentView as? NSHostingView<HUDContentView> {
-            hosting.rootView = rootView
-        } else {
-            let hosting = NSHostingView(rootView: rootView)
-            hosting.sizingOptions = []
-            contentView = hosting
-        }
-    }
 
     fileprivate static func makeVisualEffectView() -> NSVisualEffectView {
         let effect = NSVisualEffectView(frame: NSRect(origin: .zero, size: Self.hudSize))

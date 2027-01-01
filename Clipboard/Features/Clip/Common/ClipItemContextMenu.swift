@@ -25,6 +25,7 @@ private final class ClipShareAction: NSObject {
 
 // MARK: - Actionable Protocol
 
+@MainActor
 @objc protocol ClipItemMenuActionable: AnyObject {
     func handleClipPaste()
     func handleClipPastePlain()
@@ -170,9 +171,6 @@ extension ClipItemMenuActionable where Self: NSObject {
         guard !services.isEmpty else { return nil }
 
         let parent = NSMenuItem(title: String(localized: .share), action: nil, keyEquivalent: "")
-        if #available(macOS 26.0, *) {
-            parent.image = NSImage(systemSymbolName: "square.and.arrow.up", accessibilityDescription: nil)
-        }
 
         let submenu = NSMenu()
         for service in services {
@@ -181,9 +179,7 @@ extension ClipItemMenuActionable where Self: NSObject {
                 title: service.menuItemTitle, action: #selector(ClipShareAction.shareNow), keyEquivalent: ""
             )
             item.image = service.image
-            if #available(macOS 27.0, *) {
-                item.preferredImageVisibility = .visible
-            }
+
             item.target = action
             item.representedObject = action
             submenu.addItem(item)
@@ -208,19 +204,11 @@ extension ClipItemMenuActionable where Self: NSObject {
         let item = NSMenuItem(title: title, action: action, keyEquivalent: keyEquivalent)
         item.keyEquivalentModifierMask = modifiers
         item.target = self
-        if let symbol {
-            if #available(macOS 26.0, *) {
-                item.image = NSImage(systemSymbolName: symbol, accessibilityDescription: nil)
-            }
-        }
         return item
     }
 
     private func makePinMenuItem(for model: PasteboardModel) -> NSMenuItem {
         let parent = NSMenuItem(title: String(localized: .pin), action: nil, keyEquivalent: "")
-        if #available(macOS 26.0, *) {
-            parent.image = NSImage(systemSymbolName: "pin", accessibilityDescription: nil)
-        }
 
         let submenu = NSMenu()
         let userChips = CategoryChipStore.shared.chips.filter { !$0.isSystem }
@@ -235,9 +223,7 @@ extension ClipItemMenuActionable where Self: NSObject {
             chipItem.tag = chip.id
             chipItem.state = model.group == chip.id ? .on : .off
             chipItem.image = clipChipDotImage(colorIndex: chip.colorIndex)
-            if #available(macOS 27.0, *) {
-                chipItem.preferredImageVisibility = .visible
-            }
+
             submenu.addItem(chipItem)
         }
 
@@ -271,6 +257,7 @@ extension ClipItemMenuActionable where Self: NSObject {
 
 // MARK: - Shared Helpers
 
+@MainActor
 func clipChipDotImage(colorIndex: Int) -> NSImage {
     CategoryDotRenderer.image(
         colorIndex: colorIndex,

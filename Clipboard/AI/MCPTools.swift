@@ -9,7 +9,7 @@ import AppKit
 import Foundation
 import SQLite
 
-nonisolated struct MCPTools {
+struct MCPTools {
     // MARK: - Tool schema (returned by tools/list)
 
     static var definitions: [[String: Any]] {
@@ -90,7 +90,7 @@ nonisolated struct MCPTools {
 
 // MARK: - Helpers
 
-nonisolated extension MCPTools {
+extension MCPTools {
     static let maxSearchLimit = 100
     static let defaultReadChars = 20_000
     static let maxReadChars = 100_000
@@ -141,7 +141,7 @@ nonisolated extension MCPTools {
 
 // MARK: - Minimal category chip for reading app UserDefaults
 
-nonisolated struct MCPCategoryChip: Codable, Sendable {
+struct MCPCategoryChip: Codable, Sendable {
     let id: Int
     let name: String
 }

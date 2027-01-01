@@ -37,7 +37,7 @@ struct Col {
 
 // MARK: - Shared paths
 
-nonisolated enum ClipboardPaths {
+enum ClipboardPaths {
     static let appBundleId = "com.crown.clipboard"
 
     private static var appSupportDir: URL {
@@ -61,7 +61,7 @@ nonisolated enum ClipboardPaths {
 
 // MARK: - MCP tool registry
 
-nonisolated struct MCPToolDefinition {
+struct MCPToolDefinition {
     /// 工具对数据的影响，用于生成 annotations
     enum Effect {
         /// 不修改任何数据

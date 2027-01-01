@@ -115,6 +115,7 @@ extension PasteSQLManager {
     @discardableResult
     func restore(_ records: [ClipRecord]) async -> Int {
         guard let connection, !records.isEmpty else { return 0 }
+        let table = self.table
         var restored = 0
         do {
             try connection.transaction(.immediate) {

@@ -12,6 +12,7 @@ import SnapKit
 
 // MARK: - Delegate
 
+@MainActor
 protocol CollectionViewItemDelegate: NSObjectProtocol {
     var preApp: NSRunningApplication? { get }
     func itemDidRequestSelect(_ item: CollectionViewItem)
@@ -37,9 +38,11 @@ final class CollectionViewItem: NSCollectionViewItem {
     private var isFocused = true
     private var tickCancellable: AnyCancellable?
 
-    isolated deinit {
-        if isViewLoaded {
-            view.removeFromSuperview()
+    deinit {
+        MainActor.assumeIsolated {
+            if isViewLoaded {
+                view.removeFromSuperview()
+        }
         }
     }
 

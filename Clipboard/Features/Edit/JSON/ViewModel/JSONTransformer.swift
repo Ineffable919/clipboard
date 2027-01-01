@@ -113,13 +113,13 @@ enum JSONTransformer {
         return decode(writer.output)
     }
 
-    indirect nonisolated enum Node {
+    indirect enum Node {
         case object([Member])
         case array([Node])
         case scalar(Range<Int>)
     }
 
-    nonisolated struct Member {
+    struct Member {
         let key: String
         let rawKeyRange: Range<Int>
         let value: Node

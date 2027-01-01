@@ -43,9 +43,7 @@ struct MCPClientMenu: NSViewRepresentable {
             item.target = context.coordinator
             item.tag = index
             item.image = Self.menuIcon(named: client.icon)
-            if #available(macOS 27.0, *) {
-                item.preferredImageVisibility = .visible
-            }
+
             button.menu?.addItem(item)
         }
     }

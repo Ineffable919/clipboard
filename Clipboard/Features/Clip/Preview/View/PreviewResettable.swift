@@ -7,6 +7,7 @@
 //  可释放预览资源的统一协议
 //
 
+@MainActor
 protocol PreviewResettable {
     func resetPreview()
 }

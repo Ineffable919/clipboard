@@ -8,7 +8,7 @@
 import AppKit
 
 /// 80pt 卡片在 Retina 屏上需要至少 160px，使用 256px 覆盖各处显示尺寸
-nonisolated enum SourceAppIcon {
+enum SourceAppIcon {
     static let pixelSize = 256
     static let cacheCost = pixelSize * pixelSize * 4
 

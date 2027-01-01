@@ -24,6 +24,7 @@ struct IgnoredAppInfo: Codable, Hashable, Identifiable {
     }
 }
 
+@MainActor
 enum PasteUserDefaults {
     /// 开机自启
     @UserDefaultsWrapper(.onStart, defaultValue: false)

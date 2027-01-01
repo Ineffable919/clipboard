@@ -1,3 +1,4 @@
+import AppKit
 //
 //  FilterPopoverViewController.swift
 //  Clipboard
@@ -7,7 +8,6 @@
 //  Popover 视图控制器：管理筛选内容视图的生命周期与数据加载
 //
 
-import AppKit
 import Combine
 
 final class FilterPopoverViewController: NSViewController {
@@ -171,28 +171,10 @@ extension FilterPopoverViewController {
     }
 
     private func loadMissingIcons(for appInfo: [SourceApp]) async {
-        await withTaskGroup(of: (Int64, NSImage).self) { group in
-            var pending = appInfo.makeIterator()
-            for _ in 0..<min(6, appInfo.count) {
-                guard let app = pending.next() else { break }
-                group.addTask {
-                    let icon = await AppIconCache.shared.loadIcon(forAppID: app.id, path: app.path)
-                    return (app.id, icon)
-                }
-            }
-            while let (id, icon) = await group.next() {
-                guard !Task.isCancelled else {
-                    group.cancelAll()
-                    return
-                }
-                contentView.appSection.updateIcon(icon, forAppID: id)
-                if let app = pending.next() {
-                    group.addTask {
-                        let icon = await AppIconCache.shared.loadIcon(forAppID: app.id, path: app.path)
-                        return (app.id, icon)
-                    }
-                }
-            }
-        }
-    }
-}
+        for app in appInfo {
+             guard !Task.isCancelled else { return }
+             let icon = await AppIconCache.shared.loadIcon(forAppID: app.id, path: app.path)
+             contentView.appSection.updateIcon(icon, forAppID: app.id)
+         }
+     }
+ }

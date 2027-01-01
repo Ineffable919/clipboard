@@ -200,7 +200,7 @@ enum KeyCode {
 
     /// 检查当前是否按下了快速粘贴的修饰键
     /// - Returns: 是否按下了 quickPasteModifier 对应的修饰键
-    static func isQuickPasteModifierPressed() -> Bool {
+    @MainActor static func isQuickPasteModifierPressed() -> Bool {
         let modifier = modifierFlags(from: PasteUserDefaults.quickPasteModifier)
         return NSEvent.modifierFlags.contains(modifier)
     }

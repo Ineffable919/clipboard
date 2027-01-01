@@ -12,6 +12,7 @@ enum MCPEnableFlag {
         FileManager.default.fileExists(atPath: ClipboardPaths.mcpEnableFlag)
     }
 
+    @MainActor
     static func setEnabled(_ enabled: Bool) {
         if enabled {
             FileManager.default.createFile(

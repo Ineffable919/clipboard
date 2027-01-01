@@ -9,7 +9,7 @@ import Foundation
 
 // MARK: - JSON-RPC ID
 
-nonisolated enum JSONRPCId {
+enum JSONRPCId {
     case string(String)
     case int(Int)
 
@@ -31,7 +31,7 @@ nonisolated enum JSONRPCId {
 
 // MARK: - Request
 
-nonisolated struct JSONRPCRequest {
+struct JSONRPCRequest {
     let id: JSONRPCId?
     let method: String
     let params: [String: Any]
@@ -46,7 +46,7 @@ nonisolated struct JSONRPCRequest {
 
 // MARK: - Response builders
 
-nonisolated enum JSONRPC {
+enum JSONRPC {
     static func success(id: JSONRPCId, result: Any) -> [String: Any] {
         ["jsonrpc": "2.0", "id": id.jsonValue, "result": result]
     }

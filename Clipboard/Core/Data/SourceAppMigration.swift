@@ -8,7 +8,7 @@
 import Foundation
 import SQLite
 
-nonisolated enum SourceAppMigration {
+enum SourceAppMigration {
     /// 首次升级仅按不同来源读取应用身份；不读取图标，不把历史内容加载到 Swift 内存
     @discardableResult
     static func run(on database: Connection, backupURL: URL) throws -> Bool {

@@ -36,7 +36,7 @@ struct MCPHeaderCard: View {
             Text(.mcpEnable)
             Spacer()
 
-            Toggle(.mcpEnable, isOn: $isEnabled)
+            Toggle(String(localized: .mcpEnable), isOn: $isEnabled)
                 .toggleStyle(.switch)
                 .controlSize(.mini)
                 .labelsHidden()

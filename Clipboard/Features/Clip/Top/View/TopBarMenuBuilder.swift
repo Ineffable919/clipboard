@@ -8,6 +8,7 @@
 import AppKit
 import Sparkle
 
+@MainActor
 struct TopBarMenuBuilder {
     weak var target: AnyObject?
     let topVM: TopBarViewModel?

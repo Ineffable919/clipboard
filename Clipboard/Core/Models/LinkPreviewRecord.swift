@@ -9,7 +9,7 @@
 
 import Foundation
 
-nonisolated struct LinkPreviewRecord: Sendable {
+struct LinkPreviewRecord: Sendable {
     let uniqueId: String
     let title: String?
     /// 网页预览大图

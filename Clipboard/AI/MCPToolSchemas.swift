@@ -8,7 +8,7 @@
 import Foundation
 
 /// 各工具的 inputSchema（tools/list 返回）
-nonisolated enum MCPToolSchemas {
+enum MCPToolSchemas {
     static var all: [String: [String: Any]] {
         [
             "search_clipboard": object([

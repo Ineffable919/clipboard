@@ -19,7 +19,7 @@ enum PasteModelType: String {
     case color
     case unknown
 
-    init(with type: PasteboardType, model: PasteboardModel) {
+    @MainActor init(with type: PasteboardType, model: PasteboardModel) {
         switch type {
         case .rtf, .rtfd:
             if model.isCSS {

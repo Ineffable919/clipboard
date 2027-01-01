@@ -8,6 +8,7 @@
 import AppKit
 
 /// 复用最近一条完整富文本的解析与显示结果，避免反复开关大 RTF 预览时重复解析
+@MainActor
 enum RichTextCache {
     private struct Entry {
         let id: String
@@ -16,7 +17,7 @@ enum RichTextCache {
         var display: NSAttributedString?
     }
 
-    private nonisolated struct Parsed: @unchecked Sendable {
+    private struct Parsed: @unchecked Sendable {
         let text: NSAttributedString?
     }
 

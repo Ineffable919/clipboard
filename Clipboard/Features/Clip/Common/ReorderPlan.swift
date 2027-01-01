@@ -7,6 +7,7 @@
 
 import AppKit
 
+@MainActor
 enum ReorderPlan {
     static func neighbors(
         in items: [PasteboardModel], moving draggedIDs: [Int64], at index: Int

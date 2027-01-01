@@ -8,7 +8,7 @@
 import Foundation
 
 /// 分页只保存原文范围和行宽，全文不进入 TextKit
-nonisolated struct JSONViewportIndex: Sendable {
+struct JSONViewportIndex: Sendable {
     struct Block: Sendable {
         var range: NSRange
         let widths: [Int: Int]

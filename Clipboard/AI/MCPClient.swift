@@ -7,7 +7,7 @@
 
 import Foundation
 
-nonisolated struct MCPClient: Identifiable, Codable, Equatable, Sendable {
+struct MCPClient: Identifiable, Codable, Equatable, Sendable {
     let id: UUID
     let name: String
     let createdAt: Date

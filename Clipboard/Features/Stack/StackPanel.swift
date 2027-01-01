@@ -72,14 +72,7 @@ final class StackPanel: NSPanel {
         background.layer?.shadowOpacity = 0.10
         background.layer?.shadowRadius = 12
         background.layer?.shadowOffset = CGSize(width: 0, height: -4)
-        if #available(macOS 26, *) {
-            let glass = NSGlassEffectView()
-            glass.cornerRadius = 26
-            glass.contentView = root
-            background.addSubview(glass)
-            glass.snp.makeConstraints { $0.edges.equalToSuperview() }
-            return root
-        }
+
         let tint = NSBox()
         tint.boxType = .custom
         tint.borderWidth = 0

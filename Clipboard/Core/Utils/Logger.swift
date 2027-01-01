@@ -8,7 +8,7 @@
 import Foundation
 import os
 
-nonisolated enum LogLevel: String, CaseIterable, Comparable, Sendable {
+enum LogLevel: String, CaseIterable, Comparable, Sendable {
     case debug = "DEBUG"
     case info = "INFO"
     case warning = "WARNING"
@@ -151,13 +151,13 @@ final class AppLogger: Sendable {
 
 // MARK: - Entry & formats
 
-private nonisolated struct LogEntry: Sendable {
+private struct LogEntry: Sendable {
     let date: Date
     let level: LogLevel
     let message: String
 }
 
-private nonisolated enum LogFormat {
+private enum LogFormat {
     /// 2026-11-13 15:49:33.414
     static let timestamp = Date.VerbatimFormatStyle(
         format: """
@@ -184,7 +184,7 @@ private nonisolated enum LogFormat {
     /// 按天写入日志文件；持有当天文件句柄，避免每条日志都开关文件
     ///
     /// 非 Sendable：只允许在创建它的那个消费任务里使用
-    private nonisolated final class LogFileSink {
+    private final class LogFileSink {
         /// 日志保留天数
         static let retentionDays = 15
 

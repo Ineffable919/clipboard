@@ -18,9 +18,9 @@ extension EditContentView {
         contentTask = Task { @MainActor [weak self] in
             let worker = Task.detached(priority: .userInitiated) { [weak self] in
                 await JSONDocument.load(data: data, type: typeRawValue, width: width) { [weak self] isValid in
-                    guard let self, !isClosed, !Task.isCancelled else { return }
-                    toolbar.setMode(isValid ? .json : .text)
-                    onModeChange?(isValid ? .json : .text)
+                    guard let self, !self.isClosed, !Task.isCancelled else { return }
+                    self.toolbar.setMode(isValid ? .json : .text)
+                    self.onModeChange?(isValid ? .json : .text)
                 }
             }
             let loaded = await withTaskCancellationHandler {

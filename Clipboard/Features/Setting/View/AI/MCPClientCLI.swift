@@ -10,7 +10,7 @@ import AppKit
 // MARK: - MCPClientCLI
 
 /// 调用客户端 App 包内自带的命令行完成添加，不依赖用户把命令装进 PATH
-nonisolated struct MCPClientCLI: Sendable {
+struct MCPClientCLI: Sendable {
     /// 按优先级排列，取第一个已安装的
     let bundleIDs: [String]
     /// 相对 App 包根目录的可执行文件路径
@@ -62,7 +62,7 @@ nonisolated struct MCPClientCLI: Sendable {
 
 // MARK: - MCPClientCLIError
 
-nonisolated struct MCPClientCLIError: LocalizedError {
+struct MCPClientCLIError: LocalizedError {
     let message: String
 
     var errorDescription: String? {

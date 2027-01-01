@@ -9,6 +9,7 @@ import AppKit
 import Combine
 import Sparkle
 
+@MainActor
 @objc protocol TopBarMenuActions {
     func openSettingsAction()
     func checkForUpdatesAction()

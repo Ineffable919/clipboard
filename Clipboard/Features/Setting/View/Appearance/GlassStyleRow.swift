@@ -1,3 +1,4 @@
+#if compiler(>=6.2)
 //
 //  GlassStyleRow.swift
 //  Clipboard
@@ -278,3 +279,5 @@ struct GlassStyleRow: NSViewRepresentable {
         }
     }
 }
+
+#endif

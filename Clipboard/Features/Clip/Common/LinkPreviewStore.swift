@@ -11,13 +11,12 @@ import Foundation
 import ImageIO
 import UniformTypeIdentifiers
 
-nonisolated enum LinkPreviewStore {
+enum LinkPreviewStore {
     /// 同步查内存，命中时卡片首帧即可显示
     static func cached(_ id: String) -> LinkPreviewMetadata? {
         LinkPreviewCache.shared.metadata(for: id)
     }
 
-    @concurrent
     static func stored(_ id: String) async -> LinkPreviewMetadata? {
         guard let record = await PasteSQLManager.manager.linkPreview(for: id), !Task.isCancelled else {
             return nil
@@ -33,7 +32,7 @@ nonisolated enum LinkPreviewStore {
     }
 
     /// 抓取成功后写入内存和 SQLite；失败不保存，下次可见时重试
-    @concurrent
+
     static func fetch(
         _ id: String,
         url: URL,

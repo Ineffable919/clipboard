@@ -9,7 +9,7 @@ import Foundation
 import Vision
 
 /// OCR 识别到的单个文本区域（Vision 坐标系）
-nonisolated struct OCRTextRegion: Sendable {
+struct OCRTextRegion: Sendable {
     let text: String
     let boundingBox: CGRect
 }

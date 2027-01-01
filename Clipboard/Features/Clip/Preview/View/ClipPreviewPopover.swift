@@ -45,10 +45,12 @@ final class ClipPreviewPopover: NSPopover {
         fatalError()
     }
 
-    isolated deinit {
-        let monitor = keyMonitor
-        if let monitor {
-            NSEvent.removeMonitor(monitor)
+    deinit {
+        MainActor.assumeIsolated {
+            let monitor = keyMonitor
+            if let monitor {
+                NSEvent.removeMonitor(monitor)
+        }
         }
     }
 

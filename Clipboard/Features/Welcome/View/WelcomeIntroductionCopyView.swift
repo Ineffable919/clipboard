@@ -35,7 +35,7 @@ struct WelcomeIntroductionCopyView: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 14)
 
-            Label(.permissionLocalOnly, systemImage: "lock")
+            Label(String(localized: .permissionLocalOnly), systemImage: "lock")
                 .font(.footnote)
                 .foregroundStyle(
                     WelcomeStyle.secondaryText(for: colorScheme)

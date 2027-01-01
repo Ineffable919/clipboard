@@ -5,7 +5,7 @@
 //  Created by Codex on 2026/12/4
 //
 
-nonisolated enum PasteCaptureLog {
+enum PasteCaptureLog {
     static let change = TaskLocal<Int?>(wrappedValue: nil)
 
     static var prefix: String {
