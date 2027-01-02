@@ -77,6 +77,7 @@ nav::before{
 }
 .links{position:relative;isolation:isolate;display:flex;align-items:center;gap:var(--space-1)}
 .links a{display:flex;align-items:center;justify-content:center;min-height:var(--compact-height);padding:var(--space-2) var(--space-4);border-radius:var(--radius-pill);white-space:nowrap}
+.links a:not([aria-current]){color:inherit}
 .links a[aria-current]{color:#005cb9}
 .links:before{
   content:"";
@@ -97,7 +98,9 @@ nav::before{
     transition:translate .36s cubic-bezier(.2,.9,.28,1.1),width .32s ease-out,
       scale .28s cubic-bezier(.2,.85,.3,1.5),opacity .16s;
   }
-  .links:has(a:active):before{scale:.97;transition-duration:.12s}
+  @media(hover:hover){
+    .links:has(a:active):before{scale:.97;transition-duration:.12s}
+  }
 }
 #language{display:inline-flex;align-items:center;justify-content:center;gap:var(--space-1);min-width:var(--space-16);padding:var(--space-1) 0;font-size:var(--type-caption);font-weight:500}
 #language:hover{background:#edf3fa;color:#0671da}
@@ -183,16 +186,15 @@ footer a,#ai a{display:inline-flex;align-items:center;min-height:var(--compact-h
   nav,footer{column-gap:var(--space-2)}
   nav{padding-inline:var(--space-2)}
   .links:before{
-    inset:0 auto 0 calc(-1 * var(--space-1) / 2);
+    inset-block:0;
     margin-block:auto;
-    height:var(--space-6);
-    width:calc(var(--width,0px) + var(--space-1));
+    height:var(--space-8);
   }
   nav .pill{
     padding:0 var(--space-3);
-    border-block:calc((var(--compact-height) - var(--space-8)) / 2) solid transparent;
+    border-block:var(--space-1) solid transparent;
     background-clip:padding-box;
-    border-radius:var(--space-4) / 50%;
+    border-radius:calc(var(--compact-height) / 2 - var(--space-1)) / 50%;
   }
   nav .pill:hover{background-clip:padding-box}
   .hero{padding-block:var(--space-8)}
@@ -216,7 +218,7 @@ footer a,#ai a{display:inline-flex;align-items:center;min-height:var(--compact-h
     background:linear-gradient(#ffffff26,#ffffff1c);
     box-shadow:inset 0 1px 1px #ffffff30,inset 0 -1px 1px #ffffff0f,0 1px 3px #0002;
   }
-  .links a[aria-current],.links a:hover{color:#fff}
+  .links a[aria-current]{color:#fff}
   #language:hover{color:#dcf0ff;background:#ffffff1a}
   .grid article{background:#212122}
   .desktop{box-shadow:0 0 0 1px #ffffff28,0 22px 48px #0008}

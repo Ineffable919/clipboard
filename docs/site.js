@@ -149,14 +149,14 @@ function updateNavigation() {
     activeLink = currentLink
     activeLink?.setAttribute('aria-current', 'location')
   }
-  highlight(links.querySelector('a:focus-visible, a:hover') || activeLink)
+  highlight(activeLink)
 }
 
 links.addEventListener('pointerover', event => {
   if (event.target.matches('a')) highlight(event.target)
 })
 links.addEventListener('pointerleave', () => highlight(activeLink))
-links.addEventListener('focusin', updateNavigation)
+links.addEventListener('focusin', event => highlight(event.target))
 links.addEventListener('focusout', () => highlight(activeLink))
 window.addEventListener('scroll', updateNavigation, { passive: true })
 const navigationObserver = new ResizeObserver(updateNavigation)
