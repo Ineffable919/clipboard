@@ -65,7 +65,7 @@ struct UpdaterSettingsView: View {
 }
 
 #Preview {
-    let updater = (AppDelegate.shared?.updaterController.updater)!
+    let updater = UpdateManager.shared.updater
     UpdaterSettingsView(updater: updater)
         .frame(width: Const.settingWidth - 150, height: Const.settingHeight)
 }

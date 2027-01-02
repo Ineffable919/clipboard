@@ -86,21 +86,7 @@ struct WelcomePreferencesControlsView: View {
             }
         }
         .onChange(of: appearanceRaw) { _, newValue in
-            applyAppearance(AppearanceMode(rawValue: newValue) ?? .system)
-        }
-    }
-
-    private func applyAppearance(_ mode: AppearanceMode) {
-        Task { @MainActor in
-            NSApp.appearance =
-                switch mode {
-                case .system:
-                    nil
-                case .light:
-                    NSAppearance(named: .aqua)
-                case .dark:
-                    NSAppearance(named: .darkAqua)
-                }
+            (AppearanceMode(rawValue: newValue) ?? .system).apply()
         }
     }
 }

@@ -95,9 +95,7 @@ struct AboutSettingView: View {
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
             VStack(spacing: Const.space12) {
-                if let updater = AppDelegate.shared?.updaterController.updater {
-                    UpdaterSettingsView(updater: updater)
-                }
+                UpdaterSettingsView(updater: UpdateManager.shared.updater)
                 HStack(spacing: 20) {
                     if let github = URL(string: "https://github.com/Ineffable919/clipboard") {
                         Link(String(localized: .aboutGithub), destination: github)
@@ -133,7 +131,7 @@ struct AboutSettingView: View {
 
     /// 检查更新
     private func checkForUpdates() {
-        AppDelegate.shared?.updaterController.checkForUpdates(nil)
+        UpdateManager.shared.checkForUpdates()
     }
 }
 

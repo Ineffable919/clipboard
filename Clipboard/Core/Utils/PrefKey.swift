@@ -102,6 +102,19 @@ enum AppearanceMode: Int, CaseIterable {
     case light = 1
     case dark = 2
 
+    @MainActor
+    func apply() {
+        let appearance: NSAppearance? =
+            switch self {
+            case .system: nil
+            case .light: NSAppearance(named: .aqua)
+            case .dark: NSAppearance(named: .darkAqua)
+            }
+        if NSApp.appearance != appearance {
+            NSApp.appearance = appearance
+        }
+    }
+
     var title: LocalizedStringResource {
         switch self {
         case .system: .appearanceModeSystem
