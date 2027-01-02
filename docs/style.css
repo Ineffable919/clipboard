@@ -51,37 +51,64 @@ html{scroll-padding-top:calc(var(--header-height) + var(--space-4))}
 header{position:sticky;top:0;z-index:3;padding-top:var(--space-3);pointer-events:none}
 nav,footer{width:var(--page-width);margin:auto;display:flex;align-items:center;gap:var(--space-6);min-height:var(--space-16);font-size:var(--type-nav)}
 nav{
+  position:relative;
   pointer-events:auto;
   min-height:calc(var(--header-height) - var(--space-3));
   padding:var(--space-2) var(--space-4);
-  border:1px solid #ffffffce;
+  border:1px solid transparent;
   border-radius:var(--radius-pill);
-  background:linear-gradient(165deg,#ffffffd9,#f4f9ff99);
-  -webkit-backdrop-filter:blur(24px) saturate(175%);
-  backdrop-filter:blur(24px) saturate(175%);
-  box-shadow:inset 0 1px 2px white,inset 0 -1px 2px #23416916,0 5px 24px #16334c17,0 0 0 1px #243f550a;
+  background:linear-gradient(#ffffffb8,#f9fafbb0);
+  -webkit-backdrop-filter:blur(12px) saturate(155%);
+  backdrop-filter:blur(12px) saturate(155%);
+  box-shadow:inset 0 1px 3px #fff,inset 0 -2px 4px #34578016,0 2px 5px #14253f0c,0 10px 30px #14253f12;
+}
+nav.refractive{backdrop-filter:url(#nav-glass) saturate(145%)}
+nav a,nav button{-webkit-tap-highlight-color:transparent}
+nav .brand:active,#language:active{opacity:.72}
+nav .pill:active{background-color:var(--action-hover)}
+/* Keep the polished rim separate from the blurred surface and the hit targets. */
+nav::before{
+  content:"";
+  position:absolute;
+  pointer-events:none;
+  inset:-1px;
+  padding:1px;
+  border-radius:inherit;
+  background:linear-gradient(155deg,#fff 8%,#7893b633 38%,#ffffff50 62%,#fff);
+  mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+  mask-composite:exclude;
 }
 .links{position:relative;isolation:isolate;display:flex;align-items:center;gap:var(--space-1)}
 .links a{display:flex;align-items:center;justify-content:center;min-height:var(--compact-height);padding:var(--space-2) var(--space-4);border-radius:var(--radius-pill);white-space:nowrap}
+.links a:not([aria-current]){color:inherit}
 .links a[aria-current]{color:#005cb9}
 .links:before{
   content:"";
   position:absolute;
   z-index:-1;
-  inset:0 auto 0 0;
+  inset:var(--space-1) auto var(--space-1) 0;
   width:var(--width,0px);
-  transform:translateX(var(--left,0px));
+  translate:var(--left,0px) 0;
+  pointer-events:none;
   opacity:var(--active,0);
   border-radius:var(--radius-pill);
-  background:linear-gradient(145deg,#ffffffeb,#c8e5ff96 70%,#e4fffbc2);
-  box-shadow:inset 0 1px 2px white,inset 0 -1px 3px #368ee633,0 2px 7px #24446520;
+  background:linear-gradient(#e1ebf68c,#cad9ea78);
+  box-shadow:inset 0 1px 1px #ffffffdb,inset 0 -1px 1px #25385112,0 1px 3px #14253f12;
 }
 @media(prefers-reduced-motion:no-preference){
   #play svg{transition:opacity .18s}
-  .links:before{transition:transform .34s cubic-bezier(.2,.85,.3,1.12),width .28s,opacity .16s}
+  .links:before{
+    transition:translate .36s cubic-bezier(.2,.9,.28,1.1),width .32s ease-out,
+      scale .28s cubic-bezier(.2,.85,.3,1.5),opacity .16s;
+  }
+  @media(hover:hover){
+    .links:has(a:active):before{scale:.97;transition-duration:.12s}
+  }
 }
 #language{display:inline-flex;align-items:center;justify-content:center;gap:var(--space-1);min-width:var(--space-16);padding:var(--space-1) 0;font-size:var(--type-caption);font-weight:500}
-#language:hover{background:#edf3fa;color:#0671da}
+@media(hover:hover){
+  #language:hover{background:#edf3fa;color:#0671da}
+}
 .hero{padding:var(--space-12) var(--gutter) var(--space-10)}
 .hero strong{color:inherit}
 .ink{color:var(--muted)}
@@ -152,6 +179,10 @@ footer a,#ai a{display:inline-flex;align-items:center;min-height:var(--compact-h
 @media(max-width:940px){
   nav{flex-wrap:wrap;padding:var(--space-1) var(--space-3);row-gap:var(--space-1);border-radius:var(--radius-panel)}
   .links{order:1;justify-content:space-between;width:100%;gap:0}
+  .links:before{
+    inset:var(--space-2) auto var(--space-2) calc(-1 * var(--space-1));
+    width:calc(var(--width,0px) + var(--space-2));
+  }
   .links a{padding:var(--space-1) clamp(var(--space-1),1vw,var(--space-3))}
   .grid,#work article:not([hidden]){grid-template-columns:minmax(0,1fr)}
   #work p{margin:0}
@@ -159,7 +190,18 @@ footer a,#ai a{display:inline-flex;align-items:center;min-height:var(--compact-h
 @media(max-width:720px){
   nav,footer{column-gap:var(--space-2)}
   nav{padding-inline:var(--space-2)}
-  nav .pill{padding-inline:var(--space-3)}
+  .links:before{
+    inset-block:0;
+    margin-block:auto;
+    height:var(--space-8);
+  }
+  nav .pill{
+    padding:0 var(--space-3);
+    border-block:var(--space-1) solid transparent;
+    background-clip:padding-box;
+    border-radius:calc(var(--compact-height) / 2 - var(--space-1)) / 50%;
+  }
+  nav .pill:hover{background-clip:padding-box}
   .hero{padding-block:var(--space-8)}
   h1 span{display:block}
   .actions{column-gap:var(--space-3)}
@@ -173,16 +215,18 @@ footer a,#ai a{display:inline-flex;align-items:center;min-height:var(--compact-h
 
 @media(prefers-color-scheme:dark){
   nav{
-    border-color:#ffffff26;
-    background:#1c1c1ecc;
+    background:linear-gradient(#242428b8,#151518bd);
     box-shadow:inset 0 1px 1px #ffffff24,inset 0 -1px 2px #0003,0 6px 26px #0005;
   }
+  nav::before{background:linear-gradient(155deg,#ffffff70,#ffffff12 32%,#ffffff0a 66%,#ffffff52)}
   .links:before{
-    background:#ffffff21;
-    box-shadow:inset 0 1px 2px #ffffff54,inset 0 -1px 3px #91daff36,0 2px 8px #0003;
+    background:linear-gradient(#ffffff26,#ffffff1c);
+    box-shadow:inset 0 1px 1px #ffffff30,inset 0 -1px 1px #ffffff0f,0 1px 3px #0002;
   }
-  .links a[aria-current],.links a:hover{color:#fff}
-  #language:hover{color:#dcf0ff;background:#ffffff1a}
+  .links a[aria-current]{color:#fff}
+  @media(hover:hover){
+    #language:hover{color:#dcf0ff;background:#ffffff1a}
+  }
   .grid article{background:#212122}
   .desktop{box-shadow:0 0 0 1px #ffffff28,0 22px 48px #0008}
   .switch{background:#24252b}
@@ -193,4 +237,9 @@ footer a,#ai a{display:inline-flex;align-items:center;min-height:var(--compact-h
   mark{color:#211900}
   .settings div+div,details,.paper hr{border-color:#ffffff26}
   pre{background:#101522}
+}
+@media(prefers-reduced-transparency:reduce), (forced-colors:active){
+  nav,nav.refractive{background:var(--surface);-webkit-backdrop-filter:none;backdrop-filter:none}
+  nav::before{display:none}
+  .links:before{background:var(--canvas)}
 }
