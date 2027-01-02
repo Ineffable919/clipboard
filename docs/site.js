@@ -153,10 +153,14 @@ function updateNavigation() {
 }
 
 links.addEventListener('pointerover', event => {
-  if (event.target.matches('a')) highlight(event.target)
+  if (event.pointerType === 'mouse' && event.target.matches('a')) highlight(event.target)
 })
-links.addEventListener('pointerleave', () => highlight(activeLink))
-links.addEventListener('focusin', event => highlight(event.target))
+links.addEventListener('pointerleave', event => {
+  if (event.pointerType === 'mouse') highlight(activeLink)
+})
+links.addEventListener('focusin', event => {
+  if (event.target.matches(':focus-visible')) highlight(event.target)
+})
 links.addEventListener('focusout', event => {
   if (!links.contains(event.relatedTarget)) highlight(activeLink)
 })
