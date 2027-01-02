@@ -43,6 +43,7 @@ enum PrefKey: String, CaseIterable {
     case plainTextModifier
     /// 外观设置
     case appearance
+    case useStandardMaterial
     case clipGlassStyle
     /// 快捷键
     case globalHotKeys

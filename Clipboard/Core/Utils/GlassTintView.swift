@@ -9,7 +9,7 @@ import AppKit
 
 /// 铺在玻璃内容最底层的窗口底色，透明度由 ClipGlassStyle 决定
 final class GlassTintView: NSView {
-    /// 为空时跟随用户设置，设置预览传入固定档位
+    /// 为空时跟随用户设置，设置预览传入当前浓度
     var style: ClipGlassStyle? {
         didSet { needsDisplay = true }
     }

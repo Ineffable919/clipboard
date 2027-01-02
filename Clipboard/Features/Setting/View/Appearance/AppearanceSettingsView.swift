@@ -11,6 +11,7 @@ import SwiftUI
 struct AppearanceSettingsView: View {
     @AppStorage(PrefKey.appearance.rawValue) private var appearanceRaw = AppearanceMode.system.rawValue
 
+    @AppStorage(PrefKey.useStandardMaterial.rawValue) private var useStandardMaterial = false
     @AppStorage(PrefKey.displayMode.rawValue) private var displayModeRaw: Int = 0
     @AppStorage(PrefKey.windowPosition.rawValue) private var windowPositionRaw: Int = 0
 
@@ -39,7 +40,22 @@ struct AppearanceSettingsView: View {
                     AppearanceOptionsRow.theme(selection: $appearanceRaw)
                     if #available(macOS 26.0, *) {
                         SettingDivider()
-                        GlassStyleRow(displayMode: displayMode)
+                        SettingRow(title: Text(.windowMaterial), verticalPadding: Const.space8) {
+                            Picker(selection: $useStandardMaterial) {
+                                Text(.standardMaterial).tag(true)
+                                Text(.glassLabel).tag(false)
+                            } label: {
+                                Text(.windowMaterial)
+                            }
+                            .labelsHidden()
+                            .pickerStyle(.segmented)
+                            .frame(width: GlassStyleRow.Preview.size.width)
+                            .padding(.trailing, 4)
+                        }
+                        if !useStandardMaterial {
+                            SettingDivider()
+                            GlassStyleRow(displayMode: displayMode)
+                        }
                     }
                 }
 
@@ -73,7 +89,7 @@ struct AppearanceSettingsView: View {
         }
         .scrollIndicators(.automatic)
         .onChange(of: appearanceRaw, initial: true) { _, value in
-            applyAppearance(AppearanceMode(rawValue: value) ?? .system)
+            (AppearanceMode(rawValue: value) ?? .system).apply()
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
@@ -117,24 +133,6 @@ struct AppearanceSettingsView: View {
                 get: { windowPosition },
                 set: { windowPosition = $0 }
             ))
-    }
-
-    private func applyAppearance(_ mode: AppearanceMode) {
-        Task { @MainActor in
-            let targetAppearance: NSAppearance? =
-                switch mode {
-                case .system:
-                    nil
-                case .light:
-                    NSAppearance(named: .aqua)
-                case .dark:
-                    NSAppearance(named: .darkAqua)
-                }
-
-            if NSApp.appearance != targetAppearance {
-                NSApp.appearance = targetAppearance
-            }
-        }
     }
 
     // MARK: - Dock 图标显隐

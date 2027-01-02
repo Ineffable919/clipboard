@@ -231,6 +231,11 @@ extension UserDefaults {
         set { set(newValue, forKey: "appearance") }
     }
 
+    @objc dynamic var useStandardMaterial: Bool {
+        get { bool(forKey: PrefKey.useStandardMaterial.rawValue) }
+        set { set(newValue, forKey: PrefKey.useStandardMaterial.rawValue) }
+    }
+
     @objc dynamic var displayMode: Int {
         get { integer(forKey: PrefKey.displayMode.rawValue) }
         set { set(newValue, forKey: PrefKey.displayMode.rawValue) }

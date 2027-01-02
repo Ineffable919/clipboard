@@ -129,10 +129,12 @@ extension ClipMainWindowController {
         initiallyHidden: Bool = false,
         completion: @escaping @MainActor () -> Void
     ) {
-        guard let view = window?.contentViewController?.view,
-            let layer = view.layer
-        else {
-            // 无法动画时仍要完成收尾，避免窗口状态与 targetVisible 不一致
+        guard let controller = contentViewController as? ClipMainViewController else {
+            completion()
+            return
+        }
+        let view = controller.contentView
+        guard let layer = view.layer, let rootLayer = controller.view.layer else {
             completion()
             return
         }
@@ -146,16 +148,25 @@ extension ClipMainWindowController {
 
         CATransaction.begin()
         CATransaction.setDisableActions(true)
-        layer.removeAnimation(forKey: key)
+        // 遮罩挂在根视图上，切换材质时仍与内容同步滑动
+        if rootLayer.mask == nil {
+            let mask = CALayer()
+            mask.backgroundColor = NSColor.black.cgColor
+            rootLayer.mask = mask
+        }
+        rootLayer.mask?.frame = view.convert(view.bounds, to: controller.view)
+        rootLayer.mask?.cornerRadius = layer.cornerRadius
         CATransaction.setCompletionBlock { [weak self] in
             Task { @MainActor in
-                guard let self, generation == self.slideAnimationGeneration
-                else { return }
-                if visible {
-                    self.window?.contentViewController?.view.layer?
-                        .removeAnimation(forKey: key)
-                }
+                guard let self, generation == self.slideAnimationGeneration else { return }
                 completion()
+                // Popover 关闭时窗口可能仍在合成，保留退场末帧直到下次显示
+                guard visible, generation == self.slideAnimationGeneration else { return }
+                CATransaction.begin()
+                CATransaction.setDisableActions(true)
+                rootLayer.mask = nil
+                layer.removeAnimation(forKey: key)
+                CATransaction.commit()
             }
         }
 
@@ -167,6 +178,7 @@ extension ClipMainWindowController {
         animation.timingFunction = CAMediaTimingFunction(name: .easeOut)
         animation.fillMode = visible ? .both : .forwards
         animation.isRemovedOnCompletion = false
+        rootLayer.mask?.add(animation, forKey: key)
         layer.add(animation, forKey: key)
         CATransaction.commit()
     }

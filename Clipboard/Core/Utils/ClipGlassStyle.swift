@@ -7,35 +7,21 @@
 
 import AppKit
 
-/// 主窗口与设置预览共用的玻璃背景档位：在系统玻璃之上叠加窗口底色，档位越高越不透明
-enum ClipGlassStyle: Int, CaseIterable {
-    case system
-    case light
-    case moderate
-    case enhanced
-
+/// 保留旧版 0…3 的存储范围，让原来的四档直接对应连续滑轨上的位置。
+struct ClipGlassStyle: Equatable {
     static let changed = Notification.Name("clipGlassStyleChanged")
+    static let maximum = 3.0
+
+    let value: Double
 
     static var current: Self {
-        let value = UserDefaults.standard.integer(forKey: PrefKey.clipGlassStyle.rawValue)
-        return Self(rawValue: value) ?? .system
+        let value = UserDefaults.standard.double(forKey: PrefKey.clipGlassStyle.rawValue)
+        return Self(value: min(maximum, max(0, value)))
     }
 
-    var title: LocalizedStringResource {
-        switch self {
-        case .system: .glassSystem
-        case .light: .glassLight
-        case .moderate: .glassModerate
-        case .enhanced: .glassEnhanced
-        }
-    }
+    var opacity: CGFloat { value * 0.25 }
 
-    var opacity: CGFloat {
-        switch self {
-        case .system: 0
-        case .light: 0.25
-        case .moderate: 0.5
-        case .enhanced: 0.75
-        }
+    var title: String {
+        (value / Self.maximum).formatted(.percent.precision(.fractionLength(0)))
     }
 }

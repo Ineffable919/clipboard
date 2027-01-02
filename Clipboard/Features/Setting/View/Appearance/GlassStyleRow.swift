@@ -9,7 +9,7 @@ import AppKit
 import SnapKit
 import SwiftUI
 
-/// Liquid Glass 设置：大预览加分档滑块，档位从系统默认到增强逐级加深背景
+/// Liquid Glass 设置：连续调节预览和窗口的背景浓度
 @available(macOS 26.0, *)
 struct GlassStyleRow: NSViewRepresentable {
     let displayMode: DisplayMode
@@ -30,28 +30,26 @@ struct GlassStyleRow: NSViewRepresentable {
         /// 与外观缩略图对齐：顶部 12，右侧留出卡片内边距 4，宽度等于三张卡片内容区
         static let height = 12 + Preview.size.height + 8 + 24 + 8
 
-        private static let styles = ClipGlassStyle.allCases
-
         let preview = Preview()
         private let slider = NSSlider()
 
         override init(frame frameRect: NSRect) {
             super.init(frame: frameRect)
-            let title = NSTextField(labelWithString: String(localized: .glassLabel))
+            let title = NSTextField(labelWithString: String(localized: .glassTintStrength))
             let low = Self.icon(filled: false)
             let high = Self.icon(filled: true)
             [title, preview, low, slider, high].forEach(addSubview)
 
             slider.minValue = 0
-            slider.maxValue = Double(Self.styles.count - 1)
-            slider.numberOfTickMarks = Self.styles.count
-            slider.allowsTickMarkValuesOnly = true
+            slider.maxValue = ClipGlassStyle.maximum
+            slider.numberOfTickMarks = 3
+            slider.isContinuous = true
             slider.tickMarkPosition = .below
-            slider.doubleValue = Double(Self.styles.firstIndex(of: preview.style) ?? 0)
+            slider.doubleValue = preview.style.value
             slider.target = self
             slider.action = #selector(change)
-            slider.setAccessibilityLabel(String(localized: .glassLabel))
-            slider.setAccessibilityValueDescription(String(localized: preview.style.title))
+            slider.setAccessibilityLabel(String(localized: .glassTintStrength))
+            slider.setAccessibilityValueDescription(preview.style.title)
 
             title.snp.makeConstraints { make in
                 make.leading.equalToSuperview()
@@ -84,13 +82,11 @@ struct GlassStyleRow: NSViewRepresentable {
         }
 
         @objc private func change() {
-            let index = Int(slider.doubleValue.rounded())
-            guard Self.styles.indices.contains(index) else { return }
-            let style = Self.styles[index]
+            let style = ClipGlassStyle(value: slider.doubleValue)
             guard style != preview.style else { return }
             preview.style = style
-            slider.setAccessibilityValueDescription(String(localized: style.title))
-            UserDefaults.standard.set(style.rawValue, forKey: PrefKey.clipGlassStyle.rawValue)
+            slider.setAccessibilityValueDescription(style.title)
+            UserDefaults.standard.set(style.value, forKey: PrefKey.clipGlassStyle.rawValue)
             NotificationCenter.default.post(name: ClipGlassStyle.changed, object: nil)
         }
 

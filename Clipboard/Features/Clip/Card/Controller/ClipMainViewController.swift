@@ -78,7 +78,7 @@ final class ClipMainViewController: NSViewController {
 
     // MARK: - Views
 
-    lazy var backdrop: BackgroundEffectController = {
+    private lazy var backdrop: BackgroundEffectController = {
         let inner: CGFloat =
             if #available(macOS 26.0, *) {
                 8.0
@@ -90,10 +90,6 @@ final class ClipMainViewController: NSViewController {
             innerPadding: inner
         )
     }()
-
-    var effectView: NSView {
-        backdrop.effectView
-    }
 
     var contentView: NSView {
         backdrop.contentContainer
