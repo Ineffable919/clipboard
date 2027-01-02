@@ -157,7 +157,9 @@ links.addEventListener('pointerover', event => {
 })
 links.addEventListener('pointerleave', () => highlight(activeLink))
 links.addEventListener('focusin', event => highlight(event.target))
-links.addEventListener('focusout', () => highlight(activeLink))
+links.addEventListener('focusout', event => {
+  if (!links.contains(event.relatedTarget)) highlight(activeLink)
+})
 window.addEventListener('scroll', updateNavigation, { passive: true })
 const navigationObserver = new ResizeObserver(updateNavigation)
 for (const link of links.children) navigationObserver.observe(link)
