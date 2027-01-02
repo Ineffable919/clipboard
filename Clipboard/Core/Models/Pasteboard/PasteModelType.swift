@@ -50,12 +50,12 @@ enum PasteModelType: String {
 
     var string: String {
         switch self {
-        case .image: String(localized: .image)
-        case .string, .rich: String(localized: .text)
-        case .color: String(localized: .color)
-        case .link: String(localized: .link)
-        case .file: String(localized: .file)
-        case .unknown: String(localized: .unknownType)
+        case .image: String(localized: "image")
+        case .string, .rich: String(localized: "text")
+        case .color: String(localized: "color")
+        case .link: String(localized: "link")
+        case .file: String(localized: "file")
+        case .unknown: String(localized: "unknownType")
         default: ""
         }
     }
@@ -76,17 +76,17 @@ enum PasteModelType: String {
     var iconAndLabel: (icon: String, label: String) {
         switch self {
         case .image:
-            ("photo", String(localized: .image))
+            ("photo", String(localized: "image"))
         case .string, .rich:
-            ("text.document", String(localized: .text))
+            ("text.document", String(localized: "text"))
         case .file:
-            ("folder", String(localized: .file))
+            ("folder", String(localized: "file"))
         case .link:
-            ("link", String(localized: .link))
+            ("link", String(localized: "link"))
         case .color:
-            ("paintpalette", String(localized: .color))
+            ("paintpalette", String(localized: "color"))
         case .unknown:
-            ("questionmark.app", String(localized: .unknownType))
+            ("questionmark.app", String(localized: "unknownType"))
         case .none:
             ("", "")
         }

@@ -20,7 +20,7 @@ struct GeneralPreferencesCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             SettingToggleRow(
-                title: .generalLaunch,
+                title: "generalLaunch",
                 isOn: $launchAtLogin
             )
             .onChange(of: launchAtLogin) { _, newValue in
@@ -40,7 +40,7 @@ struct GeneralPreferencesCard: View {
             SettingDivider()
 
             SettingToggleRow(
-                title: .generalSound,
+                title: "generalSound",
                 isOn: $soundEnabled
             )
 

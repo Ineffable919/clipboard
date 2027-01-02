@@ -19,9 +19,9 @@ struct LanguageSettingsRow: View {
     }
 
     var body: some View {
-        SettingRow(title: Text(.language), verticalPadding: Const.space8) {
+        SettingRow(title: Text("language"), verticalPadding: Const.space8) {
             SettingMenu(
-                label: .language,
+                label: "language",
                 options: AppLanguage.allCases,
                 title: \.title,
                 selection: Binding(
@@ -35,7 +35,7 @@ struct LanguageSettingsRow: View {
             .fixedSize()
         }
         .alert(
-            Text(.languageRestartConfirmTitle),
+            Text("languageRestartConfirmTitle"),
             isPresented: Binding(
                 get: { pendingLanguage != nil },
                 set: {
@@ -45,17 +45,17 @@ struct LanguageSettingsRow: View {
                 }
             )
         ) {
-            Button(String(localized: .commonCancel), role: .cancel) {
+            Button(String(localized: "commonCancel"), role: .cancel) {
                 pendingLanguage = nil
             }
-            Button(String(localized: .commonConfirm)) {
+            Button(String(localized: "commonConfirm")) {
                 guard let lang = pendingLanguage else { return }
                 languageRaw = lang.rawValue
                 _ = lang.apply()
                 NSApplication.shared.relaunch()
             }
         } message: {
-            Text(.languageRestartConfirmMessage)
+            Text("languageRestartConfirmMessage")
         }
     }
 }

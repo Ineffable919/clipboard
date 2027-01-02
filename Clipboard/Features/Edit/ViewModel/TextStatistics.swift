@@ -28,6 +28,6 @@ struct TextStatistics: Equatable, Sendable {
     }
 
     var displayString: String {
-        String(localized: .textStats(characterCount, wordCount, lineCount))
+        String(localized: "textStats", defaultValue: "\(characterCount) 个字符 · \(wordCount) 单词 · \(lineCount) 行")
     }
 }

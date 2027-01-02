@@ -23,7 +23,7 @@ final class FloatingUnknownContentView: NSView {
             make.centerY.equalToSuperview()
         }
 
-        let label = NSTextField(labelWithString: String(localized: .previewUnavailable))
+        let label = NSTextField(labelWithString: String(localized: "previewUnavailable"))
         label.font = .systemFont(ofSize: displayMode.plainTextFontSize)
         label.textColor = .secondaryLabelColor
         label.lineBreakMode = .byTruncatingTail

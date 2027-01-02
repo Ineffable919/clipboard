@@ -16,7 +16,7 @@ struct AppearanceOptionsRow: NSViewRepresentable {
     private let selection: Binding<Int>
 
     static func theme(selection: Binding<Int>) -> Self {
-        Self(label: .appearanceModeLabel, makeCards: {
+        Self(label: "appearanceModeLabel", makeCards: {
             [AppearanceMode.light, .dark, .system].map { mode in
                 Card(value: mode.rawValue, name: mode.title, preview: Preview(mode: mode))
             }

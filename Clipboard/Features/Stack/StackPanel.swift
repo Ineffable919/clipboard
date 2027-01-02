@@ -17,7 +17,7 @@ final class StackPanel: NSPanel {
     private let moreButton = TopBarIconButton(symbolName: "ellipsis", pointSize: 13, style: .mainPanel, diameter: 28)
     private var opening: Task<Void, Never>?
     private var canUndo = false
-    private let empty = NSTextField(wrappingLabelWithString: String(localized: .stackEmpty))
+    private let empty = NSTextField(wrappingLabelWithString: String(localized: "stackEmpty"))
     private let margin: CGFloat = 24
     private let width: CGFloat = 240
     private let header: CGFloat = 52
@@ -62,7 +62,7 @@ final class StackPanel: NSPanel {
     private func makeBackground() -> NSView {
         let canvas = NSView()
         contentView = canvas
-        let root = NSView()
+        let root = BackgroundEffectController.makeBackground(cornerRadius: 26)
         let background = NSView()
         canvas.addSubview(background)
         background.snp.makeConstraints { $0.edges.equalToSuperview().inset(margin) }
@@ -73,22 +73,9 @@ final class StackPanel: NSPanel {
         background.layer?.shadowRadius = 12
         background.layer?.shadowOffset = CGSize(width: 0, height: -4)
 
-        let tint = NSBox()
-        tint.boxType = .custom
-        tint.borderWidth = 0
-        tint.fillColor = NSColor(name: nil) { appearance in
-            let dark = appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
-            let white: CGFloat = dark ? 0.18 : 236 / 255
-            return NSColor(srgbRed: white, green: white, blue: white, alpha: 1)
-        }
-        root.wantsLayer = true
-        root.layer?.cornerRadius = 26
         root.layer?.borderWidth = 0.5
         root.layer?.borderColor = NSColor.black.withAlphaComponent(0.085).cgColor
         root.layer?.cornerCurve = .continuous
-        root.layer?.masksToBounds = true
-        root.addSubview(tint)
-        tint.snp.makeConstraints { $0.edges.equalToSuperview() }
         background.addSubview(root)
         root.snp.makeConstraints { $0.edges.equalToSuperview() }
         return root
@@ -100,7 +87,7 @@ final class StackPanel: NSPanel {
         icon.alphaValue = 0.86
         icon.imageScaling = .scaleProportionallyUpOrDown
         icon.contentTintColor = .textColor
-        let title = NSTextField(labelWithString: String(localized: .stackTitle))
+        let title = NSTextField(labelWithString: String(localized: "stackTitle"))
         title.textColor = .textColor
         title.alphaValue = 0.86
         title.font = .systemFont(ofSize: 15, weight: .medium)
@@ -127,9 +114,9 @@ final class StackPanel: NSPanel {
             }
         }
         let closeButton = TopBarIconButton(symbolName: "xmark", pointSize: 13, style: .mainPanel, diameter: 28)
-        button(undoButton, .stackUndo, 76)
-        button(moreButton, .more, 44)
-        button(closeButton, .close, 12)
+        button(undoButton, "stackUndo", 76)
+        button(moreButton, "more", 44)
+        button(closeButton, "close", 12)
         undoButton.action = { [weak self] in self?.stack.undo() }
         moreButton.action = { [weak self] in self?.options() }
         closeButton.action = { [weak self] in self?.stack.close() }
@@ -223,17 +210,17 @@ final class StackPanel: NSPanel {
         let menu = NSMenu()
         menu.autoenablesItems = false
         let all = menu.addItem(
-            withTitle: String(localized: .stackPasteAll), action: #selector(pasteAll), keyEquivalent: "v"
+            withTitle: String(localized: "stackPasteAll"), action: #selector(pasteAll), keyEquivalent: "v"
         )
         all.keyEquivalentModifierMask = [.control, .option, .command]
         all.isEnabled = !stack.items.isEmpty
         let reverse = menu.addItem(
-            withTitle: String(localized: .stackReverse), action: #selector(reverseItems), keyEquivalent: ""
+            withTitle: String(localized: "stackReverse"), action: #selector(reverseItems), keyEquivalent: ""
         )
         reverse.isEnabled = stack.items.count > 1
         menu.addItem(.separator())
         let plain = menu.addItem(
-            withTitle: String(localized: .pastePlain), action: #selector(togglePlain), keyEquivalent: ""
+            withTitle: String(localized: "pastePlain"), action: #selector(togglePlain), keyEquivalent: ""
         )
         plain.state = stack.plain ? .on : .off
         for item in menu.items where !item.isSeparatorItem { item.target = self }

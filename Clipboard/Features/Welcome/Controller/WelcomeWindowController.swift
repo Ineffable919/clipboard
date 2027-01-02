@@ -44,7 +44,12 @@ final class WelcomeWindowController: NSWindowController {
         window.maxSize = window.minSize
         window.standardWindowButton(.zoomButton)?.isEnabled = false
 
-        window.contentView = NSHostingView(rootView: WelcomeView())
+        window.isOpaque = false
+        let background = BackgroundEffectController.makeBackground(cornerRadius: Const.radius)
+        window.contentView = background
+        let content = NSHostingView(rootView: WelcomeView(glass: true))
+        background.addSubview(content)
+        content.snp.makeConstraints { $0.edges.equalToSuperview() }
 
         window.center()
 

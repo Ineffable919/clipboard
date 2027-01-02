@@ -10,18 +10,19 @@ import AppKit
 extension JSONViewportEditor {
     func registerRichUndo(_ range: NSRange, replacementLength: Int) {
         guard let richContent else { return }
-        let previous = richContent.attributedSubstring(from: range)
+        let snapshot = richContent.attributedSubstring(from: range)
+        let previous: @MainActor @Sendable () -> NSAttributedString = { snapshot }
         if range.location == 0, range.length == source.length {
             let prepared = JSONPreparedText(source: source, index: .init(blocks: blocks))
             undoManager?.registerUndo(withTarget: self) { target in
                 MainActor.assumeIsolated {
-                    target.restoreRich(previous, prepared: prepared)
+                    target.restoreRich(previous(), prepared: prepared)
                 }
             }
         } else {
             undoManager?.registerUndo(withTarget: self) { target in
                 MainActor.assumeIsolated {
-                    target.replaceRich(previous, in: NSRange(location: range.location, length: replacementLength))
+                    target.replaceRich(previous(), in: NSRange(location: range.location, length: replacementLength))
                 }
             }
         }

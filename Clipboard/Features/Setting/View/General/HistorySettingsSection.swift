@@ -15,8 +15,8 @@ struct HistorySettingsSection: View {
 
         var title: String {
             switch self {
-            case .clearHistory: String(localized: .clearDataMessage)
-            case .historyLimit: String(localized: .generalHistoryLimitConfirmTitle)
+            case .clearHistory: String(localized: "clearDataMessage")
+            case .historyLimit: String(localized: "generalHistoryLimitConfirmTitle")
             case .result(let message): message
             }
         }
@@ -32,12 +32,12 @@ struct HistorySettingsSection: View {
     var body: some View {
         VStack(alignment: .leading, spacing: Const.space12) {
             HStack {
-                Text(.generalHistoryTitle)
+                Text("generalHistoryTitle")
                     .font(.settingSection)
                     .fontWeight(.semibold)
 
                 Image(systemName: "exclamationmark.circle")
-                    .help(Text(.generalHistoryCleanupHint))
+                    .help(Text("generalHistoryCleanupHint"))
             }
             .padding(.leading, Const.space10)
 
@@ -59,7 +59,7 @@ struct HistorySettingsSection: View {
                     if isClearing {
                         ProgressView().controlSize(.small)
                     }
-                    SystemButton(title: .generalClearHistory) {
+                    SystemButton(title: "generalClearHistory") {
                         present(.clearHistory)
                     }
                     .disabled(isClearing || isUpdating)
@@ -72,23 +72,23 @@ struct HistorySettingsSection: View {
         .alert(alert?.title ?? "", isPresented: $showAlert, presenting: alert) { alert in
             switch alert {
             case .clearHistory:
-                Button(String(localized: .delete), role: .destructive) {
+                Button(String(localized: "delete"), role: .destructive) {
                     clearHistory()
                 }
-                Button(String(localized: .commonCancel), role: .cancel) {}
+                Button(String(localized: "commonCancel"), role: .cancel) {}
             case .historyLimit(let timeUnit):
-                Button(String(localized: .delete), role: .destructive) {
+                Button(String(localized: "delete"), role: .destructive) {
                     applyConfirmedLimit(timeUnit)
                 }
-                Button(String(localized: .commonCancel), role: .cancel) {
+                Button(String(localized: "commonCancel"), role: .cancel) {
                     restoreLimit()
                 }
             case .result:
-                Button(String(localized: .commonConfirm), role: .cancel) {}
+                Button(String(localized: "commonConfirm"), role: .cancel) {}
             }
         } message: { alert in
             if case .historyLimit = alert {
-                Text(.generalHistoryLimitConfirmMessage)
+                Text("generalHistoryLimitConfirmMessage")
             }
         }
     }
@@ -135,17 +135,19 @@ struct HistorySettingsSection: View {
     private func historyLimitFailed(_ error: Error) {
         log.error("应用历史保留期限失败：\(error)")
         restoreLimit()
-        present(.result(String(localized: .generalHistoryLimitFailed)))
+        present(.result(String(localized: "generalHistoryLimitFailed")))
     }
 
     private func clearHistory() {
         Task {
             do {
                 let reclaimed = try await PasteDataStore.main.clearAllData()
-                present(.result(String(localized: reclaimed ? .clearHistorySuccess : .clearHistorySpaceFailed)))
+                let message = reclaimed ? String(localized: "clearHistorySuccess")
+                    : String(localized: "clearHistorySpaceFailed")
+                present(.result(message))
             } catch {
                 log.error("清空历史失败：\(error)")
-                present(.result(String(localized: .clearHistoryFailed)))
+                present(.result(String(localized: "clearHistoryFailed")))
             }
         }
     }

@@ -4,7 +4,7 @@
 //
 //  Created by crown on 2026/5/8
 //
-//  按系统版本构建窗口背景：macOS 26 及以上使用液态玻璃，其余使用毛玻璃
+//  使用毛玻璃背景，窗口布局和圆角由调用方决定
 //
 
 import AppKit
@@ -12,7 +12,7 @@ import SnapKit
 
 @MainActor
 final class BackgroundEffectController {
-    let effectView: NSView
+    let effectView: NSVisualEffectView
     let contentContainer: NSView
 
     private let innerPadding: CGFloat
@@ -20,18 +20,8 @@ final class BackgroundEffectController {
     init(cornerRadius: CGFloat, innerPadding: CGFloat = 0) {
         self.innerPadding = innerPadding
 
-        let container = NSView()
-        container.wantsLayer = true
-        container.layer?.backgroundColor = NSColor.clear.cgColor
-
-        container.layer?.masksToBounds = true
-        contentContainer = container
-
-        effectView = Self.buildEffectView(
-            cornerRadius: cornerRadius,
-            contentContainer: container
-        )
-
+        contentContainer = NSView()
+        effectView = Self.makeBackground(cornerRadius: cornerRadius)
     }
 
     func install(in host: NSView) {
@@ -42,22 +32,18 @@ final class BackgroundEffectController {
             make.top.equalToSuperview()
             make.bottom.equalTo(-innerPadding)
         }
-        if effectView is NSVisualEffectView {
-            effectView.addSubview(contentContainer)
-            contentContainer.snp.makeConstraints { $0.edges.equalToSuperview() }
-        }
+        effectView.addSubview(contentContainer)
+        contentContainer.snp.makeConstraints { $0.edges.equalToSuperview() }
     }
 
-    private static func buildEffectView(
-        cornerRadius: CGFloat,
-        contentContainer: NSView
-    ) -> NSView {
-
-        let visualEffect = NSVisualEffectView()
-        visualEffect.wantsLayer = true
-        visualEffect.state = .active
-        visualEffect.blendingMode = .behindWindow
-        visualEffect.material = .popover
-        return visualEffect
+    static func makeBackground(cornerRadius: CGFloat) -> NSVisualEffectView {
+        let effect = NSVisualEffectView()
+        effect.state = .active
+        effect.blendingMode = .behindWindow
+        effect.material = .popover
+        effect.wantsLayer = true
+        effect.layer?.cornerRadius = cornerRadius
+        effect.layer?.masksToBounds = true
+        return effect
     }
 }

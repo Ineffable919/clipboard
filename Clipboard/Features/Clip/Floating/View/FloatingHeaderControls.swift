@@ -71,7 +71,7 @@ final class FloatingSearchField: NSSearchField {
 
     override init(frame: NSRect) {
         super.init(frame: frame)
-        placeholderString = String(localized: .search)
+        placeholderString = String(localized: "search")
         controlSize = .large
     }
 
@@ -115,14 +115,14 @@ final class FloatingPinButton: NSButton {
         imageScaling = .scaleNone
         target = self
         action = #selector(toggle)
-        toolTip = String(localized: .pin)
+        toolTip = String(localized: "pin")
         updateAppearance()
     }
 
     @objc private func toggle() {
         isPinned.toggle()
         ClipFloatingWindowController.shared.isPinned = isPinned
-        toolTip = String(localized: isPinned ? .unpin : .pin)
+        toolTip = isPinned ? String(localized: "unpin") : String(localized: "pin")
     }
 
     private func updateAppearance() {

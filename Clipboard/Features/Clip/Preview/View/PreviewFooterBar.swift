@@ -54,7 +54,7 @@ final class PreviewFooterBar: NSView {
     }()
 
     private let finderButton: PreviewPillButton = {
-        let btn = PreviewPillButton(title: String(localized: .showInFinder), interactiveGlass: true)
+        let btn = PreviewPillButton(title: String(localized: "showInFinder"), interactiveGlass: true)
         btn.isHidden = true
         return btn
     }()
@@ -186,7 +186,7 @@ final class PreviewFooterBar: NSView {
         finderButton.isHidden = !isSingleFile
 
         if showLinkPreview, let name = browserName {
-            browserButton.title = String(localized: .openInApp(name))
+            browserButton.title = String(localized: "openInApp", defaultValue: "使用 \(name) 打开")
             browserButton.isHidden = false
         } else {
             browserButton.isHidden = true

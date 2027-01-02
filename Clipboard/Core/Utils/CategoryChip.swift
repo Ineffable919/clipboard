@@ -109,7 +109,7 @@ struct CategoryChip: Identifiable, Equatable, Codable {
     static let systemChips: [CategoryChip] = [
         .init(
             id: -1,
-            name: String(localized: .clipboard),
+            name: String(localized: "clipboard"),
             color: .gray,
             isSystem: true
         )

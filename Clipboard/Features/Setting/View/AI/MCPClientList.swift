@@ -28,7 +28,7 @@ struct MCPClientList: View {
                     }
                 }
             } else if clients != nil || loadFailed {
-                Text(loadFailed ? .mcpRecordsError : .mcpClientsEmpty)
+                (loadFailed ? Text("mcpRecordsError") : Text("mcpClientsEmpty"))
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, minHeight: 52)
@@ -38,7 +38,7 @@ struct MCPClientList: View {
             }
         }
         .settingsStyle()
-        .alert(Text(.mcpRemoveError), isPresented: $removalFailed) {}
+        .alert(Text("mcpRemoveError"), isPresented: $removalFailed) {}
         .task {
             do {
                 for await snapshot in try await store.updates() {

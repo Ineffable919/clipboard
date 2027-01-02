@@ -37,7 +37,7 @@ final class StackCard: NSView {
         setupContent()
         removeButton.setAccessibilityElement(true)
         removeButton.setAccessibilityRole(.button)
-        removeButton.setAccessibilityLabel(String(localized: .delete))
+        removeButton.setAccessibilityLabel(String(localized: "delete"))
         removeButton.layer?.cornerRadius = 9
         removeButton.layer?.masksToBounds = true
         removeButton.layer?.borderWidth = 0.5
@@ -95,7 +95,7 @@ final class StackCard: NSView {
         case .rich:
             label.attributedStringValue = model.displayRichText(model.attributeString)
         case .image:
-            label.stringValue = String(localized: .image)
+            label.stringValue = String(localized: "image")
             iconSize = 40
             icon.contentTintColor = nil
             Task { [weak icon, model] in
@@ -116,7 +116,7 @@ final class StackCard: NSView {
                 let entry = archive.items.first?.first(where: { UTType($0.type)?.conforms(to: .image) == true }),
                 let image = NSImage(data: entry.data)
             {
-                label.stringValue = String(localized: .image)
+                label.stringValue = String(localized: "image")
                 icon.contentTintColor = nil
                 iconSize = 40
                 icon.image = Self.squareThumbnail(image)
@@ -133,7 +133,7 @@ final class StackCard: NSView {
             icon.contentTintColor = nil
             icon.image = NSWorkspace.shared.icon(forFile: path)
         } else {
-            icon.image = NSImage(systemSymbolName: "doc", accessibilityDescription: String(localized: .file))?
+            icon.image = NSImage(systemSymbolName: "doc", accessibilityDescription: String(localized: "file"))?
                 .withSymbolConfiguration(symbol)
         }
     }
@@ -248,10 +248,10 @@ final class StackCard: NSView {
     override func menu(for event: NSEvent) -> NSMenu? {
         let menu = NSMenu()
         let app = NSWorkspace.shared.frontmostApplication?.localizedName
-        let title = app.map { String(localized: .pasteToApp($0)) } ?? String(localized: .paste)
+        let title = app.map { String(localized: "pasteToApp", defaultValue: "粘贴到 \($0)") } ?? String(localized: "paste")
         menu.addItem(withTitle: title, action: #selector(pasteItem), keyEquivalent: "").target = self
         menu.addItem(
-            withTitle: String(localized: .delete), action: #selector(removeItem), keyEquivalent: ""
+            withTitle: String(localized: "delete"), action: #selector(removeItem), keyEquivalent: ""
         ).target = self
         return menu
     }

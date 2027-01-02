@@ -18,7 +18,7 @@ struct WelcomeShortcutGuideView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(.welcomeShortcutResult)
+            Text("welcomeShortcutResult")
                 .font(.headline)
                 .fontWeight(.semibold)
 

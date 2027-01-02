@@ -21,33 +21,33 @@ final class JSONToolbarView: NSView {
     private(set) var indentation = JSONIndentation.four
 
     private lazy var formatButton = makeButton(
-        title: String(localized: .jsonFormat),
+        title: String(localized: "jsonFormat"),
         action: #selector(formatJSON)
     )
     private lazy var compactButton = makeButton(
-        title: String(localized: .jsonCompact),
+        title: String(localized: "jsonCompact"),
         action: #selector(compactJSON)
     )
     private lazy var indentationButton = makeIndentationButton()
     private lazy var escapeButton = makeMenuButton(
-        title: String(localized: .jsonEscape),
+        title: String(localized: "jsonEscape"),
         items: [
-            Item(title: String(localized: .jsonRemoveEscapes), action: #selector(removeEscapes), tag: 0),
-            Item(title: String(localized: .jsonAddEscapes), action: #selector(addEscapes), tag: 0)
+            Item(title: String(localized: "jsonRemoveEscapes"), action: #selector(removeEscapes), tag: 0),
+            Item(title: String(localized: "jsonAddEscapes"), action: #selector(addEscapes), tag: 0)
         ]
     )
     private lazy var unicodeButton = makeMenuButton(
-        title: String(localized: .jsonUnicode),
+        title: String(localized: "jsonUnicode"),
         items: [
-            Item(title: String(localized: .jsonDecodeUnicode), action: #selector(decodeUnicode), tag: 0),
-            Item(title: String(localized: .jsonEncodeUnicode), action: #selector(encodeUnicode), tag: 0)
+            Item(title: String(localized: "jsonDecodeUnicode"), action: #selector(decodeUnicode), tag: 0),
+            Item(title: String(localized: "jsonEncodeUnicode"), action: #selector(encodeUnicode), tag: 0)
         ]
     )
     private lazy var sortButton = makeMenuButton(
-        title: String(localized: .jsonSortKeys),
+        title: String(localized: "jsonSortKeys"),
         items: [
-            Item(title: String(localized: .jsonSortAscending), action: #selector(sortAscending), tag: 0),
-            Item(title: String(localized: .jsonSortDescending), action: #selector(sortDescending), tag: 0)
+            Item(title: String(localized: "jsonSortAscending"), action: #selector(sortAscending), tag: 0),
+            Item(title: String(localized: "jsonSortDescending"), action: #selector(sortDescending), tag: 0)
         ]
     )
     private lazy var namingButton = makeNamingButton()
@@ -159,26 +159,26 @@ final class JSONToolbarView: NSView {
         let items = JSONKeyNaming.allCases.map { naming in
             let title =
                 switch naming {
-                case .space: String(localized: .jsonKeySpace)
-                case .title: String(localized: .jsonKeyTitle)
-                case .kebab: String(localized: .jsonKeyKebab)
-                case .screamingSnake: String(localized: .jsonKeyScreamingSnake)
-                case .pascal: String(localized: .jsonKeyPascal)
-                case .camel: String(localized: .jsonKeyCamel)
-                case .snake: String(localized: .jsonKeySnake)
+                case .space: String(localized: "jsonKeySpace")
+                case .title: String(localized: "jsonKeyTitle")
+                case .kebab: String(localized: "jsonKeyKebab")
+                case .screamingSnake: String(localized: "jsonKeyScreamingSnake")
+                case .pascal: String(localized: "jsonKeyPascal")
+                case .camel: String(localized: "jsonKeyCamel")
+                case .snake: String(localized: "jsonKeySnake")
                 }
             return Item(title: title, action: #selector(renameKeys(_:)), tag: naming.rawValue)
         }
         return makeMenuButton(
-            title: String(localized: .jsonRenameKeys),
+            title: String(localized: "jsonRenameKeys"),
             items: items
         )
     }
 
     private func indentationTitle(for option: JSONIndentation) -> String {
         option == .none
-            ? String(localized: .jsonIndentNone)
-            : String(localized: .jsonIndentSpaces(option.rawValue))
+            ? String(localized: "jsonIndentNone")
+            : String(localized: "jsonIndentSpaces", defaultValue: "缩进空格 \(option.rawValue)")
     }
 
     @objc private func showMenu(_ sender: JSONToolbarButton) {

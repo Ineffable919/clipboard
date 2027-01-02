@@ -144,8 +144,8 @@ final class ClipActionService {
         alert.messageText = String(localized: permissionText.alertTitle)
         alert.informativeText = String(localized: permissionText.alertMessage)
         alert.alertStyle = .informational
-        alert.addButton(withTitle: String(localized: .openSettings))
-        alert.addButton(withTitle: String(localized: .copyLater))
+        alert.addButton(withTitle: String(localized: "openSettings"))
+        alert.addButton(withTitle: String(localized: "copyLater"))
 
         let response = alert.runModal()
 

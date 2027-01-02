@@ -23,7 +23,7 @@ struct WelcomePreferencesControlsView: View {
     var body: some View {
         VStack(spacing: 0) {
             HStack {
-                Text(.generalLaunch)
+                Text("generalLaunch")
                     .font(.footnote)
                     .foregroundStyle(
                         WelcomeStyle.secondaryText(for: colorScheme)
@@ -32,7 +32,7 @@ struct WelcomePreferencesControlsView: View {
                 Spacer()
 
                 Toggle(
-                    String(localized: .generalLaunch),
+                    String(localized: "generalLaunch"),
                     isOn: $launchAtLogin
                 )
                 .labelsHidden()
@@ -45,7 +45,7 @@ struct WelcomePreferencesControlsView: View {
                 .overlay(WelcomeStyle.border)
 
             HStack {
-                Text(.appearanceModeLabel)
+                Text("appearanceModeLabel")
                     .font(.footnote)
                     .foregroundStyle(
                         WelcomeStyle.secondaryText(for: colorScheme)
@@ -54,7 +54,7 @@ struct WelcomePreferencesControlsView: View {
                 Spacer()
 
                 Picker(
-                    String(localized: .appearanceModeLabel),
+                    String(localized: "appearanceModeLabel"),
                     selection: $appearanceRaw
                 ) {
                     ForEach(AppearanceMode.allCases, id: \.rawValue) { mode in
@@ -86,21 +86,8 @@ struct WelcomePreferencesControlsView: View {
             }
         }
         .onChange(of: appearanceRaw) { _, newValue in
-            applyAppearance(AppearanceMode(rawValue: newValue) ?? .system)
+            (AppearanceMode(rawValue: newValue) ?? .system).apply()
         }
     }
 
-    private func applyAppearance(_ mode: AppearanceMode) {
-        Task { @MainActor in
-            NSApp.appearance =
-                switch mode {
-                case .system:
-                    nil
-                case .light:
-                    NSAppearance(named: .aqua)
-                case .dark:
-                    NSAppearance(named: .darkAqua)
-                }
-        }
-    }
 }

@@ -28,16 +28,16 @@ struct MCPAddressRow: View {
                     .minimumScaleFactor(0.8)
                     .textSelection(.enabled)
                 Spacer(minLength: Const.space8)
-                SystemButton(title: .mcpCopy, size: .small) {
+                SystemButton(title: "mcpCopy", size: .small) {
                     NSPasteboard.copy(server.endpoint)
                 }
-                SystemButton(title: .mcpChangePort, size: .small) {
+                SystemButton(title: "mcpChangePort", size: .small) {
                     showPortSheet = true
                 }
             }
             .frame(minHeight: Const.space32 + Const.space8)
             if server.status == .failed {
-                Text(.mcpPortUnavailable)
+                Text("mcpPortUnavailable")
                     .font(.caption)
                     .foregroundStyle(.red)
                     .padding(.leading, Const.space6 + Const.space6)
@@ -77,7 +77,7 @@ private struct MCPPortSheet: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Const.space12) {
-            Text(.mcpPortSheetTitle)
+            Text("mcpPortSheetTitle")
                 .font(.title3.bold())
 
             TextField("", text: $text)
@@ -85,17 +85,17 @@ private struct MCPPortSheet: View {
                 .font(.title3.monospaced())
                 .onSubmit(apply)
 
-            Text(.mcpPortSheetNote)
+            Text("mcpPortSheetNote")
                 .font(.callout)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
 
             HStack {
                 Spacer()
-                Button(String(localized: .cancelButton)) { dismiss() }
+                Button(String(localized: "cancelButton")) { dismiss() }
                     .buttonStyle(.bordered)
                     .keyboardShortcut(.cancelAction)
-                Button(String(localized: .mcpChange), action: apply)
+                Button(String(localized: "mcpChange"), action: apply)
                     .buttonStyle(.borderedProminent)
                     .keyboardShortcut(.defaultAction)
                     .disabled(port == nil)

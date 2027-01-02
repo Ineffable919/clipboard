@@ -23,7 +23,7 @@ final class FilterTypeSectionView: FilterSectionView {
     // MARK: - Init
 
     init() {
-        super.init(title: String(localized: .type))
+        super.init(title: String(localized: "type"))
         buildButtons()
     }
 
@@ -55,7 +55,7 @@ final class FilterTypeSectionView: FilterSectionView {
                 if #available(macOS 15.0, *) {
                     iconText = "text.document"
                 }
-                button = FilterButton(icon: iconText, title: String(localized: .text))
+                button = FilterButton(icon: iconText, title: String(localized: "text"))
                 button.onTap = { [weak self] in
                     self?.onTextToggle?()
                 }

@@ -28,28 +28,26 @@ struct StorageSettingView: View {
             VStack(alignment: .leading, spacing: Const.space20) {
                 VStack(alignment: .leading, spacing: 0) {
                     DataStatRow(
-                        title: String(localized: .storageItemCount),
+                        title: String(localized: "storageItemCount"),
                         value: String(
-                            localized: .storageItemCountSizeValue(
-                                totalCount,
-                                databaseSize.formatted(.byteCount(style: .file))
-                            )
+                            localized: "storageItemCountSizeValue",
+                            defaultValue: "\(totalCount) 条（\(databaseSize.formatted(.byteCount(style: .file)))）"
                         )
                     )
                 }
                 .settingsStyle()
 
                 VStack(alignment: .leading, spacing: Const.space12) {
-                    Text(.storageBackupTitle)
+                    Text("storageBackupTitle")
                         .font(.settingSection)
                         .fontWeight(.semibold)
                         .padding(.leading, Const.space10)
 
                     VStack(alignment: .leading, spacing: 0) {
                         DataActionRow(
-                            title: String(localized: .storageExportTitle),
-                            subtitle: String(localized: .storageExportDesc),
-                            buttonTitle: String(localized: .storageExportButton),
+                            title: String(localized: "storageExportTitle"),
+                            subtitle: String(localized: "storageExportDesc"),
+                            buttonTitle: "storageExportButton",
                             isLoading: isExporting
                         ) {
                             exportDatabase()
@@ -58,9 +56,9 @@ struct StorageSettingView: View {
                         SettingDivider()
 
                         DataActionRow(
-                            title: String(localized: .storageImportTitle),
-                            subtitle: String(localized: .storageImportDesc),
-                            buttonTitle: String(localized: .storageImportButton),
+                            title: String(localized: "storageImportTitle"),
+                            subtitle: String(localized: "storageImportDesc"),
+                            buttonTitle: "storageImportButton",
                             isLoading: isImporting
                         ) {
                             importDatabase()
@@ -69,13 +67,13 @@ struct StorageSettingView: View {
                     .settingsStyle()
 
                     VStack(alignment: .leading, spacing: Const.space4) {
-                        Text(.storageNotesTitle)
+                        Text("storageNotesTitle")
                             .font(.caption)
 
                         VStack(alignment: .leading, spacing: Const.space4) {
-                            Text(.storageNoteDeduplicate)
-                            Text(.storageNotePreserveExistingData)
-                            Text(.storageNoteBackupRegularly)
+                            Text("storageNoteDeduplicate")
+                            Text("storageNotePreserveExistingData")
+                            Text("storageNoteBackupRegularly")
                         }
                         .font(.caption2)
                     }
@@ -92,7 +90,7 @@ struct StorageSettingView: View {
             databaseSize = Self.databaseFileSize()
         }
         .alert(alertTitle, isPresented: $showAlert) {
-            Button(String(localized: .commonConfirm), role: .cancel) {}
+            Button(String(localized: "commonConfirm"), role: .cancel) {}
         } message: {
             Text(alertMessage)
         }
@@ -102,8 +100,8 @@ struct StorageSettingView: View {
 
     private func exportDatabase() {
         let panel = NSSavePanel()
-        panel.title = String(localized: .storageExportPanelTitle)
-        panel.nameFieldLabel = String(localized: .storageFileNameLabel)
+        panel.title = String(localized: "storageExportPanelTitle")
+        panel.nameFieldLabel = String(localized: "storageFileNameLabel")
         panel.nameFieldStringValue = "Clip_Backup_\(formattedDate()).sqlite3"
         panel.allowedContentTypes = [
             UTType(filenameExtension: "sqlite3") ?? .database
@@ -127,7 +125,7 @@ struct StorageSettingView: View {
                     alertMessage = ""
                 } else {
                     log.error("数据库导出失败: \(result.message)")
-                    alertTitle = String(localized: .storageExportFailureTitle)
+                    alertTitle = String(localized: "storageExportFailureTitle")
                     alertMessage = result.message
                 }
                 showAlert = true
@@ -139,7 +137,7 @@ struct StorageSettingView: View {
 
     private func importDatabase() {
         let panel = NSOpenPanel()
-        panel.title = String(localized: .storageImportPanelTitle)
+        panel.title = String(localized: "storageImportPanelTitle")
         panel.canChooseFiles = true
         panel.canChooseDirectories = false
         panel.allowsMultipleSelection = false
@@ -164,7 +162,7 @@ struct StorageSettingView: View {
 
                 if result.success {
                     log.info("数据库导入成功: \(result.message)")
-                    alertTitle = String(localized: .storageImportSuccessTitle)
+                    alertTitle = String(localized: "storageImportSuccessTitle")
                     alertMessage = result.message
 
                     Task {
@@ -179,12 +177,12 @@ struct StorageSettingView: View {
                     }
                 } else {
                     log.error("数据库导入失败: \(result.message)")
-                    alertTitle = String(localized: .storageImportFailureTitle)
+                    alertTitle = String(localized: "storageImportFailureTitle")
                     alertMessage =
                         result.message.contains(
-                            String(localized: .importCancelled)
+                            String(localized: "importCancelled")
                         )
-                        ? String(localized: .storageImportCancelled)
+                        ? String(localized: "storageImportCancelled")
                         : result.message
                 }
                 showAlert = true
@@ -236,7 +234,7 @@ struct DataStatRow: View {
 struct DataActionRow: View {
     let title: String
     let subtitle: String
-    let buttonTitle: String
+    let buttonTitle: LocalizedStringResource
     let isLoading: Bool
     let action: () -> Void
 

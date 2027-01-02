@@ -31,7 +31,7 @@ final class PreviewHeaderBar: NSView {
         btn.bezelStyle = .inline
         btn.isBordered = false
         btn.refusesFirstResponder = true
-        btn.image = NSImage(systemSymbolName: "xmark.circle.fill", accessibilityDescription: String(localized: .close))
+        btn.image = NSImage(systemSymbolName: "xmark.circle.fill", accessibilityDescription: String(localized: "close"))
         btn.contentTintColor = .secondaryLabelColor
         return btn
     }()
@@ -45,7 +45,7 @@ final class PreviewHeaderBar: NSView {
     }()
 
     private let editButton: PreviewPillButton = {
-        let btn = PreviewPillButton(title: String(localized: .edit), interactiveGlass: true)
+        let btn = PreviewPillButton(title: String(localized: "edit"), interactiveGlass: true)
         btn.isHidden = true
         return btn
     }()
@@ -58,14 +58,14 @@ final class PreviewHeaderBar: NSView {
 
     private let shareButton = PreviewIconButton(
         systemSymbol: "square.and.arrow.up",
-        accessibilityDescription: String(localized: .share),
+        accessibilityDescription: String(localized: "share"),
         style: .toolbar
     )
 
     private let markdownToggleButton: PreviewIconButton = {
         let btn = PreviewIconButton(
             systemSymbol: "curlybraces",
-            accessibilityDescription: String(localized: .previewViewSource)
+            accessibilityDescription: String(localized: "previewViewSource")
         )
         btn.isHidden = true
         return btn
@@ -87,7 +87,7 @@ final class PreviewHeaderBar: NSView {
         super.init(frame: frame)
         closeButton.target = self
         closeButton.action = #selector(closeTapped)
-        shareButton.toolTip = String(localized: .share)
+        shareButton.toolTip = String(localized: "share")
         shareButton.onAction = { [weak self] in
             guard let self else { return }
             onShare?(shareButton)
@@ -95,7 +95,7 @@ final class PreviewHeaderBar: NSView {
         editButton.onAction = { [weak self] in self?.onEdit?() }
         openWithButton.onAction = { [weak self] in self?.onOpenWithApp?() }
         markdownToggleButton.onAction = { [weak self] in self?.onToggleMarkdown?() }
-        pinButton.toolTip = String(localized: .pin)
+        pinButton.toolTip = String(localized: "pin")
         pinButton.onPinToChip = { [weak self] chipId in self?.onPinToChip?(chipId) }
         pinButton.onUnpin = { [weak self] in self?.onUnpin?() }
         pinButton.onCreateChip = { [weak self] in self?.onCreateChip?() }
@@ -156,21 +156,21 @@ final class PreviewHeaderBar: NSView {
         if isRendered {
             markdownToggleButton.updateSymbol(
                 "curlybraces",
-                accessibilityDescription: String(localized: .previewViewSource)
+                accessibilityDescription: String(localized: "previewViewSource")
             )
-            markdownToggleButton.toolTip = String(localized: .previewViewSource)
+            markdownToggleButton.toolTip = String(localized: "previewViewSource")
         } else {
             markdownToggleButton.updateSymbol(
                 "eye",
-                accessibilityDescription: String(localized: .previewViewRendered)
+                accessibilityDescription: String(localized: "previewViewRendered")
             )
-            markdownToggleButton.toolTip = String(localized: .previewViewRendered)
+            markdownToggleButton.toolTip = String(localized: "previewViewRendered")
         }
     }
 
     func updateOpenWithApp(isSingleFile: Bool, defaultAppForFile: String?) {
         if isSingleFile, let appName = defaultAppForFile {
-            openWithButton.title = String(localized: .openWithApp(appName))
+            openWithButton.title = String(localized: "openWithApp", defaultValue: "通过 \(appName) 打开")
             openWithButton.isHidden = false
         } else {
             openWithButton.isHidden = true

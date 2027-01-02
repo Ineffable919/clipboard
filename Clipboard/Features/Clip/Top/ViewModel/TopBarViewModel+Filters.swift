@@ -146,7 +146,7 @@ extension TopBarViewModel {
                         systemSymbolName: "doc.text",
                         accessibilityDescription: nil
                     ),
-                    label: String(localized: .text),
+                    label: String(localized: "text"),
                     type: .filterType,
                     associatedValue: textTagAssociatedValue
                 )
@@ -234,7 +234,7 @@ extension TopBarViewModel {
                         systemSymbolName: "doc.text",
                         accessibilityDescription: nil
                     ),
-                    label: String(localized: .text),
+                    label: String(localized: "text"),
                     type: .filterType,
                     associatedValue: textTagAssociatedValue
                 )

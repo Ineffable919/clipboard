@@ -146,7 +146,7 @@ final class PreviewMarkdownView: NSView, WKNavigationDelegate, WKUIDelegate {
             return
         }
 
-        renderTask = Task { [weak self] in
+        renderTask = Task.detached(priority: .userInitiated) { [weak self] in
             let html = MarkdownHTMLRenderer.htmlDocument(for: source)
             guard !Task.isCancelled else { return }
             await self?.applyRenderedHTML(html)

@@ -64,7 +64,7 @@ struct ShortcutRecorder: View {
                 Button {
                     shortcut = KeyboardShortcut.empty
                     displayText = String(
-                        localized: .keyboardShortcutHint
+                        localized: "keyboardShortcutHint"
                     )
                     save()
                 } label: {
@@ -111,7 +111,7 @@ struct ShortcutRecorder: View {
             value = shortcut
             if shortcut.isEmpty {
                 displayText = String(
-                    localized: .keyboardShortcutHint
+                    localized: "keyboardShortcutHint"
                 )
             }
         }
@@ -132,7 +132,7 @@ struct ShortcutRecorder: View {
             shortcut = newValue
             displayText =
                 newValue.isEmpty
-                ? String(localized: .keyboardShortcutHint)
+                ? String(localized: "keyboardShortcutHint")
                 : newValue.displayString
         }
     }
@@ -155,14 +155,14 @@ struct ShortcutRecorder: View {
 
     private func startRecording() {
         isRecording = true
-        displayText = String(localized: .keyboardShortcutTip)
+        displayText = String(localized: "keyboardShortcutTip")
         installEventHandle()
     }
 
     private func stopRecording() {
         isRecording = false
         if shortcut.isEmpty {
-            displayText = String(localized: .keyboardShortcutHint)
+            displayText = String(localized: "keyboardShortcutHint")
         } else {
             displayText = shortcut.displayString
         }
@@ -343,14 +343,14 @@ extension ShortcutRecorder {
 #Preview("Shortcut Recorder") {
     VStack(spacing: 20) {
         VStack(alignment: .leading, spacing: 8) {
-            Text(.previewEmpty)
+            Text("previewEmpty")
                 .font(.caption)
                 .foregroundStyle(.secondary)
             ShortcutRecorder("preview_empty")
         }
 
         VStack(alignment: .leading, spacing: 8) {
-            Text(.previewPreset)
+            Text("previewPreset")
                 .font(.caption)
                 .foregroundStyle(.secondary)
             ShortcutRecorder(

@@ -82,7 +82,7 @@ final class FloatingFooterView: NSView {
 
     func updateCount() {
         let count = PasteDataStore.main.filteredCount
-        countLabel.stringValue = String(localized: .itemCount(count))
+        countLabel.stringValue = String(localized: "itemCount", defaultValue: "\(count) 个项目")
     }
 
     // MARK: - Setup
@@ -131,7 +131,7 @@ final class FloatingFooterView: NSView {
         pauseButton.isBordered = false
         pauseButton.title = ""
         pauseButton.isHidden = true
-        pauseButton.setAccessibilityLabel(String(localized: .resume))
+        pauseButton.setAccessibilityLabel(String(localized: "resume"))
         pauseButton.target = self
         pauseButton.action = #selector(resumePasteboard)
         addSubview(pauseButton)
@@ -157,8 +157,8 @@ final class FloatingFooterView: NSView {
         updateModeIcon()
         modeButton.imageScaling = .scaleNone
         modeButton.contentTintColor = .secondaryLabelColor
-        modeButton.toolTip = String(localized: .floatingDisplayMode)
-        modeButton.setAccessibilityLabel(String(localized: .floatingDisplayMode))
+        modeButton.toolTip = String(localized: "floatingDisplayMode")
+        modeButton.setAccessibilityLabel(String(localized: "floatingDisplayMode"))
         modeButton.target = self
         modeButton.action = #selector(showDisplayModes)
         addSubview(modeButton)

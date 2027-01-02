@@ -23,10 +23,10 @@ enum ClipGlassStyle: Int, CaseIterable {
 
     var title: LocalizedStringResource {
         switch self {
-        case .system: .glassSystem
-        case .light: .glassLight
-        case .moderate: .glassModerate
-        case .enhanced: .glassEnhanced
+        case .system: "glassSystem"
+        case .light: "glassLight"
+        case .moderate: "glassModerate"
+        case .enhanced: "glassEnhanced"
         }
     }
 

@@ -14,15 +14,15 @@ enum PasteTargetMode: Int, CaseIterable {
 
     var title: LocalizedStringResource {
         switch self {
-        case .toApp: .pasteTargetToApp
-        case .toClipboard: .pasteTargetToClipboard
+        case .toApp: "pasteTargetToApp"
+        case .toClipboard: "pasteTargetToClipboard"
         }
     }
 
     var description: LocalizedStringResource {
         switch self {
-        case .toApp: .pasteTargetToAppDesc
-        case .toClipboard: .pasteTargetToClipboardDesc
+        case .toApp: "pasteTargetToAppDesc"
+        case .toClipboard: "pasteTargetToClipboardDesc"
         }
     }
 }

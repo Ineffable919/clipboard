@@ -27,7 +27,7 @@ struct WelcomeFooterActionsView: View {
     var body: some View {
         HStack(spacing: 12) {
             if viewModel.currentPage != .introduction {
-                Button(String(localized: .previous)) {
+                Button(String(localized: "previous")) {
                     navigate {
                         viewModel.goToPreviousPage()
                     }
@@ -45,11 +45,7 @@ struct WelcomeFooterActionsView: View {
                     }
                 }
             } label: {
-                Text(
-                    viewModel.currentPage == .permission
-                        ? .start
-                        : .continue
-                )
+                viewModel.currentPage == .permission ? Text("start") : Text("continue")
             }
             .buttonStyle(WelcomePrimaryButtonStyle())
             .frame(width: 64)

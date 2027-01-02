@@ -169,7 +169,7 @@ private final class FloatingImageContentView: NSView {
         if displayMode == .minimal {
             let photoIcon = NSImageView()
             photoIcon.image = NSImage(
-                systemSymbolName: "photo", accessibilityDescription: String(localized: .image)
+                systemSymbolName: "photo", accessibilityDescription: String(localized: "image")
             )
             photoIcon.symbolConfiguration = NSImage.SymbolConfiguration(pointSize: 14, weight: .regular)
             photoIcon.contentTintColor = .systemBlue
@@ -242,7 +242,7 @@ private final class FloatingFileContentView: NSView {
             if paths.count > 1 {
                 iconView.image = NSImage(systemSymbolName: "folder.fill", accessibilityDescription: nil)
                 iconView.contentTintColor = NSColor.controlAccentColor.withAlphaComponent(0.7)
-                nameLabel.stringValue = String(localized: .fileCount(paths.count))
+                nameLabel.stringValue = String(localized: "fileCount", defaultValue: "\(paths.count) 个文件")
             } else if let path = paths.first {
                 let url = URL(filePath: path)
                 iconView.image = FileThumbnailService.shared.systemIcon(for: url)

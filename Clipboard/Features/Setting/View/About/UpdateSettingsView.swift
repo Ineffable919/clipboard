@@ -26,7 +26,7 @@ struct UpdaterSettingsView: View {
         HStack(spacing: Const.space12) {
             settingsToggle(
                 title: String(
-                    localized: .aboutAutoCheckUpdates
+                    localized: "aboutAutoCheckUpdates"
                 ),
                 isOn: $automaticallyChecksForUpdates
             )
@@ -37,7 +37,7 @@ struct UpdaterSettingsView: View {
 
             settingsToggle(
                 title: String(
-                    localized: .aboutAutoDownloadUpdates
+                    localized: "aboutAutoDownloadUpdates"
                 ),
                 isOn: $automaticallyDownloadsUpdates
             )
@@ -65,7 +65,7 @@ struct UpdaterSettingsView: View {
 }
 
 #Preview {
-    let updater = (AppDelegate.shared?.updaterController.updater)!
+    let updater = UpdateManager.shared.updater
     UpdaterSettingsView(updater: updater)
         .frame(width: Const.settingWidth - 150, height: Const.settingHeight)
 }

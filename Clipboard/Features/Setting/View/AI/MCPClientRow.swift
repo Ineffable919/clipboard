@@ -26,7 +26,9 @@ struct MCPClientRow: View {
                     TimelineView(.everyMinute) { context in
                         let time = client.lastConnectedAt.formatted(.relative(presentation: .numeric))
                         let recent = context.date.timeIntervalSince(client.lastConnectedAt) < 60
-                        Text(recent ? .mcpJustConnected : .mcpLastConnected(time))
+                        Text(recent ? "mcpJustConnected" : LocalizedStringResource(
+                            "mcpLastConnected", defaultValue: "最近连接 \(time)"
+                        ))
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }
@@ -36,7 +38,7 @@ struct MCPClientRow: View {
                     Button(role: .destructive) {
                         confirmingRemoval = true
                     } label: {
-                        Text(.mcpRemoveRecord)
+                        Text("mcpRemoveRecord")
                     }
                 } label: {
                     Image(systemName: "ellipsis")
@@ -45,16 +47,19 @@ struct MCPClientRow: View {
                 .menuIndicator(.hidden)
                 .fixedSize()
                 .frame(width: 20)
-                .accessibilityLabel(Text(.mcpClientOptions))
+                .accessibilityLabel(Text("mcpClientOptions"))
             }
             .frame(minHeight: 63)
         }
-        .alert(Text(.mcpRemoveTitle(client.name)), isPresented: $confirmingRemoval) {
+        .alert(
+            Text(LocalizedStringResource("mcpRemoveTitle", defaultValue: "要移除“\(client.name)”的连接记录吗？")),
+            isPresented: $confirmingRemoval
+        ) {
             Button(role: .destructive, action: onRemove) {
-                Text(.mcpRemoveRecord)
+                Text("mcpRemoveRecord")
             }
         } message: {
-            Text(.mcpRemoveMessage)
+            Text("mcpRemoveMessage")
         }
     }
 }

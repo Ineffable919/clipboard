@@ -23,7 +23,7 @@ final class FilterTagSectionView: FilterSectionView {
     // MARK: - Init
 
     init() {
-        super.init(title: String(localized: .tag))
+        super.init(title: String(localized: "tag"))
     }
 
     @available(*, unavailable)

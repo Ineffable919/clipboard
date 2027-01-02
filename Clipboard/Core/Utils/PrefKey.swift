@@ -5,6 +5,7 @@
 //  Created by crown on 2025/9/16
 //
 
+import AppKit
 import Foundation
 import SwiftUI
 
@@ -80,9 +81,9 @@ enum AppLanguage: String, CaseIterable, Identifiable {
 
     var title: LocalizedStringResource {
         switch self {
-        case .system: .appearanceModeSystem
-        case .zhHans: .languageOptionChinese
-        case .english: .languageOptionEnglish
+        case .system: "appearanceModeSystem"
+        case .zhHans: "languageOptionChinese"
+        case .english: "languageOptionEnglish"
         }
     }
 
@@ -102,11 +103,24 @@ enum AppearanceMode: Int, CaseIterable {
     case light = 1
     case dark = 2
 
+    @MainActor
+    func apply() {
+        let appearance: NSAppearance? =
+            switch self {
+            case .system: nil
+            case .light: NSAppearance(named: .aqua)
+            case .dark: NSAppearance(named: .darkAqua)
+            }
+        if NSApp.appearance != appearance {
+            NSApp.appearance = appearance
+        }
+    }
+
     var title: LocalizedStringResource {
         switch self {
-        case .system: .appearanceModeSystem
-        case .light: .appearanceModeLight
-        case .dark: .appearanceModeDark
+        case .system: "appearanceModeSystem"
+        case .light: "appearanceModeLight"
+        case .dark: "appearanceModeDark"
         }
     }
 }
@@ -170,15 +184,15 @@ enum HistoryTimeUnit: Equatable {
     var displayText: LocalizedStringResource {
         switch self {
         case .days(let count):
-            .historyDays(count)
+            LocalizedStringResource("historyDays", defaultValue: "\(count)天")
         case .weeks(let count):
-            .historyWeeks(count)
+            LocalizedStringResource("historyWeeks", defaultValue: "\(count)周")
         case .months(let count):
-            .historyMonths(count)
+            LocalizedStringResource("historyMonths", defaultValue: "\(count)个月")
         case .year:
-            .historyYear
+            "historyYear"
         case .forever:
-            .historyForever
+            "historyForever"
         }
     }
 }
@@ -190,8 +204,8 @@ enum DisplayMode: Int, CaseIterable {
 
     var title: LocalizedStringResource {
         switch self {
-        case .drawer: .appearanceDisplayDrawer
-        case .floating: .appearanceDisplayWindow
+        case .drawer: "appearanceDisplayDrawer"
+        case .floating: "appearanceDisplayWindow"
         }
     }
 }
@@ -204,9 +218,9 @@ enum WindowPositionMode: Int, CaseIterable {
 
     var title: LocalizedStringResource {
         switch self {
-        case .center: .appearancePositionCenter
-        case .mouse: .appearancePositionMouse
-        case .lastPosition: .appearancePositionLast
+        case .center: "appearancePositionCenter"
+        case .mouse: "appearancePositionMouse"
+        case .lastPosition: "appearancePositionLast"
         }
     }
 }

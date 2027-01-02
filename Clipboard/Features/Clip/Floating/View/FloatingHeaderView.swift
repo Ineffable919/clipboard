@@ -233,7 +233,7 @@ extension FloatingHeaderView: TopBarMenuActions {
     }
 
     func checkForUpdatesAction() {
-        AppDelegate.shared?.updaterController.checkForUpdates(nil)
+        UpdateManager.shared.checkForUpdates()
     }
 
     func invokeHelpAction() {

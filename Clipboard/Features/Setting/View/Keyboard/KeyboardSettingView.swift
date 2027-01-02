@@ -19,7 +19,7 @@ struct KeyboardSettingView: View {
                     StartupShortcutsView()
                     SettingDivider()
                     HStack {
-                        Text(.activateStack)
+                        Text("activateStack")
                         Spacer()
                         ShortcutRecorder("activate_stack")
                     }
@@ -46,20 +46,20 @@ struct KeyboardSettingView: View {
                 HStack {
                     Spacer()
                     SystemButton(
-                        title: .keyboardResetKeys
+                        title: "keyboardResetKeys"
                     ) {
                         resetIsPresented = true
                     }
                     .alert(
                         String(
-                            localized: .keyboardResetConfirmMessage
+                            localized: "keyboardResetConfirmMessage"
                         ),
                         isPresented: $resetIsPresented
                     ) {
-                        Button(String(localized: .keyboardResetButton)) {
+                        Button(String(localized: "keyboardResetButton")) {
                             HotKeyManager.shared.resetToDefaults()
                         }
-                        Button(String(localized: .commonCancel), role: .cancel) {
+                        Button(String(localized: "commonCancel"), role: .cancel) {
                             resetIsPresented = false
                         }
                     }
@@ -75,7 +75,7 @@ struct KeyboardSettingView: View {
 struct StartupShortcutsView: View {
     var body: some View {
         HStack {
-            Text(.keyboardLaunchApp)
+            Text("keyboardLaunchApp")
             Spacer()
             ShortcutRecorder("app_launch") {
                 WindowManager.shared.toggleWindow()
@@ -88,7 +88,7 @@ struct StartupShortcutsView: View {
 struct PreviousTabView: View {
     var body: some View {
         HStack {
-            Text(.keyboardPreviousTab)
+            Text("keyboardPreviousTab")
             Spacer()
             ShortcutRecorder("previous_tab")
         }
@@ -99,7 +99,7 @@ struct PreviousTabView: View {
 struct NextTabView: View {
     var body: some View {
         HStack {
-            Text(.keyboardNextTab)
+            Text("keyboardNextTab")
             Spacer()
             ShortcutRecorder("next_tab")
         }
@@ -109,7 +109,7 @@ struct NextTabView: View {
 
 // 顺序与偏好设置中保存的修饰键编号一致。
 private let modifierTitles: [LocalizedStringResource] = [
-    .keyboardModifierCommand, .keyboardModifierOption, .keyboardModifierControl, .keyboardModifierShift
+    "keyboardModifierCommand", "keyboardModifierOption", "keyboardModifierControl", "keyboardModifierShift"
 ]
 
 // MARK: - 快速粘贴修饰键视图
@@ -120,13 +120,13 @@ struct QuickPasteModifierView: View {
 
     var body: some View {
         HStack {
-            Text(.keyboardQuick)
+            Text("keyboardQuick")
             Spacer()
             SettingMenu(
-                label: .keyboardQuick,
+                label: "keyboardQuick",
                 options: Array(0..<3),
                 title: { modifierTitles[$0] },
-                suffix: .keyboardQuickSuffix,
+                suffix: "keyboardQuickSuffix",
                 selection: $selectedModifier
             )
             .fixedSize()
@@ -142,10 +142,10 @@ struct PlainTextModifierView: View {
 
     var body: some View {
         HStack {
-            Text(.keyboardPastePlain)
+            Text("keyboardPastePlain")
             Spacer()
             SettingMenu(
-                label: .keyboardPastePlain,
+                label: "keyboardPastePlain",
                 options: Array(0..<4),
                 title: { modifierTitles[$0] },
                 selection: $selectedModifier

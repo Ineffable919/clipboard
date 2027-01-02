@@ -145,11 +145,11 @@ extension EditContentView {
             Task { @MainActor [weak self, weak window] in
                 guard let self, let window else { return }
                 let alert = NSAlert.appAlert()
-                alert.messageText = String(localized: .jsonRichWarningTitle)
-                alert.informativeText = String(localized: .jsonRichWarningMessage)
+                alert.messageText = String(localized: "jsonRichWarningTitle")
+                alert.informativeText = String(localized: "jsonRichWarningMessage")
                 alert.alertStyle = .warning
-                alert.addButton(withTitle: String(localized: .commonConfirm))
-                alert.addButton(withTitle: String(localized: .commonCancel))
+                alert.addButton(withTitle: String(localized: "commonConfirm"))
+                alert.addButton(withTitle: String(localized: "commonCancel"))
                 let response = await alert.beginSheetModal(for: window)
                 guard response == .alertFirstButtonReturn else { return }
                 switchMode(.json)

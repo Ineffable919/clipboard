@@ -134,7 +134,7 @@ final class TopBarView: NSView {
         addSubview(defaultRow)
 
         searchIconBtn.action = { [weak self] in self?.activateSearch() }
-        searchIconBtn.toolTip = String(localized: .searchShortcutTooltip)
+        searchIconBtn.toolTip = String(localized: "searchShortcutTooltip")
         addChipBtn.action = { [weak self] in
             self?.chipController.startCreatingChip()
         }
@@ -159,7 +159,7 @@ final class TopBarView: NSView {
         searchRow.setClippingResistancePriority(.defaultLow, for: .horizontal)
         addSubview(searchRow)
 
-        searchField.placeholderString = String(localized: .search)
+        searchField.placeholderString = String(localized: "search")
         searchField.snp.makeConstraints { make in
             searchFieldWidthConstraint = make.width.equalTo(searchFieldWidth).constraint
             make.height.equalTo(32)

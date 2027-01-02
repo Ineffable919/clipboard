@@ -170,8 +170,8 @@ extension ClipMainViewController: CollectionViewItemDelegate {
 
     func confirmDelete() -> Bool {
         NSAlert.runConfirm(
-            title: String(localized: .deleteTitle),
-            message: String(localized: .deleteMessage)
+            title: String(localized: "deleteTitle"),
+            message: String(localized: "deleteMessage")
         )
     }
 

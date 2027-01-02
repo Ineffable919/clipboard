@@ -122,7 +122,7 @@ final class PasteBoard {
                 systemSymbolName: "pause",
                 accessibilityDescription: nil
             ),
-            text: String(localized: .hudClipboardPaused)
+            text: String(localized: "hudClipboardPaused")
         )
     }
 
@@ -141,7 +141,7 @@ final class PasteBoard {
                 systemSymbolName: "arrow.clockwise",
                 accessibilityDescription: nil
             ),
-            text: String(localized: .hudClipboardResumed)
+            text: String(localized: "hudClipboardResumed")
         )
     }
 

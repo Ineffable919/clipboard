@@ -79,16 +79,10 @@ final class ClipMainViewController: NSViewController {
     // MARK: - Views
 
     lazy var backdrop: BackgroundEffectController = {
-        let inner: CGFloat =
-            if #available(macOS 26.0, *) {
-                8.0
-            } else {
-                0.0
-            }
-        return BackgroundEffectController(
-            cornerRadius: Const.windowRadis,
-            innerPadding: inner
-        )
+        if #available(macOS 26.0, *) {
+            return BackgroundEffectController(cornerRadius: Const.windowRadis, innerPadding: 8)
+        }
+        return BackgroundEffectController(cornerRadius: 0)
     }()
 
     var effectView: NSView {

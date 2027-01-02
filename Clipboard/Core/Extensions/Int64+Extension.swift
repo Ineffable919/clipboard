@@ -22,18 +22,18 @@ extension Int64 {
             Date(timeIntervalSince1970: TimeInterval(self))
         )
         if seconds >= 30, seconds < 60 {
-            return String(localized: .recentHalfMinute)
+            return String(localized: "recentHalfMinute")
         }
         if let month = diffDate.month, month > 0 {
-            return String(localized: .monthAgo(month))
+            return String(localized: "monthAgo", defaultValue: "\(month)月前")
         } else if let day = diffDate.day, day > 0 {
-            return String(localized: .dayAgo(day))
+            return String(localized: "dayAgo", defaultValue: "\(day)天前")
         } else if let hour = diffDate.hour, hour > 0 {
-            return String(localized: .hourAgo(hour))
+            return String(localized: "hourAgo", defaultValue: "\(hour)小时前")
         } else if let minute = diffDate.minute, minute > 0 {
-            return String(localized: .minuteAgo(minute))
+            return String(localized: "minuteAgo", defaultValue: "\(minute)分钟前")
         } else {
-            return String(localized: .currentTime)
+            return String(localized: "currentTime")
         }
     }
 

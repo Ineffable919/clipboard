@@ -85,9 +85,9 @@ extension EditContentView {
     func showJSONError(_ error: JSONTransformError) {
         switch error {
         case .duplicateKey(let key):
-            statisticsBar.setError(String(localized: .jsonDuplicateKey(key)))
+            statisticsBar.setError(String(localized: "jsonDuplicateKey", defaultValue: "键命名后出现重复键：\(key)"))
         case .invalidJSON:
-            statisticsBar.setError(String(localized: .jsonTransformFailed))
+            statisticsBar.setError(String(localized: "jsonTransformFailed"))
         case .cancelled:
             scheduleJSONAnalysis(immediately: true, knownValidity: jsonEditor.knownValidity)
         }

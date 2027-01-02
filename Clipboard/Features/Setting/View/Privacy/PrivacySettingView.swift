@@ -43,14 +43,14 @@ struct PrivacySettingView: View {
                 VStack(spacing: Const.space20) {
                     VStack(spacing: 0) {
                         SettingToggleRow(
-                            title: .privacyShowScreenShare,
-                            subtitle: .privacyShowScreenShareDesc,
+                            title: "privacyShowScreenShare",
+                            subtitle: "privacyShowScreenShareDesc",
                             isOn: $showDuringScreenShare
                         )
                         SettingDivider()
                         SettingToggleRow(
-                            title: .privacyLinkPreview,
-                            subtitle: .privacyLinkPreviewDesc,
+                            title: "privacyLinkPreview",
+                            subtitle: "privacyLinkPreviewDesc",
                             isOn: $enableLinkPreview
                         )
                     }
@@ -58,33 +58,33 @@ struct PrivacySettingView: View {
 
                     VStack(spacing: 0) {
                         SettingToggleRow(
-                            title: .privacySensitive,
-                            subtitle: .privacySensitiveDesc,
+                            title: "privacySensitive",
+                            subtitle: "privacySensitiveDesc",
                             isOn: $ignoreSensitiveContent
                         )
                         SettingDivider()
                         SettingToggleRow(
-                            title: .privacyEphemeral,
-                            subtitle: .privacyEphemeralDesc,
+                            title: "privacyEphemeral",
+                            subtitle: "privacyEphemeralDesc",
                             isOn: $ignoreEphemeralContent
                         )
                     }
                     .settingsStyle()
 
                     SettingToggleRow(
-                        title: .privacyDeleteConfirm,
-                        subtitle: .privacyDeleteConfirmDesc,
+                        title: "privacyDeleteConfirm",
+                        subtitle: "privacyDeleteConfirmDesc",
                         isOn: $delConfirm
                     )
                     .settingsStyle()
 
                     VStack(alignment: .leading, spacing: Const.space12) {
                         VStack(alignment: .leading, spacing: Const.space4) {
-                            Text(.privacyIgnoredAppsTitle)
+                            Text("privacyIgnoredAppsTitle")
                                 .font(.settingSection)
                                 .fontWeight(.semibold)
 
-                            Text(.privacyIgnoredAppsDesc)
+                            Text("privacyIgnoredAppsDesc")
                                 .font(.settingSubtitle)
                                 .foregroundStyle(.secondary)
                         }

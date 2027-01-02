@@ -108,7 +108,7 @@ extension FloatingHeaderView {
             topVM.commitEditingChip()
         }
         topVM.editingNewChip = true
-        topVM.newChipName = String(localized: .untitled)
+        topVM.newChipName = String(localized: "untitled")
         topVM.pendingPinModel = pinModel
         reloadChips()
     }
@@ -184,8 +184,8 @@ extension FloatingHeaderView {
 
             guard
                 NSAlert.runConfirm(
-                    title: String(localized: .deleteChipTitle(chip.name)),
-                    message: String(localized: .deleteChipMessage(chip.name))
+                    title: String(localized: "deleteChipTitle", defaultValue: "删除『\(chip.name)』？"),
+                    message: String(localized: "deleteChipMessage", defaultValue: "删除『\(chip.name)』及其所属内容将无法恢复。")
                 )
             else { return }
             topVM?.removeChip(chip)

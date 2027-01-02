@@ -110,15 +110,15 @@ extension TopBarViewModel {
     // MARK: - Computed
 
     var pauseMenuTitle: String {
-        guard PasteBoard.main.isPaused else { return String(localized: .pause) }
-        guard let endTime = PasteBoard.main.pauseEndTime else { return String(localized: .paused) }
-        return String(localized: .pauseUntil(pauseTimeString(from: endTime)))
+        guard PasteBoard.main.isPaused else { return String(localized: "pause") }
+        guard let endTime = PasteBoard.main.pauseEndTime else { return String(localized: "paused") }
+        return String(localized: "pauseUntil", defaultValue: "暂停到 \(pauseTimeString(from: endTime))")
     }
 
     var formattedRemainingTime: String {
-        guard let endTime = PasteBoard.main.pauseEndTime else { return String(localized: .paused) }
+        guard let endTime = PasteBoard.main.pauseEndTime else { return String(localized: "paused") }
         let remaining = max(0, endTime.timeIntervalSinceNow)
-        guard remaining > 0 else { return String(localized: .paused) }
+        guard remaining > 0 else { return String(localized: "paused") }
         return Duration.seconds(remaining).formatted(.time(pattern: .hourMinuteSecond))
     }
 

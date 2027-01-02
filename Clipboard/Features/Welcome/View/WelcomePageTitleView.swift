@@ -8,7 +8,7 @@
 import SwiftUI
 
 #Preview {
-    WelcomePageTitleView(title: .shortcutTitle, subtitle: .shortcutSub)
+    WelcomePageTitleView(title: "shortcutTitle", subtitle: "shortcutSub")
         .frame(width: 360)
         .padding(24)
 }

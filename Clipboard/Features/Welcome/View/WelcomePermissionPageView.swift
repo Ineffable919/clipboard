@@ -21,11 +21,11 @@ struct WelcomePermissionPageView: View {
         HStack(alignment: .center, spacing: 32) {
             VStack(alignment: .leading, spacing: 22) {
                 WelcomePageTitleView(
-                    title: .permissionTitle,
-                    subtitle: .permissionSub
+                    title: "permissionTitle",
+                    subtitle: "permissionSub"
                 )
 
-                Label(String(localized: .permissionKeyboardPrivacy), systemImage: "lock")
+                Label(String(localized: "permissionKeyboardPrivacy"), systemImage: "lock")
                     .font(.footnote)
                     .foregroundStyle(
                         WelcomeStyle.secondaryText(for: colorScheme)

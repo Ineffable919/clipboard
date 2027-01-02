@@ -19,11 +19,11 @@ enum WelcomePage: Int, CaseIterable, Identifiable {
     var accessibilityLabel: LocalizedStringResource {
         switch self {
         case .introduction:
-            .introTitle
+            "introTitle"
         case .shortcut:
-            .shortcutTitle
+            "shortcutTitle"
         case .permission:
-            .permissionTitle
+            "permissionTitle"
         }
     }
 

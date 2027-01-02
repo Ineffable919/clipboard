@@ -35,16 +35,16 @@ struct AppearanceSettingsView: View {
     var body: some View {
         ScrollView(.vertical) {
             VStack(alignment: .leading, spacing: Const.space20) {
-                section(.appearanceThemeSection) {
+                section("appearanceThemeSection") {
                     AppearanceOptionsRow.theme(selection: $appearanceRaw)
 
                 }
 
                 windowSection
 
-                section(.appearanceIconSection) {
+                section("appearanceIconSection") {
                     SettingToggleRow(
-                        title: .generalMenuBarIcon,
+                        title: "generalMenuBarIcon",
                         isOn: $showMenuBarIcon
                     )
                     .onChange(of: showMenuBarIcon) { _, newValue in
@@ -57,7 +57,7 @@ struct AppearanceSettingsView: View {
                     SettingDivider()
 
                     SettingToggleRow(
-                        title: .generalDockIcon,
+                        title: "generalDockIcon",
                         isOn: $showDockIcon
                     )
                     .onChange(of: showDockIcon) { _, newValue in
@@ -70,13 +70,13 @@ struct AppearanceSettingsView: View {
         }
         .scrollIndicators(.automatic)
         .onChange(of: appearanceRaw, initial: true) { _, value in
-            applyAppearance(AppearanceMode(rawValue: value) ?? .system)
+            (AppearanceMode(rawValue: value) ?? .system).apply()
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
     private var windowSection: some View {
-        section(.appearanceWindowSection) {
+        section("appearanceWindowSection") {
             DisplayModeRow(
                 displayMode: Binding(
                     get: { displayMode },
@@ -116,24 +116,6 @@ struct AppearanceSettingsView: View {
             ))
     }
 
-    private func applyAppearance(_ mode: AppearanceMode) {
-        Task { @MainActor in
-            let targetAppearance: NSAppearance? =
-                switch mode {
-                case .system:
-                    nil
-                case .light:
-                    NSAppearance(named: .aqua)
-                case .dark:
-                    NSAppearance(named: .darkAqua)
-                }
-
-            if NSApp.appearance != targetAppearance {
-                NSApp.appearance = targetAppearance
-            }
-        }
-    }
-
     // MARK: - Dock 图标显隐
 
     private func scheduleDockIconUpdate(visible: Bool) {
@@ -160,9 +142,9 @@ private struct DisplayModeRow: View {
     @Binding var displayMode: DisplayMode
 
     var body: some View {
-        SettingRow(title: Text(.appearanceDisplayLabel), verticalPadding: Const.space8) {
+        SettingRow(title: Text("appearanceDisplayLabel"), verticalPadding: Const.space8) {
             DisplayModePicker(selection: $displayMode)
-                .accessibilityLabel(Text(.appearanceDisplayLabel))
+                .accessibilityLabel(Text("appearanceDisplayLabel"))
                 .fixedSize()
         }
     }
@@ -174,9 +156,9 @@ struct WindowPositionRow: View {
     @Binding var windowPosition: WindowPositionMode
 
     var body: some View {
-        SettingRow(title: Text(.appearancePositionLabel), verticalPadding: Const.space8) {
+        SettingRow(title: Text("appearancePositionLabel"), verticalPadding: Const.space8) {
             SettingMenu(
-                label: .appearancePositionLabel,
+                label: "appearancePositionLabel",
                 options: WindowPositionMode.allCases,
                 title: \.title,
                 selection: $windowPosition

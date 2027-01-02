@@ -89,9 +89,9 @@ extension FloatingCardRowView: NSMenuDelegate {
             if let appName = AppEnvironment.shared.previousApp?.localizedName,
                 PasteUserDefaults.pasteDirect
             {
-                String(localized: .pasteToApp(appName))
+                String(localized: "pasteToApp", defaultValue: "粘贴到 \(appName)")
             } else {
-                String(localized: .paste)
+                String(localized: "paste")
             }
         for item in buildClipItemMenu(for: model, pasteTitle: pasteTitle).items {
             menu.addItem(item)

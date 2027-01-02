@@ -29,11 +29,9 @@ struct WelcomePermissionCardView: View {
                         .lineLimit(1)
                         .fixedSize(horizontal: true, vertical: false)
 
-                    Text(
-                        viewModel.hasAccessibilityPermission
-                            ? .permissionGranted
-                            : .welcomePermissionNotEnabled
-                    )
+                    (viewModel.hasAccessibilityPermission
+                        ? Text("permissionGranted")
+                        : Text("welcomePermissionNotEnabled"))
                     .font(.footnote.weight(.medium))
                     .foregroundStyle(
                         viewModel.hasAccessibilityPermission
@@ -56,7 +54,7 @@ struct WelcomePermissionCardView: View {
                 .overlay(WelcomeStyle.border)
 
             HStack(alignment: .center, spacing: 12) {
-                Text(.permissionAccessSub)
+                Text("permissionAccessSub")
                     .font(.footnote)
                     .foregroundStyle(
                         WelcomeStyle.secondaryText(for: colorScheme)

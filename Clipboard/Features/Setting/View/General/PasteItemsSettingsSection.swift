@@ -21,7 +21,7 @@ struct PasteItemsSettingsSection: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Const.space12) {
-            Text(.generalPasteItemsTitle)
+            Text("generalPasteItemsTitle")
                 .font(.settingSection)
                 .fontWeight(.semibold)
                 .padding(.leading, Const.space10)
@@ -60,11 +60,11 @@ struct PasteItemsSettingsSection: View {
 
                 ToggleRow(
                     isEnabled: $pasteAsPlainText,
-                    title: .generalPastePlain
+                    title: "generalPastePlain"
                 )
                 ToggleRow(
                     isEnabled: $removeTailingNewline,
-                    title: .generalRemoveTailingNewline
+                    title: "generalRemoveTailingNewline"
                 )
             }
             .padding(.vertical, Const.space10)

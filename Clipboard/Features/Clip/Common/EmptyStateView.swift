@@ -25,14 +25,14 @@ class EmptyStateView: NSView {
     }()
 
     private lazy var titleLabel: NSTextField = {
-        let field = NSTextField(labelWithString: String(localized: .emptyRecord))
+        let field = NSTextField(labelWithString: String(localized: "emptyRecord"))
         field.textColor = .secondaryLabelColor
         field.alignment = .center
         return field
     }()
 
     private lazy var hintLabel: NSTextField = {
-        let field = NSTextField(labelWithString: String(localized: .emptyHint))
+        let field = NSTextField(labelWithString: String(localized: "emptyHint"))
         field.textColor = .secondaryLabelColor
         field.alignment = .center
         if style == .floating {

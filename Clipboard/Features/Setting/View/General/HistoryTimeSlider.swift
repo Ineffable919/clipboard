@@ -54,7 +54,7 @@ struct HistoryTimeSlider: View {
                         }
                     }
                 )
-                .accessibilityLabel(Text(.generalHistoryTitle))
+                .accessibilityLabel(Text("generalHistoryTitle"))
                 .accessibilityValue(Text(currentTimeUnit.displayText))
             }
 
@@ -114,7 +114,7 @@ struct HistoryTimeSlider: View {
     }
 
     private var milestones: [LocalizedStringResource] {
-        [.historyRangeDay, .historyRangeWeek, .historyRangeMonth, .historyRangeYear, .historyRangeForever]
+        ["historyRangeDay", "historyRangeWeek", "historyRangeMonth", "historyRangeYear", "historyRangeForever"]
     }
 
     private var currentTimeUnit: HistoryTimeUnit {

@@ -31,17 +31,17 @@ final class FilterAppSectionView: FilterSectionView {
 
     private let expandButton = FilterButton(
         icon: "chevron.down.circle",
-        title: String(localized: .more)
+        title: String(localized: "more")
     )
     private let collapseButton = FilterButton(
         icon: "chevron.up.circle",
-        title: String(localized: .collapse)
+        title: String(localized: "collapse")
     )
 
     // MARK: - Init
 
     init() {
-        super.init(title: String(localized: .app))
+        super.init(title: String(localized: "app"))
         isHidden = true
         expandButton.onTap = { [weak self] in
             self?.toggleShowAllApps()

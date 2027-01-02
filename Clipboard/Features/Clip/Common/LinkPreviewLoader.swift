@@ -18,7 +18,6 @@ enum LinkPreviewLoader {
     }
 
     /// `onTitle` 在拿到网页元数据后立即回调，图片加载完成前即可先展示标题
-
     static func fetch(
         for url: URL,
         content: Content,
@@ -54,26 +53,26 @@ enum LinkPreviewLoader {
     private static let hardTimeout = 5.0
 
     private static func fetchMetadata(for url: URL) async throws -> LPLinkMetadata {
-        let provider = LPMetadataProvider()
-        provider.timeout = 5.0
-        nonisolated(unsafe) let unsafeProvider = provider
-        let race = FetchRace()
+        let race = FetchRace(timeout: hardTimeout)
         let hardTimeout = hardTimeout
 
         try Task.checkCancellation()
         let box = try await withTaskCancellationHandler {
             try await withCheckedThrowingContinuation { continuation in
                 race.install(continuation)
+                guard !Task.isCancelled else {
+                    race.cancel()
+                    return
+                }
                 // LPMetadataProvider 的 timeout 与 cancel() 对不可达地址都不及时（实测约 60s），
                 // 因此不再等它返回，超时后直接放弃，避免长期占用并发名额
                 let watchdog = Task {
                     try await Task.sleep(for: .seconds(hardTimeout))
-                    race.finish(.failure(CancellationError()))
-                    unsafeProvider.cancel()
+                    race.cancel()
                 }
                 Task {
                     do {
-                        let metadata = try await unsafeProvider.startFetchingMetadata(for: url)
+                        let metadata = try await race.fetch(url)
                         race.finish(.success(MetadataBox(value: metadata)))
                     } catch {
                         race.finish(.failure(error))
@@ -82,8 +81,7 @@ enum LinkPreviewLoader {
                 }
             }
         } onCancel: {
-            race.finish(.failure(CancellationError()))
-            unsafeProvider.cancel()
+            race.cancel()
         }
         return box.value
     }
@@ -129,6 +127,22 @@ private final class FetchRace: @unchecked Sendable {
     private let lock = NSLock()
     private var continuation: CheckedContinuation<MetadataBox, Error>?
 
+    private let provider = LPMetadataProvider()
+
+    init(timeout: TimeInterval) {
+        provider.timeout = timeout
+    }
+
+    func fetch(_ url: URL) async throws -> LPLinkMetadata {
+        try await provider.startFetchingMetadata(for: url)
+    }
+
+    func cancel() {
+        guard let pending = takeContinuation() else { return }
+        pending.resume(throwing: CancellationError())
+        provider.cancel()
+    }
+
     func install(_ continuation: CheckedContinuation<MetadataBox, Error>) {
         lock.lock()
         defer { lock.unlock() }
@@ -136,10 +150,13 @@ private final class FetchRace: @unchecked Sendable {
     }
 
     func finish(_ result: Result<MetadataBox, Error>) {
-        lock.lock()
-        let pending = continuation
-        continuation = nil
-        lock.unlock()
-        pending?.resume(with: result)
+        takeContinuation()?.resume(with: result)
+    }
+
+    private func takeContinuation() -> CheckedContinuation<MetadataBox, Error>? {
+        lock.withLock {
+            defer { continuation = nil }
+            return continuation
+        }
     }
 }

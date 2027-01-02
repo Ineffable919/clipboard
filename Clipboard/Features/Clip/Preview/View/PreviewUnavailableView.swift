@@ -22,7 +22,7 @@ final class PreviewUnavailableView: NSView {
             make.size.equalTo(60)
         }
 
-        let titleLabel = NSTextField(labelWithString: String(localized: .previewUnavailable))
+        let titleLabel = NSTextField(labelWithString: String(localized: "previewUnavailable"))
         titleLabel.font = .systemFont(ofSize: NSFont.preferredFont(forTextStyle: .title2).pointSize, weight: .medium)
         titleLabel.textColor = NSColor(name: nil) { appearance in
             let isDark = appearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua
@@ -30,7 +30,7 @@ final class PreviewUnavailableView: NSView {
         }
         titleLabel.alignment = .center
 
-        let detailLabel = NSTextField(wrappingLabelWithString: String(localized: .previewUnavailableDesc))
+        let detailLabel = NSTextField(wrappingLabelWithString: String(localized: "previewUnavailableDesc"))
         detailLabel.font = .preferredFont(forTextStyle: .body)
         detailLabel.textColor = NSColor(name: nil) { appearance in
             let isDark = appearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua

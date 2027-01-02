@@ -93,7 +93,7 @@ enum PasteUserDefaults {
         defaultValue: {
             var apps: [IgnoredAppInfo] = [
                 IgnoredAppInfo(
-                    name: String(localized: .keychain),
+                    name: String(localized: "keychain"),
                     bundleIdentifier: "com.apple.keychainaccess",
                     path: "/System/Applications/Utilities/Keychain Access.app"
                 )
@@ -101,7 +101,7 @@ enum PasteUserDefaults {
             if #available(macOS 15.0, *) {
                 apps.insert(
                     IgnoredAppInfo(
-                        name: String(localized: .passwords),
+                        name: String(localized: "passwords"),
                         bundleIdentifier: "com.apple.Passwords",
                         path: "/System/Applications/Passwords.app"
                     ),

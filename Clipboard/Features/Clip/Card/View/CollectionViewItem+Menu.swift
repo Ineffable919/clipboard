@@ -14,9 +14,9 @@ extension CollectionViewItem: ClipItemMenuActionable {
         if let appName = delegate?.preApp?.localizedName,
             PasteUserDefaults.pasteDirect
         {
-            String(localized: .pasteToApp(appName))
+            String(localized: "pasteToApp", defaultValue: "粘贴到 \(appName)")
         } else {
-            String(localized: .paste)
+            String(localized: "paste")
         }
     }
 

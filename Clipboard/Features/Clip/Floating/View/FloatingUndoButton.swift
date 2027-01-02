@@ -21,7 +21,7 @@ final class FloatingUndoButton: NSButton {
         title = ""
         imageScaling = .scaleNone
         contentTintColor = .secondaryLabelColor
-        let label = String(localized: .stackUndo)
+        let label = String(localized: "stackUndo")
         toolTip = label
         setAccessibilityLabel(label)
         target = self

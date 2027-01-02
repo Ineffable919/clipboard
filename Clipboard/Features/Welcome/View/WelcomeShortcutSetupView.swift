@@ -22,11 +22,11 @@ struct WelcomeShortcutSetupView: View {
     var body: some View {
         HStack(alignment: .center, spacing: 20) {
             VStack(alignment: .leading, spacing: 10) {
-                Text(.shortcutGlobalTitle)
+                Text("shortcutGlobalTitle")
                     .font(.headline)
                     .fontWeight(.semibold)
 
-                Text(.welcomeShortcutCurrent)
+                Text("welcomeShortcutCurrent")
                     .font(.footnote)
                     .foregroundStyle(
                         WelcomeStyle.secondaryText(for: colorScheme)
@@ -40,7 +40,7 @@ struct WelcomeShortcutSetupView: View {
                 )
 
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
-                    Text(.shortcutGlobalSub)
+                    Text("shortcutGlobalSub")
                         .font(.caption)
                         .foregroundStyle(
                             WelcomeStyle.secondaryText(for: colorScheme)
@@ -48,7 +48,7 @@ struct WelcomeShortcutSetupView: View {
 
                     Spacer(minLength: 0)
 
-                    Button(String(localized: .welcomeShortcutRestoreDefault)) {
+                    Button(String(localized: "welcomeShortcutRestoreDefault")) {
                         onRestoreDefault()
                     }
                     .buttonStyle(.plain)

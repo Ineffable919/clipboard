@@ -28,7 +28,7 @@ struct MCPClientDetailSheet: View {
         VStack(alignment: .leading, spacing: 0) {
             clientIcon
 
-            Text(.mcpConnectFormat(client.name))
+            Text(LocalizedStringResource("mcpConnectFormat", defaultValue: "连接 \(client.name)"))
                 .font(.title2.bold())
                 .padding(.bottom, Const.space8)
 
@@ -44,7 +44,7 @@ struct MCPClientDetailSheet: View {
                 VStack(alignment: .leading, spacing: Const.space8) {
                     if let note = client.configNote {
                         HStack(spacing: Const.space4) {
-                            Text(.mcpPasteInto)
+                            Text("mcpPasteInto")
                             Button {
                                 NSPasteboard.copy(note)
                             } label: {
@@ -83,7 +83,7 @@ struct MCPClientDetailSheet: View {
             HStack {
                 Spacer()
                 if addState != .succeeded {
-                    Button(String(localized: .cancelButton)) {
+                    Button(String(localized: "cancelButton")) {
                         dismiss()
                     }
                     .buttonStyle(.bordered)
@@ -105,12 +105,15 @@ struct MCPClientDetailSheet: View {
 
     private var primaryTitle: LocalizedStringResource {
         switch destination {
-        case .terminal: .mcpGoToTerminal
-        case .file, .folder: .mcpGoPaste
-        case .missing: .mcpCopyConfig
-        case .appMissing: client.installsExtension ? .close : .mcpCopyCommand
-        case .cli: addState == .succeeded ? .close : .mcpAddToFormat(client.name)
-        case .extensionApp: .mcpInstallExtension
+        case .terminal: "mcpGoToTerminal"
+        case .file, .folder: "mcpGoPaste"
+        case .missing: "mcpCopyConfig"
+        case .appMissing: client.installsExtension ? "close" : "mcpCopyCommand"
+        case .cli:
+            addState == .succeeded
+                ? "close"
+                : LocalizedStringResource("mcpAddToFormat", defaultValue: "添加到 \(client.name)")
+        case .extensionApp: "mcpInstallExtension"
         }
     }
 
@@ -122,13 +125,25 @@ struct MCPClientDetailSheet: View {
     /// 命令块下方的状态提示
     private var notice: (text: LocalizedStringResource, isError: Bool)? {
         switch addState {
-        case .succeeded: return (.mcpAddedFormat(client.name), false)
-        case .failed(let message): return (.mcpAddFailed(message), true)
+        case .succeeded:
+            return (LocalizedStringResource(
+                "mcpAddedFormat", defaultValue: "已添加到 \(client.name)"
+            ), false)
+        case .failed(let message):
+            return (LocalizedStringResource(
+                "mcpAddFailed", defaultValue: "添加失败：\(message)"
+            ), true)
         case .idle, .running: break
         }
         switch destination {
-        case .missing: return (.mcpConfigMissing(client.name), true)
-        case .appMissing: return (.mcpAppMissing(client.name), true)
+        case .missing:
+            return (LocalizedStringResource(
+                "mcpConfigMissing", defaultValue: "未找到配置目录，请先安装并启动一次 \(client.name)"
+            ), true)
+        case .appMissing:
+            return (LocalizedStringResource(
+                "mcpAppMissing", defaultValue: "未找到 \(client.name)，请先安装"
+            ), true)
         default: return nil
         }
     }
@@ -290,8 +305,8 @@ private struct MCPCommandBlock: View {
         }
         .buttonStyle(.plain)
         .focusable(false)
-        .help(Text(.mcpCopy))
-        .accessibilityLabel(Text(.mcpCopy))
+        .help(Text("mcpCopy"))
+        .accessibilityLabel(Text("mcpCopy"))
     }
 }
 

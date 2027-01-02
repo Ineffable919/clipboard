@@ -42,7 +42,7 @@ final class TopBarViewModel {
 
     // New Chip State
     var editingNewChip: Bool = false
-    var newChipName: String = .init(localized: .untitled)
+    var newChipName: String = .init(localized: "untitled")
     var newChipColorIndex: Int = 1
     var pendingPinModel: PasteboardModel?
 
@@ -171,7 +171,7 @@ final class TopBarViewModel {
 
     func resetNewChipState() {
         editingNewChip = false
-        newChipName = String(localized: .untitled)
+        newChipName = String(localized: "untitled")
         newChipColorIndex = cycleColorIndex(newChipColorIndex)
     }
 

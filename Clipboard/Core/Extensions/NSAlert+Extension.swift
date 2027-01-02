@@ -23,8 +23,8 @@ extension NSAlert {
         alert.messageText = title
         alert.informativeText = message
         alert.alertStyle = .warning
-        alert.addButton(withTitle: String(localized: .commonConfirm))
-        alert.addButton(withTitle: String(localized: .commonCancel))
+        alert.addButton(withTitle: String(localized: "commonConfirm"))
+        alert.addButton(withTitle: String(localized: "commonCancel"))
         return alert.runModal() == .alertFirstButtonReturn
     }
 }

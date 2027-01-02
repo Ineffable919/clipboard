@@ -23,7 +23,7 @@ final class PinChipButton: NSView {
         let image = NSImageView()
         image.image = NSImage(
             systemSymbolName: "chevron.down",
-            accessibilityDescription: String(localized: .pin)
+            accessibilityDescription: String(localized: "pin")
         )?.withSymbolConfiguration(.init(pointSize: 8, weight: .regular))
         image.contentTintColor = PreviewButtonStyle.toolbar.tint
         return image
@@ -189,7 +189,7 @@ final class PinChipButton: NSView {
         }
 
         let createItem = NSMenuItem(
-            title: String(localized: .createTag),
+            title: String(localized: "createTag"),
             action: #selector(handleCreateChip),
             keyEquivalent: ""
         )
@@ -201,7 +201,7 @@ final class PinChipButton: NSView {
             menu.addItem(.separator())
             if currentGroup != -1 {
                 let unpin = NSMenuItem(
-                    title: String(localized: .unpin),
+                    title: String(localized: "unpin"),
                     action: #selector(handleUnpin),
                     keyEquivalent: ""
                 )

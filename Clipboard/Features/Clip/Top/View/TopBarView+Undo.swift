@@ -17,7 +17,7 @@ extension TopBarView {
         leadingControls.addArrangedSubview(undoBtn)
         addSubview(leadingControls)
 
-        let title = String(localized: .stackUndo)
+        let title = String(localized: "stackUndo")
         undoBtn.toolTip = title
         undoBtn.setAccessibilityElement(true)
         undoBtn.setAccessibilityRole(.button)

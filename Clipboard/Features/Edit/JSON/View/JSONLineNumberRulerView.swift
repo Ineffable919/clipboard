@@ -199,8 +199,8 @@ final class JSONLineNumberRulerView: NSView {
             element.setAccessibilityParent(self)
             element.setAccessibilityLabel(
                 fold.collapsed
-                    ? String(localized: .jsonExpandLine(line.number))
-                    : String(localized: .jsonCollapseLine(line.number)))
+                    ? String(localized: "jsonExpandLine", defaultValue: "展开第 \(line.number) 行")
+                    : String(localized: "jsonCollapseLine", defaultValue: "收起第 \(line.number) 行"))
             let rect = NSRect(x: bounds.width - 24, y: line.rect.minY, width: 24, height: line.rect.height)
             element.setAccessibilityFrame(window.convertToScreen(convert(rect, to: nil)))
             element.onPress = { [weak self] in self?.onToggleFold?(fold.node) }

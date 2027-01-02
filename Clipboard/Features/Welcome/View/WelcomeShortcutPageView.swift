@@ -18,8 +18,8 @@ struct WelcomeShortcutPageView: View {
 
     var body: some View {
         WelcomePageLayout(
-            title: .shortcutTitle,
-            subtitle: .shortcutSub
+            title: "shortcutTitle",
+            subtitle: "shortcutSub"
         ) {
             WelcomeShortcutSetupView(
                 shortcut: $shortcut,

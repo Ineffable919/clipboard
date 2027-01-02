@@ -161,7 +161,7 @@ private final class HUDWindow: NSPanel {
 
     private static let hudSize = CGSize(width: 200, height: 200)
     private static let cornerRadius: CGFloat = 26
-    static let effectPadding: CGFloat = 24
+    static let effectPadding: CGFloat = if #available(macOS 26.0, *) { 60 } else { 24 }
 
     private(set) var contentTarget: NSView?
 

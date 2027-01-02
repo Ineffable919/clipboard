@@ -249,8 +249,8 @@ final class FloatingHistoryView: NSView {
         if items.count > 1 {
             guard
                 NSAlert.runConfirm(
-                    title: String(localized: .deleteTitle),
-                    message: String(localized: .deleteMessage)
+                    title: String(localized: "deleteTitle"),
+                    message: String(localized: "deleteMessage")
                 )
             else { return }
             let minIndex = collectionView.selectionIndexPaths.map(\.item).min() ?? index
@@ -267,7 +267,7 @@ final class FloatingHistoryView: NSView {
             delete([item])
             return
         }
-        if NSAlert.runConfirm(title: String(localized: .deleteTitle), message: String(localized: .deleteMessage)) {
+        if NSAlert.runConfirm(title: String(localized: "deleteTitle"), message: String(localized: "deleteMessage")) {
             delete([item])
         }
     }

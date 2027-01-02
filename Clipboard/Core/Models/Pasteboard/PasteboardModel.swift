@@ -179,16 +179,16 @@ final class PasteboardModel: @preconcurrency Identifiable, @preconcurrency Codab
             if PasteUserDefaults.enableLinkPreview {
                 return attributeString.string
             }
-            return String(localized: .textCount(length))
+            return String(localized: "textCount", defaultValue: "\(length)个字符")
         case .string, .rich:
-            return String(localized: .textCount(length))
+            return String(localized: "textCount", defaultValue: "\(length)个字符")
         case .file:
             guard let filePaths = cachedFilePaths else { return "" }
             return filePaths.count > 1
-                ? String(localized: .fileCount(filePaths.count))
+                ? String(localized: "fileCount", defaultValue: "\(filePaths.count) 个文件")
                 : (filePaths.first ?? "")
         case .unknown:
-            return String(localized: .previewUnavailable)
+            return String(localized: "previewUnavailable")
         }
     }
 

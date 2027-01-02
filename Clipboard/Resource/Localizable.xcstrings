@@ -3192,7 +3192,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "重置快键方式为默认…"
+            "value" : "将快捷键重置为默认值…"
           }
         }
       }
@@ -3348,13 +3348,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : ""
+            "value" : "Change Language and Restart?"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : ""
+            "value" : "更改语言并重新启动？"
           }
         }
       }

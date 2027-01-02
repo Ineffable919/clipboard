@@ -23,13 +23,13 @@ final class EditToolbarView: NSView {
     // MARK: - Subviews
 
     private let cancelButton = PreviewPillButton(
-        title: String(localized: .commonCancel),
+        title: String(localized: "commonCancel"),
         style: .secondary,
         interactiveGlass: true
     )
 
     private let saveButton = PreviewPillButton(
-        title: String(localized: .save),
+        title: String(localized: "save"),
         style: .primary,
         interactiveGlass: true
     )
@@ -116,12 +116,12 @@ final class EditToolbarView: NSView {
         installModeToolbar(isJSON ? jsonToolbar : formatStack)
         let modeTooltip =
             isJSON
-            ? String(localized: .textModeTooltip)
-            : String(localized: .jsonModeTooltip)
+            ? String(localized: "textModeTooltip")
+            : String(localized: "jsonModeTooltip")
         modeButton.toolTip = modeTooltip
         modeButton.setAccessibilityLabel(modeTooltip)
         if isJSON {
-            modeButton.title = String(localized: .edit)
+            modeButton.title = String(localized: "edit")
             modeButton.image = nil
             modeButton.imagePosition = .noImage
         } else {

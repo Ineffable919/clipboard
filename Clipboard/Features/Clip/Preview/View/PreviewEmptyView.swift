@@ -13,7 +13,7 @@ import SnapKit
 final class PreviewEmptyView: NSView {
     override init(frame: NSRect) {
         super.init(frame: frame)
-        let label = NSTextField(labelWithString: String(localized: .noPreview))
+        let label = NSTextField(labelWithString: String(localized: "noPreview"))
         label.font = .systemFont(ofSize: NSFont.smallSystemFontSize)
         label.textColor = .secondaryLabelColor
         label.alignment = .center

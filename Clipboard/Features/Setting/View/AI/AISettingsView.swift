@@ -29,7 +29,7 @@ struct AISettingsView: View {
     var body: some View {
         ScrollView(.vertical) {
             VStack(alignment: .leading, spacing: Const.space16) {
-                Text(.mcpSectionTitle)
+                Text("mcpSectionTitle")
                     .font(.settingSection)
                     .fontWeight(.semibold)
                     .padding(.leading, Const.space10)
@@ -38,7 +38,7 @@ struct AISettingsView: View {
                     VStack(alignment: .trailing, spacing: Const.space10) {
                         MCPClientList()
                         MCPClientMenu(
-                            title: String(localized: .mcpConnectTools),
+                            title: String(localized: "mcpConnectTools"),
                             clients: clients
                         ) { client in
                             selectedClient = client

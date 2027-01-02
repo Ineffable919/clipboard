@@ -34,13 +34,13 @@ enum SettingPage: CaseIterable, Identifiable {
 
     var title: LocalizedStringResource {
         switch self {
-        case .general: .pageGeneral
-        case .appearance: .pageAppearance
-        case .privacy: .pagePrivacy
-        case .keyboard: .pageKeyboard
-        case .storage: .pageStorage
-        case .mcp: .pageMcp
-        case .about: .pageAbout
+        case .general: "pageGeneral"
+        case .appearance: "pageAppearance"
+        case .privacy: "pagePrivacy"
+        case .keyboard: "pageKeyboard"
+        case .storage: "pageStorage"
+        case .mcp: "pageMcp"
+        case .about: "pageAbout"
         }
     }
 }
@@ -73,7 +73,7 @@ struct SettingSidebarView: View {
                                 .compositingGroup()
                                 .accessibilityElement(children: .ignore)
                                 .accessibilityLabel(
-                                    Text(.privacyAccessPermissionDenied)
+                                    Text("privacyAccessPermissionDenied")
                                 )
                         }
                     }
@@ -125,7 +125,7 @@ struct HelpCenterButton: View {
             },
             label: {
                 Label {
-                    Text(.help)
+                    Text("help")
                 } icon: {
                     Image(systemName: "questionmark.circle")
                         .imageScale(.large)

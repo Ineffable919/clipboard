@@ -38,7 +38,7 @@ struct GlassStyleRow: NSViewRepresentable {
 
         override init(frame frameRect: NSRect) {
             super.init(frame: frameRect)
-            let title = NSTextField(labelWithString: String(localized: .glassLabel))
+            let title = NSTextField(labelWithString: String(localized: "glassLabel"))
             let low = Self.icon(filled: false)
             let high = Self.icon(filled: true)
             [title, preview, low, slider, high].forEach(addSubview)
@@ -51,7 +51,7 @@ struct GlassStyleRow: NSViewRepresentable {
             slider.doubleValue = Double(Self.styles.firstIndex(of: preview.style) ?? 0)
             slider.target = self
             slider.action = #selector(change)
-            slider.setAccessibilityLabel(String(localized: .glassLabel))
+            slider.setAccessibilityLabel(String(localized: "glassLabel"))
             slider.setAccessibilityValueDescription(String(localized: preview.style.title))
 
             title.snp.makeConstraints { make in

@@ -63,7 +63,7 @@ final class EditStatisticsBar: NSView {
         progressIndicator.style = .spinning
         progressIndicator.controlSize = .small
         progressIndicator.isDisplayedWhenStopped = false
-        progressIndicator.setAccessibilityLabel(String(localized: .jsonProcessing))
+        progressIndicator.setAccessibilityLabel(String(localized: "jsonProcessing"))
         label.snp.makeConstraints { make in
             make.leading.equalToSuperview().inset(Const.space12)
             make.trailing.equalToSuperview().inset(Const.space12)
@@ -117,8 +117,8 @@ final class EditStatisticsBar: NSView {
         progressIndicator.stopAnimation(nil)
         statusLabel.stringValue =
             valid
-            ? String(localized: .jsonValid)
-            : String(localized: .jsonInvalid)
+            ? String(localized: "jsonValid")
+            : String(localized: "jsonInvalid")
         statusLabel.textColor = valid ? .systemGreen : .systemRed
     }
 
@@ -134,6 +134,6 @@ final class EditStatisticsBar: NSView {
     }
 
     func updateCursor(line: Int, column: Int) {
-        positionLabel.stringValue = String(localized: .jsonLineColumn(line, column))
+        positionLabel.stringValue = String(localized: "jsonLineColumn", defaultValue: "第 \(line) 行，第 \(column) 列")
     }
 }

@@ -9,20 +9,6 @@
 
 import AppKit
 
-private final class ClipShareAction: NSObject {
-    private let service: NSSharingService
-    private let items: [Any]
-
-    init(service: NSSharingService, items: [Any]) {
-        self.service = service
-        self.items = items
-    }
-
-    @objc func shareNow() {
-        service.perform(withItems: items)
-    }
-}
-
 // MARK: - Actionable Protocol
 
 @MainActor
@@ -53,7 +39,7 @@ extension ClipItemMenuActionable where Self: NSObject {
         let shortcut = HotKeyManager.shared.getHotKey(key: "activate_stack")?.shortcut
         menu.addItem(
             makeMenuItem(
-                title: String(localized: .createStack),
+                title: String(localized: "createStack"),
                 symbol: "square.stack",
                 action: #selector(ClipItemMenuActionable.handleCreateStack),
                 keyEquivalent: shortcut?.displayKey.lowercased() ?? "",
@@ -63,7 +49,7 @@ extension ClipItemMenuActionable where Self: NSObject {
         if model.pasteboardType.isText() {
             menu.addItem(
                 makeMenuItem(
-                    title: String(localized: .edit),
+                    title: String(localized: "edit"),
                     symbol: "pencil",
                     action: #selector(ClipItemMenuActionable.handleClipEdit),
                     keyEquivalent: "e",
@@ -73,7 +59,7 @@ extension ClipItemMenuActionable where Self: NSObject {
 
         menu.addItem(
             makeMenuItem(
-                title: String(localized: .delete),
+                title: String(localized: "delete"),
                 symbol: "trash",
                 action: #selector(ClipItemMenuActionable.handleClipDelete),
                 keyEquivalent: "\u{08}"
@@ -83,7 +69,7 @@ extension ClipItemMenuActionable where Self: NSObject {
         menu.addItem(.separator())
         menu.addItem(
             makeMenuItem(
-                title: String(localized: .preview),
+                title: String(localized: "preview"),
                 symbol: "eye",
                 action: #selector(ClipItemMenuActionable.handleClipPreview),
                 keyEquivalent: " "
@@ -104,14 +90,14 @@ extension ClipItemMenuActionable where Self: NSObject {
                 let appName = appURL.flatMap { bundleDisplayName(for: $0) } ?? "App"
                 menu.addItem(
                     makeMenuItem(
-                        title: String(localized: .openInApp(appName)),
+                        title: String(localized: "openInApp", defaultValue: "使用 \(appName) 打开"),
                         symbol: "arrow.up.right.square",
                         action: #selector(ClipItemMenuActionable.handleClipOpenWithDefaultApp)
                     ))
             }
             menu.addItem(
                 makeMenuItem(
-                    title: String(localized: .showInFinder),
+                    title: String(localized: "showInFinder"),
                     symbol: "finder",
                     action: #selector(ClipItemMenuActionable.handleClipRevealInFinder)
                 ))
@@ -124,7 +110,7 @@ extension ClipItemMenuActionable where Self: NSObject {
             if !browserName.isEmpty {
                 menu.addItem(
                     makeMenuItem(
-                        title: String(localized: .openInApp(browserName)),
+                        title: String(localized: "openInApp", defaultValue: "使用 \(browserName) 打开"),
                         symbol: "arrow.up.right.square",
                         action: #selector(ClipItemMenuActionable.handleClipOpenInBrowser)
                     ))
@@ -144,7 +130,7 @@ extension ClipItemMenuActionable where Self: NSObject {
             ))
         menu.addItem(
             makeMenuItem(
-                title: String(localized: .pastePlain),
+                title: String(localized: "pastePlain"),
                 symbol: "text.justify.leading",
                 action: #selector(ClipItemMenuActionable.handleClipPastePlain),
                 keyEquivalent: "\r",
@@ -152,7 +138,7 @@ extension ClipItemMenuActionable where Self: NSObject {
             ))
         menu.addItem(
             makeMenuItem(
-                title: String(localized: .copy),
+                title: String(localized: "copy"),
                 symbol: "doc.on.doc",
                 action: #selector(ClipItemMenuActionable.handleClipCopy),
                 keyEquivalent: "c",
@@ -167,25 +153,7 @@ extension ClipItemMenuActionable where Self: NSObject {
     private func makeShareMenuItem(for model: PasteboardModel) -> NSMenuItem? {
         let items = model.shareableItems
         guard !items.isEmpty else { return nil }
-        let services = NSSharingService.sharingServices(forItems: items)
-        guard !services.isEmpty else { return nil }
-
-        let parent = NSMenuItem(title: String(localized: .share), action: nil, keyEquivalent: "")
-
-        let submenu = NSMenu()
-        for service in services {
-            let action = ClipShareAction(service: service, items: items)
-            let item = NSMenuItem(
-                title: service.menuItemTitle, action: #selector(ClipShareAction.shareNow), keyEquivalent: ""
-            )
-            item.image = service.image
-
-            item.target = action
-            item.representedObject = action
-            submenu.addItem(item)
-        }
-        parent.submenu = submenu
-        return parent
+        return NSSharingServicePicker(items: items).standardShareMenuItem
     }
 
     private func bundleDisplayName(for appURL: URL) -> String? {
@@ -208,7 +176,7 @@ extension ClipItemMenuActionable where Self: NSObject {
     }
 
     private func makePinMenuItem(for model: PasteboardModel) -> NSMenuItem {
-        let parent = NSMenuItem(title: String(localized: .pin), action: nil, keyEquivalent: "")
+        let parent = NSMenuItem(title: String(localized: "pin"), action: nil, keyEquivalent: "")
 
         let submenu = NSMenu()
         let userChips = CategoryChipStore.shared.chips.filter { !$0.isSystem }
@@ -228,7 +196,7 @@ extension ClipItemMenuActionable where Self: NSObject {
         }
 
         let createTagItem = NSMenuItem(
-            title: String(localized: .createTag),
+            title: String(localized: "createTag"),
             action: #selector(ClipItemMenuActionable.handleClipCreateChip),
             keyEquivalent: ""
         )
@@ -240,7 +208,7 @@ extension ClipItemMenuActionable where Self: NSObject {
             submenu.addItem(.separator())
             if model.group != -1 {
                 let unpinItem = NSMenuItem(
-                    title: String(localized: .unpin),
+                    title: String(localized: "unpin"),
                     action: #selector(ClipItemMenuActionable.handleClipUnpin),
                     keyEquivalent: ""
                 )

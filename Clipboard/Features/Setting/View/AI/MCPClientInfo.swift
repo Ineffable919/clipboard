@@ -48,22 +48,22 @@ extension MCPClientInfo {
         return [
             MCPClientInfo(
                 kind: .claudeDesktop,
-                subtitle: .mcpExtensionSub,
+                subtitle: "mcpExtensionSub",
                 displayCommand: url,
-                footer: .mcpExtensionNote,
+                footer: "mcpExtensionNote",
                 configNote: nil,
                 installsExtension: true
             ),
             MCPClientInfo(
                 kind: .claudeCode,
-                subtitle: .mcpCliSub,
+                subtitle: "mcpCliSub",
                 displayCommand: claudeCodeCommand(url: url),
-                footer: .mcpClaudeFooter,
+                footer: "mcpClaudeFooter",
                 configNote: nil
             ),
             MCPClientInfo(
                 kind: .vscode,
-                subtitle: .mcpCliAddSub,
+                subtitle: "mcpCliAddSub",
                 displayCommand: vsCodeCommand(url: url),
                 footer: nil,
                 configNote: nil,
@@ -71,14 +71,14 @@ extension MCPClientInfo {
             ),
             MCPClientInfo(
                 kind: .codex,
-                subtitle: .mcpConfigSub,
+                subtitle: "mcpConfigSub",
                 displayCommand: codexConfig(url: url),
                 footer: nil,
                 configNote: "~/.codex/config.toml"
             ),
             MCPClientInfo(
                 kind: .cursor,
-                subtitle: .mcpConfigSub,
+                subtitle: "mcpConfigSub",
                 displayCommand: cursorConfig(url: url),
                 footer: nil,
                 configNote: "~/.cursor/mcp.json"

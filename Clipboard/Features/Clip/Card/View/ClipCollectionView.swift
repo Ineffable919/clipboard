@@ -19,7 +19,6 @@ final class ClipCollectionView: NSCollectionView {
         target: self,
         action: #selector(handleClick(_:))
     )
-    /// 拖拽插入线，由 +Drag 扩展使用
     let dropLine = CALayer()
 
     override init(frame frameRect: NSRect) {
@@ -61,7 +60,6 @@ final class ClipCollectionView: NSCollectionView {
         return (item(at: indexPath) as? CollectionViewItem)?.isNoteField(at: windowPoint) == true
     }
 
-    /// 点击已单独选中卡片的标题时进入备注编辑；快速连点时第二下也算，避免落入双击粘贴
     private func beginNoteEditing(_ indexPath: IndexPath) -> Bool {
         guard let event = NSApp.currentEvent, event.type == .leftMouseUp,
             clickGesture.clickModifiers.isDisjoint(with: [.command, .shift, .option, .control]),
@@ -73,7 +71,6 @@ final class ClipCollectionView: NSCollectionView {
 
     @objc private func handleClick(_ gesture: NSClickGestureRecognizer) {
         let indexPath = indexPathForItem(at: gesture.location(in: self))
-        // 这两种情况下焦点属于备注输入框，不能交还给列表
         if let indexPath,
             isNoteField(at: gesture.location(in: nil)) || beginNoteEditing(indexPath)
         {

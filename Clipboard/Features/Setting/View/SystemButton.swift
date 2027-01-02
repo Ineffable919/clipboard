@@ -8,25 +8,13 @@
 import SwiftUI
 
 struct SystemButton: View {
-    private let label: Text
-    private let size: ControlSize
+    let title: LocalizedStringResource
+    var size: ControlSize = .regular
     let action: () -> Void
-
-    init(title: LocalizedStringResource, size: ControlSize = .regular, action: @escaping () -> Void) {
-        label = Text(title)
-        self.size = size
-        self.action = action
-    }
-
-    init(title: String, size: ControlSize = .regular, action: @escaping () -> Void) {
-        label = Text(title)
-        self.size = size
-        self.action = action
-    }
 
     var body: some View {
         Button(action: action) {
-            label
+            Text(title)
         }
         .focusable(false)
         .buttonStyle(.bordered)
@@ -35,6 +23,6 @@ struct SystemButton: View {
 }
 
 #Preview {
-    SystemButton(title: .keyboardResetMore) {}
+    SystemButton(title: "keyboardResetMore") {}
         .padding()
 }

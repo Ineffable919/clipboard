@@ -27,9 +27,9 @@ final class LegacyConfigMigrator {
 
     private func presentMigrationAlert() {
         let alert = NSAlert.appAlert()
-        alert.messageText = String(localized: .importAsk)
-        alert.addButton(withTitle: String(localized: .importAction))
-        alert.addButton(withTitle: String(localized: .skip))
+        alert.messageText = String(localized: "importAsk")
+        alert.addButton(withTitle: String(localized: "importAction"))
+        alert.addButton(withTitle: String(localized: "skip"))
 
         let response = alert.runModal()
 
@@ -44,9 +44,9 @@ final class LegacyConfigMigrator {
 
     private func presentLegacyPlistPicker() {
         let panel = NSOpenPanel()
-        panel.title = String(localized: .chooseFile)
-        panel.message = String(localized: .choosePlist)
-        panel.prompt = String(localized: .importAction)
+        panel.title = String(localized: "chooseFile")
+        panel.message = String(localized: "choosePlist")
+        panel.prompt = String(localized: "importAction")
 
         panel.allowsMultipleSelection = false
         panel.canChooseDirectories = false
@@ -143,9 +143,9 @@ final class LegacyConfigMigrator {
 
     private func presentWrongFileAlert() {
         let alert = NSAlert.appAlert()
-        alert.messageText = String(localized: .wrongFile)
-        alert.informativeText = String(localized: .choosePlist)
-        alert.addButton(withTitle: String(localized: .commonConfirm))
+        alert.messageText = String(localized: "wrongFile")
+        alert.informativeText = String(localized: "choosePlist")
+        alert.addButton(withTitle: String(localized: "commonConfirm"))
         alert.runModal()
     }
 
@@ -153,9 +153,9 @@ final class LegacyConfigMigrator {
         let alert = NSAlert.appAlert()
         alert.messageText =
             success
-            ? String(localized: .importSuccess)
-            : String(localized: .importFail)
-        alert.addButton(withTitle: String(localized: .commonConfirm))
+            ? String(localized: "importSuccess")
+            : String(localized: "importFail")
+        alert.addButton(withTitle: String(localized: "commonConfirm"))
         alert.runModal()
     }
 }

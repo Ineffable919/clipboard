@@ -166,7 +166,7 @@ struct WelcomeSampleCardView: View {
             }
             .frame(height: 55)
 
-            Text(.welcomeSampleLinkTitle)
+            Text("welcomeSampleLinkTitle")
                 .font(.system(size: 8.5, weight: .medium))
                 .lineSpacing(0.5)
                 .fixedSize(horizontal: false, vertical: true)
@@ -180,13 +180,13 @@ struct WelcomeSampleCardView: View {
 
     private var noteContent: some View {
         VStack(alignment: .leading, spacing: 7) {
-            Text(.welcomeSampleNoteTitle)
+            Text("welcomeSampleNoteTitle")
                 .font(.system(size: 9, weight: .medium))
 
             VStack(alignment: .leading, spacing: 6) {
-                noteRow(.welcomeSampleNoteOne)
-                noteRow(.welcomeSampleNoteTwo)
-                noteRow(.welcomeSampleNoteThree)
+                noteRow("welcomeSampleNoteOne")
+                noteRow("welcomeSampleNoteTwo")
+                noteRow("welcomeSampleNoteThree")
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
@@ -225,7 +225,7 @@ struct WelcomeSampleCardView: View {
                     Text(verbatim: "#0EA5E9")
                         .font(.system(size: 8, weight: .medium, design: .rounded))
 
-                    Text(.welcomeSampleColorName)
+                    Text("welcomeSampleColorName")
                         .font(.system(size: 6.5))
                         .foregroundStyle(
                             WelcomeStyle.secondaryText(for: colorScheme)

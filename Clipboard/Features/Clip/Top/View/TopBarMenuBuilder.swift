@@ -25,7 +25,8 @@ struct TopBarMenuBuilder {
         addUpdateNotice(to: menu)
 
         let aboutItem = makeItem(
-            title: String(localized: .aboutApp(Self.appName)), action: #selector(TopBarMenuActions.openAboutAction),
+            title: String(localized: "aboutApp", defaultValue: "关于 \(Self.appName)"),
+            action: #selector(TopBarMenuActions.openAboutAction),
             symbol: "info.circle"
         )
         menu.addItem(aboutItem)
@@ -33,14 +34,14 @@ struct TopBarMenuBuilder {
         menu.addItem(.separator())
 
         let newTextItem = makeItem(
-            title: String(localized: .newText), action: #selector(TopBarMenuActions.openNewTextItemAction),
+            title: String(localized: "newText"), action: #selector(TopBarMenuActions.openNewTextItemAction),
             symbol: "square.and.pencil", key: "n"
         )
         newTextItem.keyEquivalentModifierMask = .command
         menu.addItem(newTextItem)
 
         let settingsItem = makeItem(
-            title: String(localized: .settings), action: #selector(TopBarMenuActions.openSettingsAction),
+            title: String(localized: "settings"), action: #selector(TopBarMenuActions.openSettingsAction),
             symbol: "gearshape", key: ","
         )
         menu.addItem(settingsItem)
@@ -48,13 +49,13 @@ struct TopBarMenuBuilder {
         menu.addItem(.separator())
 
         let updateItem = makeItem(
-            title: String(localized: .checkUpdates), action: #selector(TopBarMenuActions.checkForUpdatesAction),
+            title: String(localized: "checkUpdates"), action: #selector(TopBarMenuActions.checkForUpdatesAction),
             symbol: "arrow.clockwise"
         )
         menu.addItem(updateItem)
 
         let helpItem = makeItem(
-            title: String(localized: .menuHelp), action: #selector(TopBarMenuActions.invokeHelpAction),
+            title: String(localized: "menuHelp"), action: #selector(TopBarMenuActions.invokeHelpAction),
             symbol: "questionmark.circle"
         )
         menu.addItem(helpItem)
@@ -68,7 +69,7 @@ struct TopBarMenuBuilder {
 
     private func addApplicationItems(to menu: NSMenu) {
         let pauseItem = NSMenuItem(
-            title: topVM?.pauseMenuTitle ?? String(localized: .pause),
+            title: topVM?.pauseMenuTitle ?? String(localized: "pause"),
             action: nil,
             keyEquivalent: ""
         )
@@ -77,13 +78,13 @@ struct TopBarMenuBuilder {
         menu.addItem(pauseItem)
 
         let restartItem = makeItem(
-            title: String(localized: .restart), action: #selector(NSApplication.relaunch),
+            title: String(localized: "restart"), action: #selector(NSApplication.relaunch),
             symbol: "arrow.clockwise.circle", target: NSApplication.shared
         )
         menu.addItem(restartItem)
 
         let quitItem = NSMenuItem(
-            title: String(localized: .quit),
+            title: String(localized: "quit"),
             action: #selector(NSApplication.shared.terminate),
             keyEquivalent: "q"
         )
@@ -115,7 +116,7 @@ struct TopBarMenuBuilder {
 
         if isPaused {
             let resumeItem = NSMenuItem(
-                title: String(localized: .resume),
+                title: String(localized: "resume"),
                 action: #selector(TopBarMenuActions.resumePasteboardAction),
                 keyEquivalent: "t"
             )
@@ -125,7 +126,7 @@ struct TopBarMenuBuilder {
             submenu.addItem(.separator())
         } else {
             let pauseIndefiniteItem = NSMenuItem(
-                title: String(localized: .pause),
+                title: String(localized: "pause"),
                 action: #selector(TopBarMenuActions.pauseIndefinitelyAction),
                 keyEquivalent: "t"
             )
@@ -138,23 +139,23 @@ struct TopBarMenuBuilder {
 
         let items = [
             makeItem(
-                title: String(localized: .pauseFifteen),
+                title: String(localized: "pauseFifteen"),
                 action: #selector(TopBarMenuActions.pause15MinutesAction), symbol: "15.circle"
             ),
             makeItem(
-                title: String(localized: .pauseThirty),
+                title: String(localized: "pauseThirty"),
                 action: #selector(TopBarMenuActions.pause30MinutesAction), symbol: "30.circle"
             ),
             makeItem(
-                title: String(localized: .pauseOneHour),
+                title: String(localized: "pauseOneHour"),
                 action: #selector(TopBarMenuActions.pause1HourAction), symbol: "1.circle"
             ),
             makeItem(
-                title: String(localized: .pauseThreeHours),
+                title: String(localized: "pauseThreeHours"),
                 action: #selector(TopBarMenuActions.pause3HoursAction), symbol: "3.circle"
             ),
             makeItem(
-                title: String(localized: .pauseEightHours),
+                title: String(localized: "pauseEightHours"),
                 action: #selector(TopBarMenuActions.pause8HoursAction), symbol: "8.circle"
             )
         ]

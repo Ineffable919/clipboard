@@ -33,7 +33,7 @@ extension TopBarView: TopBarMenuActions {
     }
 
     func checkForUpdatesAction() {
-        AppDelegate.shared?.updaterController.checkForUpdates(nil)
+        UpdateManager.shared.checkForUpdates()
     }
 
     func invokeHelpAction() {
@@ -90,7 +90,7 @@ extension TopBarView {
         PasteBoard.main.$isPaused.sink { [weak self] isPaused in
             self?.pauseBtn.isHidden = !isPaused
             self?.updateChipWidths()
-            let title = isPaused ? String(localized: .resume) : String(localized: .pause)
+            let title = isPaused ? String(localized: "resume") : String(localized: "pause")
             self?.pauseBtn.toolTip = title
             self?.pauseBtn.setAccessibilityLabel(title)
         }.store(in: &cancellables)

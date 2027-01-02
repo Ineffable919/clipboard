@@ -22,7 +22,7 @@ final class FilterDateSectionView: FilterSectionView {
     // MARK: - Init
 
     init() {
-        super.init(title: String(localized: .date))
+        super.init(title: String(localized: "date"))
         buildButtons()
     }
 

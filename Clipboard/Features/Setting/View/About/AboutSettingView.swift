@@ -68,7 +68,7 @@ struct AboutSettingView: View {
                         HStack(spacing: 8) {
                             Image(systemName: "arrow.down.circle")
                                 .font(.system(size: 14))
-                            Text(.aboutCheckForUpdates)
+                            Text("aboutCheckForUpdates")
                                 .font(.system(size: 14, weight: .regular))
                                 .lineLimit(1)
                                 .fixedSize(horizontal: true, vertical: false)
@@ -95,19 +95,17 @@ struct AboutSettingView: View {
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
             VStack(spacing: Const.space12) {
-                if let updater = AppDelegate.shared?.updaterController.updater {
-                    UpdaterSettingsView(updater: updater)
-                }
+                UpdaterSettingsView(updater: UpdateManager.shared.updater)
                 HStack(spacing: 20) {
                     if let github = URL(string: "https://github.com/Ineffable919/clipboard") {
-                        Link(String(localized: .aboutGithub), destination: github)
+                        Link(String(localized: "aboutGithub"), destination: github)
                     }
                     if let issues = URL(string: "https://github.com/Ineffable919/clipboard/issues") {
-                        Link(String(localized: .aboutFeedback), destination: issues)
+                        Link(String(localized: "aboutFeedback"), destination: issues)
                     }
                 }
                 VStack(spacing: Const.space4) {
-                    Text(.aboutMadeForMac)
+                    Text("aboutMadeForMac")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                     Text(
@@ -133,7 +131,7 @@ struct AboutSettingView: View {
 
     /// 检查更新
     private func checkForUpdates() {
-        AppDelegate.shared?.updaterController.checkForUpdates(nil)
+        UpdateManager.shared.checkForUpdates()
     }
 }
 

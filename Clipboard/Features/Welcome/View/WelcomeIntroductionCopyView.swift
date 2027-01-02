@@ -20,13 +20,13 @@ struct WelcomeIntroductionCopyView: View {
         VStack(alignment: .leading, spacing: 0) {
             WelcomeHeaderView()
 
-            Text(.introTitle)
+            Text("introTitle")
                 .font(.title2.weight(.semibold))
                 .tracking(-0.4)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 12)
 
-            Text(.introSub)
+            Text("introSub")
                 .font(.body)
                 .foregroundStyle(
                     WelcomeStyle.secondaryText(for: colorScheme)
@@ -35,7 +35,7 @@ struct WelcomeIntroductionCopyView: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 14)
 
-            Label(String(localized: .permissionLocalOnly), systemImage: "lock")
+            Label(String(localized: "permissionLocalOnly"), systemImage: "lock")
                 .font(.footnote)
                 .foregroundStyle(
                     WelcomeStyle.secondaryText(for: colorScheme)

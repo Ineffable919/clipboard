@@ -84,7 +84,7 @@ extension ClipMainWindowController {
     func dismiss(_ completionHandler: (@MainActor () -> Void)? = nil) {
         guard targetVisible, let window, window.isVisible else { return }
         targetVisible = false
-        animateContent(visible: false) { [weak self] in
+        animateDrawer { [weak self] in
             self?.window?.setIsVisible(false)
             if #unavailable(macOS 15.0) {
                 AppEnvironment.shared.previousApp?.activate(options: [])
@@ -99,7 +99,6 @@ extension ClipMainWindowController {
         guard let window else { return }
         targetVisible = true
         let initiallyHidden = !window.isVisible
-
         if initiallyHidden {
             let screenFrame = frame ?? NSScreen.main?.frame ?? .zero
             AppEnvironment.shared.previousApp =
@@ -110,12 +109,11 @@ extension ClipMainWindowController {
                 width: screenFrame.width,
                 height: Const.defaultHeight
             )
-            window.contentViewController?.view.setFrameOrigin(.zero)
             window.setFrame(visibleFrame, display: false)
             window.contentViewController?.view.layoutSubtreeIfNeeded()
         }
 
-        animateContent(visible: true, initiallyHidden: initiallyHidden) { [weak self] in
+        animateDrawer(initiallyHidden: initiallyHidden) { [weak self] in
             self?.suppressSearchFocusRing(false)
         }
         window.makeKeyAndOrderFront(nil)
@@ -124,50 +122,56 @@ extension ClipMainWindowController {
         }
     }
 
-    private func animateContent(
-        visible: Bool,
+    private func animateDrawer(
         initiallyHidden: Bool = false,
         completion: @escaping @MainActor () -> Void
     ) {
-        guard let view = window?.contentViewController?.view,
-            let layer = view.layer
+        guard let controller = contentViewController as? ClipMainViewController,
+            let background = controller.effectView.layer,
+            let content = controller.contentView.layer
         else {
-            // 无法动画时仍要完成收尾，避免窗口状态与 targetVisible 不一致
             completion()
             return
         }
+
         suppressSearchFocusRing(true)
         slideAnimationGeneration += 1
         let generation = slideAnimationGeneration
         let key = "drawerSlide"
-        let startY =
-            initiallyHidden
-            ? -view.bounds.height : (layer.presentation()?.transform.m42 ?? 0)
+        let hiddenY = -background.bounds.height
+        let startY = initiallyHidden ? hiddenY : (content.presentation()?.transform.m42 ?? 0)
 
         CATransaction.begin()
         CATransaction.setDisableActions(true)
-        layer.removeAnimation(forKey: key)
+        // 固定毛玻璃的采样区域，只移动圆角遮罩和内部内容。
+        let mask = background.mask ?? CALayer()
+        mask.frame = background.bounds
+        mask.backgroundColor = NSColor.black.cgColor
+        mask.cornerRadius = background.cornerRadius
+        background.mask = mask
+
         CATransaction.setCompletionBlock { [weak self] in
             Task { @MainActor in
-                guard let self, generation == self.slideAnimationGeneration
-                else { return }
-                if visible {
-                    self.window?.contentViewController?.view.layer?
-                        .removeAnimation(forKey: key)
-                }
+                guard let self, generation == self.slideAnimationGeneration else { return }
                 completion()
+                guard generation == self.slideAnimationGeneration else { return }
+                CATransaction.begin()
+                CATransaction.setDisableActions(true)
+                background.mask = nil
+                content.removeAnimation(forKey: key)
+                CATransaction.commit()
             }
         }
 
-        // 仅动画呈现位置，避免文字因实际坐标移出窗口而被裁剪
         let animation = CABasicAnimation(keyPath: "transform.translation.y")
         animation.fromValue = startY
-        animation.toValue = visible ? 0 : -view.bounds.height
-        animation.duration = visible ? Const.showDuration : Const.hideDuration
+        animation.toValue = targetVisible ? 0 : hiddenY
+        animation.duration = targetVisible ? Const.showDuration : Const.hideDuration
         animation.timingFunction = CAMediaTimingFunction(name: .easeOut)
-        animation.fillMode = visible ? .both : .forwards
+        animation.fillMode = .both
         animation.isRemovedOnCompletion = false
-        layer.add(animation, forKey: key)
+        mask.add(animation, forKey: key)
+        content.add(animation, forKey: key)
         CATransaction.commit()
     }
 

@@ -112,11 +112,11 @@ extension ChipButton {
                 let prevDisplay = prevInfo.shortcut.displayString
                 let nextDisplay = nextInfo.shortcut.displayString
                 shortcutText = String(
-                    localized: .chipTabs(prevDisplay, nextDisplay)
+                    localized: "chipTabs", defaultValue: "（\(prevDisplay)，\(nextDisplay)切换Tab）"
                 )
             }
 
-            let helpText = String(localized: .chipHelp(count, shortcutText))
+            let helpText = String(localized: "chipHelp", defaultValue: "\(count)条\(shortcutText)")
 
             guard !Task.isCancelled else { return }
             toolTip = helpText

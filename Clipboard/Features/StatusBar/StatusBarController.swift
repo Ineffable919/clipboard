@@ -216,10 +216,10 @@ extension StatusBarController {
     }
 
     private func createMenu() -> NSMenu {
-        let menu = NSMenu(title: String(localized: .settings))
+        let menu = NSMenu(title: String(localized: "settings"))
 
         let aboutItem = makeItem(
-            title: String(localized: .aboutApp(Self.appName)), action: #selector(aboutAction),
+            title: String(localized: "aboutApp", defaultValue: "关于 \(Self.appName)"), action: #selector(aboutAction),
             symbol: "info.circle"
         )
         menu.addItem(aboutItem)
@@ -227,14 +227,14 @@ extension StatusBarController {
         menu.addItem(NSMenuItem.separator())
 
         let newTextItem = makeItem(
-            title: String(localized: .newText), action: #selector(newTextItemAction),
+            title: String(localized: "newText"), action: #selector(newTextItemAction),
             symbol: "square.and.pencil", key: "n"
         )
         newTextItem.keyEquivalentModifierMask = .command
         menu.addItem(newTextItem)
 
         let item1 = makeItem(
-            title: String(localized: .settings), action: #selector(settingsAction),
+            title: String(localized: "settings"), action: #selector(settingsAction),
             symbol: "gearshape", key: ","
         )
         menu.addItem(item1)
@@ -242,7 +242,7 @@ extension StatusBarController {
         menu.addItem(NSMenuItem.separator())
 
         let item2 = makeItem(
-            title: String(localized: .checkUpdates), action: #selector(checkUpdateAction),
+            title: String(localized: "checkUpdates"), action: #selector(checkUpdateAction),
             symbol: "arrow.clockwise"
         )
         menu.addItem(item2)
@@ -250,7 +250,7 @@ extension StatusBarController {
         menu.addItem(NSMenuItem.separator())
 
         let pauseItem = NSMenuItem(
-            title: String(localized: .pause),
+            title: String(localized: "pause"),
             action: nil,
             keyEquivalent: ""
         )
@@ -260,13 +260,13 @@ extension StatusBarController {
         menu.addItem(pauseItem)
 
         let restartItem = makeItem(
-            title: String(localized: .restart), action: #selector(NSApplication.relaunch),
+            title: String(localized: "restart"), action: #selector(NSApplication.relaunch),
             symbol: "arrow.clockwise.circle", target: NSApplication.shared
         )
         menu.addItem(restartItem)
 
         let item3 = NSMenuItem(
-            title: String(localized: .quit),
+            title: String(localized: "quit"),
             action: #selector(NSApplication.shared.terminate),
             keyEquivalent: "q"
         )
@@ -283,7 +283,7 @@ extension StatusBarController {
 
         if isPaused {
             let resumeItem = NSMenuItem(
-                title: String(localized: .resume),
+                title: String(localized: "resume"),
                 action: #selector(resumePasteboard),
                 keyEquivalent: "t"
             )
@@ -293,7 +293,7 @@ extension StatusBarController {
             submenu.addItem(NSMenuItem.separator())
         } else {
             let pauseIndefinite = NSMenuItem(
-                title: String(localized: .pause),
+                title: String(localized: "pause"),
                 action: #selector(pauseIndefinitely),
                 keyEquivalent: "t"
             )
@@ -306,31 +306,31 @@ extension StatusBarController {
         submenu.items.first?.keyEquivalentModifierMask = .command
 
         let pause15 = makeItem(
-            title: String(localized: .pauseFifteen), action: #selector(pause15Minutes),
+            title: String(localized: "pauseFifteen"), action: #selector(pause15Minutes),
             symbol: "15.circle"
         )
         submenu.addItem(pause15)
 
         let pause30 = makeItem(
-            title: String(localized: .pauseThirty), action: #selector(pause30Minutes),
+            title: String(localized: "pauseThirty"), action: #selector(pause30Minutes),
             symbol: "30.circle"
         )
         submenu.addItem(pause30)
 
         let pause1h = makeItem(
-            title: String(localized: .pauseOneHour), action: #selector(pause1Hour),
+            title: String(localized: "pauseOneHour"), action: #selector(pause1Hour),
             symbol: "1.circle"
         )
         submenu.addItem(pause1h)
 
         let pause3h = makeItem(
-            title: String(localized: .pauseThreeHours), action: #selector(pause3Hours),
+            title: String(localized: "pauseThreeHours"), action: #selector(pause3Hours),
             symbol: "3.circle"
         )
         submenu.addItem(pause3h)
 
         let pause8h = makeItem(
-            title: String(localized: .pauseEightHours), action: #selector(pause8Hours),
+            title: String(localized: "pauseEightHours"), action: #selector(pause8Hours),
             symbol: "8.circle"
         )
         submenu.addItem(pause8h)
@@ -354,16 +354,16 @@ extension StatusBarController {
 
     private func pauseMenuTitle() -> String {
         guard PasteBoard.main.isPaused else {
-            return String(localized: .pause)
+            return String(localized: "pause")
         }
 
         if let endTime = PasteBoard.main.pauseEndTime {
             return String(
-                localized: .pauseUntil(pauseTimeString(from: endTime))
+                localized: "pauseUntil", defaultValue: "暂停到 \(pauseTimeString(from: endTime))"
             )
         }
 
-        return String(localized: .paused)
+        return String(localized: "paused")
     }
 }
 
@@ -387,4 +387,12 @@ extension StatusBarController: NSMenuDelegate {
             pauseItem.submenu = createPauseSubmenu()
         }
     }
+}
+
+// MARK: - Notification.Name
+
+extension Notification.Name {
+    static let menuBarIconVisibilityChanged = Notification.Name(
+        "menuBarIconVisibilityChanged"
+    )
 }

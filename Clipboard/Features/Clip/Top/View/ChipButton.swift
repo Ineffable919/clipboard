@@ -114,11 +114,11 @@ final class ChipButton: NSView, NSTextFieldDelegate {
 
         menu.addItem(
             makeMenuItem(
-                title: String(localized: .rename), action: #selector(handleEditAction), symbolName: "pencil"
+                title: String(localized: "rename"), action: #selector(handleEditAction), symbolName: "pencil"
             ))
         menu.addItem(
             makeMenuItem(
-                title: String(localized: .delete), action: #selector(handleDeleteAction), symbolName: "trash"
+                title: String(localized: "delete"), action: #selector(handleDeleteAction), symbolName: "trash"
             ))
 
         menu.addItem(.separator())

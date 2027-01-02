@@ -17,7 +17,7 @@ struct MCPHeaderCard: View {
             VStack(alignment: .leading, spacing: Const.space4) {
                 titleRow
 
-                Text(.mcpDesc)
+                Text("mcpDesc")
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -33,10 +33,10 @@ struct MCPHeaderCard: View {
 
     private var titleRow: some View {
         HStack(spacing: Const.space8) {
-            Text(.mcpEnable)
+            Text("mcpEnable")
             Spacer()
 
-            Toggle(String(localized: .mcpEnable), isOn: $isEnabled)
+            Toggle(String(localized: "mcpEnable"), isOn: $isEnabled)
                 .toggleStyle(.switch)
                 .controlSize(.mini)
                 .labelsHidden()

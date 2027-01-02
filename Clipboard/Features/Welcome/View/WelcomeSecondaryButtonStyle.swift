@@ -9,9 +9,9 @@ import SwiftUI
 
 #Preview {
     HStack(spacing: 12) {
-        Button(String(localized: .previous)) {}
+        Button(String(localized: "previous")) {}
             .buttonStyle(WelcomeSecondaryButtonStyle())
-        Button(String(localized: .continue)) {}
+        Button(String(localized: "continue")) {}
             .buttonStyle(WelcomePrimaryButtonStyle())
     }
     .frame(width: 220)
