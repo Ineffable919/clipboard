@@ -92,6 +92,41 @@ new IntersectionObserver(([entry]) => {
   updatePlayback()
 }).observe(document.querySelector('.desktop'))
 
+// Bend the backdrop inward along the rounded rim. Reuse the map while scrolling.
+const nav = document.querySelector('header nav')
+const lens = document.querySelector('#nav-glass feImage')
+function shapeLens() {
+  const canvas = document.createElement('canvas')
+  const width = canvas.width = nav.offsetWidth
+  const height = canvas.height = nav.offsetHeight
+  const radius = Math.min(height / 2, parseFloat(getComputedStyle(nav).borderRadius))
+  const context = canvas.getContext('2d')
+  if (!context) return
+  const map = context.createImageData(width, height)
+  const clamp = (value, limit) => Math.max(-limit, Math.min(value, limit))
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const dx = x + .5 - width / 2
+      const dy = y + .5 - height / 2
+      const nx = dx - clamp(dx, width / 2 - radius)
+      const ny = dy - clamp(dy, height / 2 - radius)
+      const length = Math.hypot(nx, ny)
+      const depth = Math.max(0, radius - length)
+      const bend = depth < 10 ? 112 * (1 - depth / 10) ** 2 / length : 0
+      const i = (y * width + x) * 4
+      map.data[i] = 128 - nx * bend
+      map.data[i + 1] = 128 - ny * bend
+      map.data[i + 3] = 255
+    }
+  }
+  context.putImageData(map, 0, 0)
+  lens.setAttribute('href', canvas.toDataURL())
+  nav.classList.add('refractive')
+}
+if (lens && CSS.supports('backdrop-filter', 'url(#nav-glass)')) {
+  new ResizeObserver(shapeLens).observe(nav)
+}
+
 const links = document.querySelector('.links')
 const sections = [...links.querySelectorAll('a[href^="#"]')].map(link => ({
   link,
