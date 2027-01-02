@@ -98,11 +98,7 @@ nav::before{
 @media(prefers-reduced-motion:no-preference){
   #play svg{transition:opacity .18s}
   .links:before{
-    transition:translate .36s cubic-bezier(.2,.9,.28,1.1),width .32s ease-out,
-      scale .28s cubic-bezier(.2,.85,.3,1.5),opacity .16s;
-  }
-  @media(hover:hover){
-    .links:has(a:active):before{scale:.97;transition-duration:.12s}
+    transition:translate .26s cubic-bezier(.2,.8,.3,1),width .26s cubic-bezier(.2,.8,.3,1),opacity .16s;
   }
 }
 #language{display:inline-flex;align-items:center;justify-content:center;gap:var(--space-1);min-width:var(--space-16);padding:var(--space-1) 0;font-size:var(--type-caption);font-weight:500}
