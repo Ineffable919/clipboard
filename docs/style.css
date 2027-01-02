@@ -63,6 +63,9 @@ nav{
   box-shadow:inset 0 1px 3px #fff,inset 0 -2px 4px #34578016,0 2px 5px #14253f0c,0 10px 30px #14253f12;
 }
 nav.refractive{backdrop-filter:url(#nav-glass) saturate(145%)}
+nav a,nav button{-webkit-tap-highlight-color:transparent}
+nav .brand:active,#language:active{opacity:.72}
+nav .pill:active{background-color:var(--action-hover)}
 /* Keep the polished rim separate from the blurred surface and the hit targets. */
 nav::before{
   content:"";
@@ -103,7 +106,9 @@ nav::before{
   }
 }
 #language{display:inline-flex;align-items:center;justify-content:center;gap:var(--space-1);min-width:var(--space-16);padding:var(--space-1) 0;font-size:var(--type-caption);font-weight:500}
-#language:hover{background:#edf3fa;color:#0671da}
+@media(hover:hover){
+  #language:hover{background:#edf3fa;color:#0671da}
+}
 .hero{padding:var(--space-12) var(--gutter) var(--space-10)}
 .hero strong{color:inherit}
 .ink{color:var(--muted)}
@@ -219,7 +224,9 @@ footer a,#ai a{display:inline-flex;align-items:center;min-height:var(--compact-h
     box-shadow:inset 0 1px 1px #ffffff30,inset 0 -1px 1px #ffffff0f,0 1px 3px #0002;
   }
   .links a[aria-current]{color:#fff}
-  #language:hover{color:#dcf0ff;background:#ffffff1a}
+  @media(hover:hover){
+    #language:hover{color:#dcf0ff;background:#ffffff1a}
+  }
   .grid article{background:#212122}
   .desktop{box-shadow:0 0 0 1px #ffffff28,0 22px 48px #0008}
   .switch{background:#24252b}
